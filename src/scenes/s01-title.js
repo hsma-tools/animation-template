@@ -3,6 +3,7 @@
 //  - draw everything up front, set initial states with gsap.set
 //  - animate on the master timeline at cue('name') times; never hard-code absolute seconds
 //  - read `theme` and call the lib/devices helpers inside build(), so a brand switch rebuilds correctly
+//  - draw the backdrop first, with backdrop(root, ctx)
 
 import gsap from 'gsap';
 import { group, centre } from '../engine/svg.js';
@@ -15,8 +16,9 @@ export default {
   background: 'main', // the title sits on the brand's lead colour
   tail: 0.6,
 
-  build({ root, tl, cue }) {
-    backdrop(root);
+  build(ctx) {
+    const { root, tl, cue } = ctx;
+    backdrop(root, ctx); // the ctx lets a brand pick its backdrop by role and animate it over the scene
 
     const pos = group(root, { transform: 'translate(960, 440)' });
     const heading = title(pos, project.title, { size: 110, maxChars: 24 });

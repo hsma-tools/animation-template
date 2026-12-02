@@ -12,7 +12,7 @@ This skill does stage 2 only, then stops. The script must already be approved.
 ## 1. Read
 `src/script/narration.js`, `TRANSCRIPT.md`, `BACKGROUND.md`, `STYLE.md`, and in CLAUDE.md the sections
 "When asked to change the animation" and "Brand rules". See what already exists to draw with:
-`src/lib/devices.js` (card, rule, title, label, node, backdrop, terminal, gradientDevice), `shapes.js`,
+`src/lib/devices.js` (card, rule, title, label, node, backdrop, terminal, nameCard, gradientDevice), `shapes.js`,
 `icons.js` (`npm run icon -- search <text>`) and `logos.js`.
 
 ## 2. For each scene

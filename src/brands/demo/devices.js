@@ -73,6 +73,23 @@ export default {
     };
   },
 
+  /** Lower-third name card: a panel with an accent edge, the name above the role. Origin at the left edge, vertical centre. Returns { g, panel }. */
+  nameCard(parent, { name, role = '', size = 44 } = {}) {
+    const rs = Math.round(size * 0.68);
+    const pad = Math.round(size * 0.6);
+    const w = Math.max(textWidth(name, size), role ? textWidth(role, rs) : 0) + pad * 2 + size * 0.5;
+    const h = pad * 2 + size + (role ? rs * 1.3 : 0);
+    const g = group(parent);
+    const panel = el('rect', { x: 0, y: -h / 2, width: w, height: h, rx: theme.radius, fill: theme.bgSoft }, g);
+    el('rect', { x: theme.radius, y: -h / 2, width: w - theme.radius * 2, height: 5, rx: 2.5, fill: theme.accent }, g);
+    text(g, name, { x: pad, y: -h / 2 + pad + size * 0.8, size, anchor: 'start', fill: theme.ink, 'font-family': theme.fontHeading, 'font-weight': 700 });
+    if (role) text(g, role, { x: pad, y: -h / 2 + pad + size + rs, size: rs, anchor: 'start', fill: theme.inkSoft, 'font-family': theme.fontLabel, 'font-weight': 500 });
+    return { g, panel };
+  },
+
+  // Optional, not drawn here: transition(layer, tl, { at, change, role, from, to }), the brand's own scene change (see
+  // src/lib/devices.js). Without it the stage sweeps the new colour in on a diagonal.
+
   /** A round person. Origin at the feet. Returns { g, frames }. */
   person(parent, opts = {}) {
     return person(parent, { ...opts, r: 16 });

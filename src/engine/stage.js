@@ -5,11 +5,13 @@
 // brand, through the background mode (src/theme.js). The surface's tokens are made the live theme while that
 // scene builds, so the scene's colours follow it with no code of its own. Where the colour changes between
 // scenes, the old scene fades out, the new colour sweeps in on a diagonal, then the new scene fades in.
+// A brand can draw its own scene change instead (devices.transition, see src/lib/devices.js): the stage calls it
+// at every boundary, and falls back to the sweep where it returns null.
 
 import gsap from 'gsap';
 import { el, group, text, W, H } from './svg.js';
 import { theme, applySurface, surfaceFor, surfaceTokens, BG_ROLES } from '../theme.js';
-import { brandDefs } from '../lib/devices.js';
+import { brandDefs, transition } from '../lib/devices.js';
 
 const SWEEP = { slant: 15, duration: 0.7, before: 0.3 }; // degrees from vertical; seconds; starts this long before the boundary
 const CHANGE_FADE_OUT = 0.4; // outgoing scene fades out over the last 0.4 s before the boundary
@@ -24,22 +26,27 @@ export function buildStage(svg, layout, sceneModules) {
   const tl = gsap.timeline({ paused: true });
   const warnings = [];
 
-  // Each scene's surface, from its background role and the mode.
-  const surfaces = layout.scenes.map((scene) => {
+  // Each scene's background role, and the surface it becomes in this mode.
+  const roles = layout.scenes.map((scene) => {
     const role = sceneModules[scene.id]?.background ?? 'main';
-    if (BG_ROLES.includes(role)) return surfaceFor(role);
+    if (BG_ROLES.includes(role)) return role;
     warnings.push(`${scene.id}: unknown background "${role}" (use ${BG_ROLES.join(', ')})`);
     return 'main';
   });
+  const surfaces = roles.map((role) => surfaceFor(role));
   const bgs = surfaces.map((name) => surfaceTokens(name).bg);
   const changesAt = (i) => i > 0 && i < layout.scenes.length && bgs[i] !== bgs[i - 1]; // colour changes going into scene i
 
-  // Background layer: the first scene's colour, then one diagonal sweep per colour change, each above the last.
+  // Background layer: the first scene's colour, then at each boundary the brand's transition, or one diagonal sweep
+  // per colour change, each above the last.
   const bgLayer = group(svg, { class: 'backgrounds' });
   el('rect', { x: 0, y: 0, width: W, height: H, fill: bgs[0] ?? theme.bg }, bgLayer);
   const S = Math.round(H * Math.tan((SWEEP.slant * Math.PI) / 180));
   layout.scenes.forEach((scene, i) => {
-    if (!changesAt(i)) return;
+    if (i === 0) return;
+    const change = changesAt(i);
+    if (transition(bgLayer, tl, { at: scene.start, change, role: roles[i], from: surfaceTokens(surfaces[i - 1]), to: surfaceTokens(surfaces[i]) })) return;
+    if (!change) return;
     const sweep = el('polygon', { points: `${-S},0 ${W + S},0 ${W},${H} ${-S},${H}`, fill: bgs[i] }, bgLayer);
     gsap.set(sweep, { x: -(W + S) });
     tl.fromTo(sweep, { x: -(W + S) }, { x: 0, duration: SWEEP.duration, ease: 'power2.inOut', immediateRender: false }, scene.start - SWEEP.before);
@@ -68,6 +75,8 @@ export function buildStage(svg, layout, sceneModules) {
       layout,
       start: scene.start,
       end: scene.end,
+      /** This scene's background role (main | section | emphasis | calm), as the scene module asks for it. */
+      role: roles[i],
       /** This scene's background surface: its name and whether it is light (dark text). */
       surface: { name: surfaces[i], light: !!theme.light },
       /** Absolute time of a cue (from narration.js), plus an optional nudge in seconds. */

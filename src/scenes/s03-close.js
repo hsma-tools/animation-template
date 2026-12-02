@@ -12,8 +12,9 @@ export default {
   holds: { end: 3.0 },
   tail: 0.5,
 
-  build({ root, tl, cue }) {
-    backdrop(root);
+  build(ctx) {
+    const { root, tl, cue } = ctx;
+    backdrop(root, ctx);
 
     const pos = group(root, { transform: 'translate(960, 330)' });
     const heading = title(pos, 'Over to you', { size: 120 });

@@ -13,8 +13,9 @@ export default {
   holds: { share: 2.0 },
   tail: 0.6,
 
-  build({ root, tl, cue }) {
-    backdrop(root);
+  build(ctx) {
+    const { root, tl, cue } = ctx;
+    backdrop(root, ctx);
 
     // One person, centre-left.
     const hero = group(root, { transform: 'translate(380, 800)' });
