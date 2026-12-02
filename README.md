@@ -84,7 +84,7 @@ When a visual needs more time than the narration gives it, add a hold, for examp
 
 ## Background music
 
-One music track can play under the whole animation. It loops if it is shorter than the runtime, and it fades in at the start and out at the end. It drops automatically while narration plays and rises in the pauses and gaps between scenes. The ducking is worked out from the clip times, so it follows re-recordings and the preview and the render match.
+One music track can play under the whole animation. It loops if it is shorter than the runtime, and it fades in at the start and out at the end. It drops automatically while narration plays and rises in the pauses and gaps between scenes. The ducking is worked out from the clip times, so it follows re-recordings and the preview and the render match. It only ducks under clips that have a recording. To hear the final mix before everything is recorded, tick "Duck unrecorded" in the preview (or pass `--duck-estimated` to the render), and the music will also duck under unrecorded clips at their estimated timing.
 
 1. Put the file in `assets/music/` (mp3, wav, ogg and so on). It is not committed: see [Music files and Pixabay](#music-files-and-pixabay).
 2. Record the licence in [assets/music/README.md](assets/music/README.md). If the licence needs a credit, put it in `credit` too: `npm run status` and `npm run render` print it, and `npm run site` adds it to the page.
