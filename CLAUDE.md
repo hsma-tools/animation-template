@@ -50,6 +50,11 @@ This is a template for animations timed by the user's own recorded voice-over. R
 - Before finishing a scene, render it in **both** brands and look at both frames. Check a frame taken after the scene's logo and image cues have fired, since earlier frames can look fine with the images missing.
 - To change a brand's palette or fonts, edit `src/brands/<name>/theme.js`. Fonts are declared in `src/brands/fonts.css`.
 
+## Music
+
+- Tracks live in `assets/music/` and are **never committed**: the folder is gitignored apart from its README, because stock-music licences forbid redistributing the file. Don't `git add -f` one.
+- The default track and the per-track settings (loop points, level, credit) are in `src/music.js`. The preview's music menu, `?music=` and `--music` pick another. Record every track's licence in `assets/music/README.md`.
+
 ## Never, unless the user explicitly asks
 
 - Delete, move, overwrite or edit anything in `audio/`. That includes hand-editing `manifest.json` or `timings/`; let the tools maintain them.

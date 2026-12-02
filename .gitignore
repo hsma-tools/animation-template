@@ -17,3 +17,8 @@ assets/fonts/hsma-display/build/
 # Extracted NIHR gradient devices are 0.7-1.8 MB each. Track only the ones a project uses:
 #   git add -f assets/brands/nihr/toolkit/gradients/gradient-03.png
 assets/brands/nihr/toolkit/gradients/*
+
+# Music tracks are not committed: stock-music licences (Pixabay's included) forbid passing the file on
+# as it is, and a repo may be made public. Each project downloads its own; see assets/music/README.md.
+assets/music/*
+!assets/music/README.md

@@ -20,11 +20,13 @@ const player = createPlayer({
   svg,
   loadMusic: !renderMode, // the renderer mixes the music with ffmpeg
   voiceFx: !renderMode, // and polishes the voice itself (tools/voice-fx.mjs)
+  music: params.get('music') ?? undefined, // a file name in assets/music/, or 'none'; default from src/music.js
   onLayout(layout, { warnings }) {
     captions = buildCaptions(layout);
     if (renderMode) return;
     scrubber.setLayout(layout);
     fillSceneSelect(layout);
+    fillMusicSelect();
     summarise(layout, warnings);
     lastStripKey = '';
     updateLoopRange();
@@ -98,7 +100,7 @@ function summarise(layout, warnings) {
     stale ? `<span class="stale">⚠ ${stale} stale (wording changed)</span>` : '',
     `${aligned}/${n} word-aligned`,
     `runtime ${fmtTime(layout.total)}${est ? ' (partly estimated)' : ''}`,
-    player.hasMusic ? '♪ music' : '',
+    player.hasMusic ? `♪ ${player.musicTrack.split('/').pop()}` : '',
     player.hasVoiceFx ? ($('voicefx').checked ? '🎙 voice polish' : '🎙 raw voice') : '',
     align?.running ? '⟳ aligning…' : '',
     align && !align.available ? '<span class="warn">alignment not set up (npm run setup:align)</span>' : '',
@@ -106,6 +108,20 @@ function summarise(layout, warnings) {
     ...warnings.map((w) => `<span class="warn">${w}</span>`),
   ];
   $('summary').innerHTML = parts.filter(Boolean).join(' · ');
+}
+
+/** The music menu: "No music", then every audio file in assets/music/. */
+function fillMusicSelect() {
+  const sel = $('music-track');
+  const files = [...player.musicFiles];
+  const current = player.musicTrack;
+  const name = (f) => f.split('/').pop();
+  const option = (value, label) => Object.assign(document.createElement('option'), { value, textContent: label });
+  const opts = [option('none', 'No music'), ...files.map((f) => option(name(f), name(f).replace(/\.\w+$/, '')))];
+  // A chosen track that isn't on disk still shows, so it's clear why there is no music.
+  if (current && !files.includes(current)) opts.push(option(name(current), `${name(current)} (missing)`));
+  sel.replaceChildren(...opts);
+  sel.value = current ? name(current) : 'none';
 }
 
 function escapeHtml(s) {
@@ -188,6 +204,13 @@ if (!renderMode) {
     history.replaceState(null, '', u);
   };
   brandSel.onchange = (e) => setBrandUi(e.target.value);
+  $('music-track').onchange = async (e) => {
+    const choice = e.target.value; // a file name, or 'none'
+    await player.setMusicTrack(choice === 'none' ? null : `assets/music/${choice}`);
+    const u = new URL(location.href);
+    u.searchParams.set('music', choice);
+    history.replaceState(null, '', u);
+  };
   $('loop').onchange = updateLoopRange;
   $('rate').onchange = (e) => player.setRate(Number(e.target.value));
   $('cc').onchange = () => updateCaption(player.time);

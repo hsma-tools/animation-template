@@ -1,6 +1,28 @@
 // The music volume curve, worked out from the layout. Pure: used by the preview (Web Audio
 // gain automation) and by the renderer (an ffmpeg gain track), so both sound the same.
 
+import { music, tracks } from '../music.js';
+
+export const MUSIC_DIR = 'assets/music';
+export const MUSIC_EXT = /\.(mp3|wav|ogg|m4a|flac|aac|opus)$/i;
+
+/**
+ * Which music file a choice means: undefined or '' = the default (music.file), 'none' = no music,
+ * a bare file name = that file in assets/music/, anything with a '/' = that path.
+ */
+export function resolveMusicFile(choice) {
+  if (choice == null || choice === '') return music.file ?? null;
+  if (choice === 'none') return null;
+  return choice.includes('/') ? choice : `${MUSIC_DIR}/${choice}`;
+}
+
+/** The settings for one track: `music`, overridden by its `tracks` entry. null for no music. */
+export function trackSettings(file) {
+  if (!file) return null;
+  const { file: _default, ...shared } = music;
+  return { ...shared, ...(tracks[file.split('/').pop()] || {}), file };
+}
+
 export const dbToGain = (db) => Math.pow(10, db / 20);
 
 /**

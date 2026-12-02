@@ -1,6 +1,7 @@
 // npm run render                    whole animation -> out/<slug>.mp4 + out/<slug>.srt
 // npm run render -- --scene 7       one scene        -> out/<slug>-s07.mp4
 // npm run render -- --brand hsma    in the other brand's style (adds -hsma to the file name)
+// npm run render -- --music nastelbom-upbeat-upbeat-music-606726.mp3   another track from assets/music/ (or --music none)
 // npm run render -- --from 60 --to 90
 // npm run render -- --scene 7 --audio-only   sound only, in seconds -> out/<slug>-s07.wav
 // Options: --fps 30  --out path.mp4  --browser "C:\path\to\chrome.exe"
@@ -21,8 +22,7 @@ import { ROOT } from './manifest.mjs';
 
 const { toSrt } = await import(pathToFileURL(path.join(ROOT, 'src/engine/captions.js')).href);
 const { fmtTime } = await import(pathToFileURL(path.join(ROOT, 'src/engine/layout.js')).href);
-const { musicEnvelope, gainAt, loopMusic, loopPosition } = await import(pathToFileURL(path.join(ROOT, 'src/engine/music.js')).href);
-const { music } = await import(pathToFileURL(path.join(ROOT, 'src/music.js')).href);
+const { musicEnvelope, gainAt, loopMusic, loopPosition, resolveMusicFile, trackSettings } = await import(pathToFileURL(path.join(ROOT, 'src/engine/music.js')).href);
 const { loadVoiceSettings, ensureProcessed, fxHash } = await import(pathToFileURL(path.join(ROOT, 'tools/voice-fx.mjs')).href);
 
 const { project } = await import(pathToFileURL(path.join(ROOT, 'project.config.js')).href);
@@ -33,6 +33,8 @@ const opt = (name, def) => {
   return i >= 0 ? args[i + 1] : def;
 };
 const fps = Number(opt('fps', 30));
+// The background track and its settings (src/music.js): --music <file name in assets/music/>, or --music none.
+const music = trackSettings(resolveMusicFile(opt('music')));
 const audioOnly = args.includes('--audio-only');
 const rawVoice = args.includes('--raw-voice');
 const dbToLin = (db) => Math.pow(10, db / 20);
@@ -151,10 +153,11 @@ try {
   if (missing.length) console.log(`Not recorded (silent, estimated timing): ${missing.join(', ')}`);
   if (stale.length) console.log(`Stale takes (wording changed): ${stale.join(', ')}`);
   for (const w of info.warnings) console.log(`Warning: ${w}`);
-  const musicFile = music.file ? path.resolve(ROOT, music.file) : null;
+  const musicFile = music ? path.resolve(ROOT, music.file) : null;
   const useMusic = !!musicFile && fs.existsSync(musicFile);
   if (musicFile && !useMusic) console.log(`Warning: music file not found: ${music.file} (rendering without music)`);
   if (useMusic) console.log(`Music: ${music.file}${music.credit ? ` (${music.credit})` : ''}`);
+  else if (!music) console.log('Music: none');
 
   // Voice: the polished copies from .cache/voice/ (made now if needed), or the raw takes.
   const voice = await loadVoiceSettings();

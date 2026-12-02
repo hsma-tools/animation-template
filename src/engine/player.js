@@ -7,8 +7,7 @@ import { sceneModules } from '../scenes/index.js';
 import { computeLayout } from './layout.js';
 import { buildStage } from './stage.js';
 import { AudioEngine } from './audio.js';
-import { musicEnvelope } from './music.js';
-import { music } from '../music.js';
+import { musicEnvelope, resolveMusicFile, trackSettings } from './music.js';
 import { setBrand, brand } from '../theme.js';
 import '../brands/fonts.css';
 
@@ -21,8 +20,10 @@ export async function fetchState() {
 /**
  * voiceFx: play the voice-polished takes (src/voice.js) when the server offers them. The record page
  * turns it off so a new, unsaved take is heard alongside raw takes; the renderer processes its own.
+ * music: which track to start with: a file name in assets/music/, 'none', or undefined for the default
+ * (music.file in src/music.js). Change it later with setMusicTrack.
  */
-export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loadAudio = true, loadMusic = loadAudio, voiceFx = true }) {
+export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loadAudio = true, loadMusic = loadAudio, voiceFx = true, music: musicChoice }) {
   const audio = new AudioEngine();
   let state = { clips: {}, timings: {} };
   let buffers = {};
@@ -35,6 +36,8 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
   let rate = 1;
   let range = null; // { from, to, loop }
   let raf = 0;
+  let musicTrack = trackSettings(resolveMusicFile(musicChoice)); // the chosen track's settings, or null
+  const musicBuffers = {}; // decoded tracks, by file, so switching back is instant
   let musicBuffer = null;
   let musicEnv = [];
   let musicOn = true;
@@ -62,7 +65,7 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
     layout = computeLayout({ scenes, sceneModules, takes, timings });
     ({ tl, warnings } = buildStage(svg, layout, sceneModules));
     if (musicWarning) warnings = [...warnings, musicWarning];
-    musicEnv = music.file ? musicEnvelope(layout, music) : [];
+    musicEnv = musicTrack ? musicEnvelope(layout, musicTrack) : [];
     t = Math.min(t, layout.total);
     tl.time(t, false);
     onLayout(layout, { state, warnings });
@@ -98,18 +101,27 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
     buffers = {};
     if (loadAudio) {
       await loadClipBuffers();
-      musicWarning = null;
-      if (loadMusic && music.file && !musicBuffer) {
-        try {
-          musicBuffer = await audio.load(music.file);
-        } catch (e) {
-          musicWarning = `music file not found or unreadable: ${music.file}`;
-          console.warn(musicWarning, e.message);
-        }
-      }
+      await loadMusicBuffer();
     }
     relayout();
     if (wasPlaying) play();
+  }
+
+  async function loadMusicBuffer() {
+    musicWarning = null;
+    musicBuffer = null;
+    if (!loadMusic || !musicTrack) return;
+    const { file } = musicTrack;
+    if (!musicBuffers[file]) {
+      try {
+        musicBuffers[file] = await audio.load(encodeURI(file));
+      } catch (e) {
+        musicWarning = `music file not found or unreadable: ${file}`;
+        console.warn(musicWarning, e.message);
+        return;
+      }
+    }
+    if (musicTrack?.file === file) musicBuffer = musicBuffers[file]; // unless another track was picked meanwhile
   }
 
   function scheduled() {
@@ -117,7 +129,7 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
   }
 
   function musicNow() {
-    return musicOn && musicBuffer ? { buffer: musicBuffer, env: musicEnv, startOffset: music.startOffset, loop: music.loop } : null;
+    return musicOn && musicBuffer ? { buffer: musicBuffer, env: musicEnv, startOffset: musicTrack.startOffset, loop: musicTrack.loop } : null;
   }
 
   function frame() {
@@ -194,6 +206,21 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
     },
     get hasMusic() {
       return !!musicBuffer;
+    },
+    /** Pick the background track: a path like 'assets/music/x.mp3', or null for none (preview menu). */
+    async setMusicTrack(file) {
+      musicTrack = trackSettings(file);
+      if (loadAudio) await loadMusicBuffer();
+      if (layout) relayout(); // the envelope and any warning
+      if (playing) audio.start(t, scheduled(), rate, musicNow());
+    },
+    /** The chosen track's path, or null. */
+    get musicTrack() {
+      return musicTrack?.file ?? null;
+    },
+    /** The audio files in assets/music/, as paths (from the dev server). */
+    get musicFiles() {
+      return state.musicFiles || [];
     },
     /** Voice polish on or off (preview toggle). Same lengths either way, so no re-layout. */
     async setVoiceFx(on) {

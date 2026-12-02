@@ -8,7 +8,8 @@ import { ROOT, loadScript, syncManifest, clipStatus, readTiming } from './manife
 const { scenes, clips } = await loadScript();
 const { computeLayout, fmtTime } = await import(pathToFileURL(path.join(ROOT, 'src/engine/layout.js')).href);
 const { sceneModules } = await import(pathToFileURL(path.join(ROOT, 'src/scenes/index.js')).href);
-const { music } = await import(pathToFileURL(path.join(ROOT, 'src/music.js')).href);
+const { music, tracks } = await import(pathToFileURL(path.join(ROOT, 'src/music.js')).href);
+const { MUSIC_DIR, MUSIC_EXT, trackSettings } = await import(pathToFileURL(path.join(ROOT, 'src/engine/music.js')).href);
 
 const { project } = await import(pathToFileURL(path.join(ROOT, 'project.config.js')).href);
 const manifest = syncManifest(clips);
@@ -49,9 +50,13 @@ const count = (st) => rows.filter((r) => r.s.status === st).length;
 console.log(`\nRecorded ${count('ok')}/${rows.length}` + (count('stale') ? color(33, ` · ${count('stale')} stale`) : '') + ` · ${count('missing')} missing`);
 console.log(`Runtime: ${fmtTime(layout.total)}${count('ok') + count('stale') < rows.length ? ` (missing clips estimated at ${project.wpm} wpm)` : ''} · all-estimated: ${fmtTime(estimateOnly.total)} · target ~${fmtTime(project.targetRuntime)}`);
 
-if (!music.file) console.log('Music: none (set file in src/music.js)');
-else if (!fs.existsSync(path.resolve(ROOT, music.file))) console.log(color(33, `⚠ Music file missing: ${music.file}`));
-else console.log(`Music: ${music.file}${music.credit ? ` · credit: ${music.credit}` : ' · no credit set'}`);
+const def = trackSettings(music.file);
+if (!def) console.log('Music: none by default (set file in src/music.js)');
+else if (!fs.existsSync(path.resolve(ROOT, def.file))) console.log(color(33, `⚠ Default music file missing: ${def.file} (the audio files aren't in git: see assets/music/README.md)`));
+else console.log(`Music: ${def.file} (default)${def.credit ? ` · credit: ${def.credit}` : ' · no credit set'}`);
+const musicDir = path.join(ROOT, MUSIC_DIR);
+const onDisk = fs.existsSync(musicDir) ? fs.readdirSync(musicDir).filter((f) => MUSIC_EXT.test(f)).sort() : [];
+if (onDisk.length) console.log(`  Tracks in ${MUSIC_DIR}/ (pick with ?music= or --music): ${onDisk.map((f) => (f in tracks ? f : `${f} (shared settings)`)).join(', ')}`);
 const { loadVoiceSettings, fxHash } = await import(pathToFileURL(path.join(ROOT, 'tools/voice-fx.mjs')).href);
 const voice = await loadVoiceSettings();
 console.log(voice.enabled ? `Voice polish: on (src/voice.js, ${fxHash(voice)})` : 'Voice polish: off (src/voice.js)');

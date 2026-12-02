@@ -2,11 +2,16 @@
 // It ducks under the narration automatically (worked out from the clip times), so re-recording
 // a clip moves the ducking with it. See "Background music" in README.md.
 //
-// To add music: put the file in assets/music/, set `file` below, and record the licence and
-// credit in assets/music/README.md.
+// Every audio file in assets/music/ can be picked in the preview (the music menu, or ?music=<file name>)
+// and in the tools (--music <file name>, or --music none). `file` below is the default.
+// Settings that differ per track (loop points, level, credit…) go in `tracks`, keyed by file name;
+// anything not set there comes from `music`.
+//
+// The audio files are not committed (see .gitignore): record each one's licence and credit in
+// assets/music/README.md.
 
 export const music = {
-  file: null, // e.g. 'assets/music/bed.mp3'. null = no music
+  file: 'assets/music/atlasaudio-calm-background-625753.mp3', // the default track. null = no music
   level: -10, // dB, in pauses and scene gaps (was -14 before the voice polish raised the voice ~4 dB)
   underVoice: -20, // dB, while narration plays (was -24)
   attack: 0.4, // s, the dip finishes as a clip starts
@@ -17,8 +22,16 @@ export const music = {
   startOffset: 0, // s into the music file to start from
   // Where to repeat, in s into the file, so the track's own ending is never heard. It plays up to
   // `end`, crossfading over the last `crossfade` seconds into the audio that follows `start`, and
-  // carries on from there. Choose points where the track repeats itself, and re-choose them if you
-  // change `file`. null = repeat the whole file, e.g. loop: { start: 26.5, end: 110.5, crossfade: 4 }.
+  // carries on from there. Choose points where the track repeats itself; they belong to one track, so
+  // set them in `tracks`. null = repeat the whole file.
   loop: null,
   credit: '', // attribution text, if the licence needs one; printed by status and render
+};
+
+/** Per-track settings, keyed by file name in assets/music/. Any key of `music` can be overridden. */
+export const tracks = {
+  // "Calm Background" by AtlasAudio (Pixabay). Repeats exactly every 80 s at these points.
+  'atlasaudio-calm-background-625753.mp3': { loop: { start: 26.5, end: 110.5, crossfade: 4 } },
+  // "Upbeat - Upbeat Music" by NastelBom (Pixabay). Loop points not chosen yet: repeats the whole file.
+  'nastelbom-upbeat-upbeat-music-606726.mp3': {},
 };

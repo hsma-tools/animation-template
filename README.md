@@ -70,17 +70,32 @@ When a visual needs more time than the narration gives it, add a hold, for examp
 
 One music track can play under the whole animation. It loops if it is shorter than the runtime, and it fades in at the start and out at the end. It drops automatically while narration plays and rises in the pauses and gaps between scenes. The ducking is worked out from the clip times, so it follows re-recordings and the preview and the render match.
 
-1. Put the file in `assets/music/` (mp3, wav, ogg and so on).
-2. Set `file` in [src/music.js](src/music.js), e.g. `'assets/music/bed.mp3'`. The volume levels, fade times and ducking speed are set in the same file.
-3. Record the licence in [assets/music/README.md](assets/music/README.md). If the licence needs a credit, put it in `credit` too: `npm run status` and `npm run render` print it.
+1. Put the file in `assets/music/` (mp3, wav, ogg and so on). It is not committed: see [Music files and Pixabay](#music-files-and-pixabay).
+2. Record the licence in [assets/music/README.md](assets/music/README.md). If the licence needs a credit, put it in `credit` too: `npm run status` and `npm run render` print it, and `npm run site` adds it to the page.
+3. To make it the default, set `file` in [src/music.js](src/music.js), e.g. `'assets/music/bed.mp3'`. The volume levels, fade times and ducking speed are set in the same file.
 
-So that a repeat doesn't play the track's own ending, `loop` in [src/music.js](src/music.js) sets where it jumps back: it plays up to `end`, crossfading over the last `crossfade` seconds into the audio that follows `start`. Pick points where the music repeats itself, and choose them again if you change the track (`null` repeats the whole file).
+The template expects two Pixabay tracks, recorded in [assets/music/README.md](assets/music/README.md) with their download links: "Calm Background" (the default) and "Upbeat - Upbeat Music".
+
+**Choosing a track.** Every audio file in `assets/music/` can be picked:
+
+- In the preview, the music menu next to **♪ Music** lists them, plus "No music". The choice goes into the address as `?music=<file name>` (or `?music=none`), so a reload keeps it. A file added to the folder appears after a reload.
+- In the tools: `npm run render -- --music nastelbom-upbeat-upbeat-music-606726.mp3`, or `--music none`. Give `npm run site` the same `--music`, so the page shows the right credit. The render's file name doesn't change.
+
+Settings that belong to one track, such as its loop points, level or credit, go in `tracks` in [src/music.js](src/music.js), keyed by file name. Anything not set there comes from `music`.
+
+So that a repeat doesn't play the track's own ending, a track's `loop` sets where it jumps back: it plays up to `end`, crossfading over the last `crossfade` seconds into the audio that follows `start`. Pick points where the music repeats itself (`null` repeats the whole file).
 
 In the preview, the **♪ Music** checkbox (or **M**) mutes the music. Music is never written to `audio/`.
 
+### Music files and Pixabay
+
+[Pixabay Music](https://pixabay.com/music/) is a good source: tracks are free to use, including commercially, and no credit is required (see the [Pixabay Content License summary](https://pixabay.com/service/license-summary/)). The licence does forbid distributing a track "on a standalone basis", that is, "in substantially the same form" as it is on Pixabay. Mixed into the finished video is fine. A raw MP3 in a public repository, or one that may become public, is not.
+
+That is why everything in `assets/music/` except its README is gitignored. Each project downloads its tracks itself and records them in [assets/music/README.md](assets/music/README.md). Treat tracks from other sites the same way: check their terms before committing a file.
+
 Where to find royalty-free music (always check the licence page of the specific track, since terms vary and change):
 
-- **Pixabay Music**: Pixabay Content License. No credit is needed, but the file can't be redistributed on its own.
+- **Pixabay Music**: Pixabay Content License. No credit is needed, but the file can't be redistributed on its own (see [above](#music-files-and-pixabay)).
 - **YouTube Audio Library**: some tracks need a credit, shown on each track. Check that the terms cover use outside YouTube.
 - **Uppbeat**: the free tier needs a credit line and limits downloads each month.
 - **Kevin MacLeod (incompetech.com)**: CC BY 4.0, so a credit line is needed.

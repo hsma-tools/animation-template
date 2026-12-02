@@ -18,12 +18,21 @@ import { runAlign, pythonPath } from './align.mjs';
 import { loadVoiceSettings, ensureProcessed, fxUrl } from './voice-fx.mjs';
 
 const MAX_BODY = 200 * 1024 * 1024;
+const MUSIC_DIR = 'assets/music';
+const MUSIC_EXT = /\.(mp3|wav|ogg|m4a|flac|aac|opus)$/i;
+
+/** The audio files in assets/music/ (the preview's music menu), as paths from the project root. */
+function listMusicFiles() {
+  const dir = path.join(ROOT, MUSIC_DIR);
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter((f) => MUSIC_EXT.test(f)).sort().map((f) => `${MUSIC_DIR}/${f}`);
+}
 
 async function buildState({ withTakes = true, align = null } = {}) {
   const { clips } = await loadScript();
   const m = syncManifest(clips);
   const voice = await loadVoiceSettings();
-  const state = { clips: {}, timings: {}, align, voiceFx: !!voice.enabled };
+  const state = { clips: {}, timings: {}, align, voiceFx: !!voice.enabled, musicFiles: listMusicFiles() };
   for (const c of clips) {
     const e = m.clips[c.id];
     if (!e?.active) continue;
@@ -216,12 +225,15 @@ export function animPlugin() {
         }
       }
       state.voiceFx = false; // the URLs above already are the final sound
-      this.emitFile({ type: 'asset', fileName: 'api/state.json', source: JSON.stringify(state) });
+      // Only the default track is shipped, so the static build's music menu offers just that one.
       const { music } = await import(`${pathToFileURL(path.join(ROOT, 'src/music.js')).href}?t=${Date.now()}`);
       const musicFile = music.file && path.resolve(ROOT, music.file);
+      state.musicFiles = [];
       if (musicFile && fs.existsSync(musicFile)) {
         this.emitFile({ type: 'asset', fileName: path.relative(ROOT, musicFile).split(path.sep).join('/'), source: fs.readFileSync(musicFile) });
+        state.musicFiles = [music.file];
       }
+      this.emitFile({ type: 'asset', fileName: 'api/state.json', source: JSON.stringify(state) });
     },
   };
 }

@@ -21,7 +21,7 @@ const { srtToVtt } = await import(pathToFileURL(path.join(ROOT, 'src/engine/capt
 const { teleprompterText, stripEmphasis } = await import(pathToFileURL(path.join(ROOT, 'src/script/text.js')).href);
 const { project } = await import(pathToFileURL(path.join(ROOT, 'project.config.js')).href);
 const { brands } = await import(pathToFileURL(path.join(ROOT, 'src/brands/index.js')).href);
-const { music } = await import(pathToFileURL(path.join(ROOT, 'src/music.js')).href);
+const { resolveMusicFile, trackSettings } = await import(pathToFileURL(path.join(ROOT, 'src/engine/music.js')).href);
 
 // Page wording comes from project.config.js (site.heading, site.description, site.footer).
 const PAGE = { title: project.title, heading: project.site.heading, description: project.site.description, footer: project.site.footer };
@@ -32,6 +32,8 @@ const opt = (name, def) => {
   return i >= 0 ? args[i + 1] : def;
 };
 const brandName = opt('brand', project.brand);
+// The track the render used, for its credit: --music <file name> or --music none, as given to npm run render.
+const music = trackSettings(resolveMusicFile(opt('music')));
 const brand = brands[brandName];
 if (!brand) throw new Error(`Unknown brand "${brandName}". Brands: ${Object.keys(brands).join(', ')}`);
 const { captionFont } = brand;
@@ -153,7 +155,7 @@ const downloads = [
   .map(([f, label]) => `<li><a href="${f}" download>${label} <span class="size">${mb(size(f))}</span></a></li>`)
   .join('\n        ');
 
-const footer = [esc(PAGE.footer), music.credit ? `Music: ${esc(music.credit)}` : ''].filter(Boolean).join('<br />');
+const footer = [esc(PAGE.footer), music?.credit ? `Music: ${esc(music.credit)}` : ''].filter(Boolean).join('<br />');
 
 const fill = {
   title: esc(PAGE.title),
