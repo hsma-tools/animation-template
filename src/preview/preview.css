@@ -38,6 +38,9 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); 
 #controls select, #controls label { font-size: 14px; }
 #controls select { background: #1b273a; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 4px; max-width: 220px; }
 #controls a { color: var(--soft); font-size: 14px; }
+#controls a#record-link { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; margin-left: 4px; border-radius: 8px; background: var(--accent); border: 1px solid var(--accent); color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
+#controls a#record-link:hover { filter: brightness(1.1); }
+#controls a#record-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 #summary { padding: 4px 16px 8px; font-size: 13px; color: var(--soft); background: var(--panel); }
 #summary .ok { color: var(--ok); }
