@@ -1,7 +1,7 @@
-// npm run frames -- --scene 2                stills of scene 2 in every brand, in the project's background mode and in mixed
-// npm run frames -- --scene 2,3 --brand hsma  some scenes, one brand
+// npm run frames -- --scene 2                stills of scene 2 in every installed brand, in the project's background mode and in mixed
+// npm run frames -- --scene 2,3 --brand demo  some scenes, one brand
 // npm run frames -- --scene all --bg dark     every scene, one background mode
-// Options: --brand nihr|hsma|exeter|all (default all)  --bg single,dark,mixed (default: the project's mode + mixed)
+// Options: --brand <name>[,<name>]|all (default all: every installed brand)  --bg single,dark,mixed (default: the project's mode + mixed)
 //          --browser "C:\path\to\chrome.exe"
 //
 // For checking a scene without rendering a video: one still a little after each cue fires (once its
@@ -10,6 +10,7 @@
 //   out/frames/<scene>/<brand>-<bg>.png              a labelled contact sheet of them
 // Uses the same render page as `npm run render`, so a still matches the rendered frame exactly.
 
+import './brand-pack.mjs'; // first: writes src/brands/pack.generated.js, which the brand registry imports
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -20,7 +21,7 @@ const SETTLE = 1.2; // seconds after a cue: most entrances finish within this
 const END_GAP = 0.8; // the closing still, this long before the scene ends
 
 const { project } = await import(pathToFileURL(path.join(ROOT, 'project.config.js')).href);
-const { brands, BG_MODES } = await import(pathToFileURL(path.join(ROOT, 'src/brands/index.js')).href);
+const { brands, BG_MODES, unknownBrand } = await import(pathToFileURL(path.join(ROOT, 'src/brands/index.js')).href);
 const { fmtTime } = await import(pathToFileURL(path.join(ROOT, 'src/engine/layout.js')).href);
 
 const args = process.argv.slice(2);
@@ -37,7 +38,7 @@ if (!sceneArg) {
 }
 const brandArg = opt('brand', 'all');
 const brandList = brandArg === 'all' ? Object.keys(brands) : list(brandArg);
-for (const b of brandList) if (!brands[b]) throw new Error(`Unknown brand "${b}". Brands: ${Object.keys(brands).join(', ')}`);
+for (const b of brandList) if (!brands[b]) throw unknownBrand(b);
 const projectBg = project.background ?? 'single';
 const bgList = opt('bg') ? list(opt('bg')) : [...new Set([projectBg, 'mixed'])];
 for (const m of bgList) if (!BG_MODES.includes(m)) throw new Error(`Unknown background mode "${m}". Modes: ${BG_MODES.join(', ')}`);

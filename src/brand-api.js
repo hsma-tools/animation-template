@@ -1,0 +1,15 @@
+// What a brand may use from the engine. Brand modules (src/brands/demo/ and the brand pack in brands/) import
+// from here and nowhere else in src/, so the engine can change its insides without breaking a pack.
+//
+// Bump BRAND_API_VERSION when something here changes in a way that breaks existing brands. A pack states the
+// version it was written for (`requiresBrandApi` in brands/index.js) and gets a warning when they differ.
+//
+// A brand is an object { name, label, tokens, surfaces, backgrounds, devices, fontFaces, fontsToLoad,
+// captionFont, logos, iconSet? }: see src/brands/demo/index.js for a complete, commented one.
+
+export const BRAND_API_VERSION = 1;
+
+export { default as gsap } from 'gsap';
+export { el, group, text, W, H } from './engine/svg.js';
+export { theme, brand } from './themeState.js';
+export { glowFilter, textWidth, person, bust, bustSquare, walkCycle } from './lib/shapes.js';

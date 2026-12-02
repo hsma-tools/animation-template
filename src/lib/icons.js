@@ -2,25 +2,37 @@
 //
 //   icon(parent, 'school')            a Google Material Symbol: vector, so it can take any colour and be drawn on.
 //                                     Add more with `npm run icon -- add <name>` (see tools/icons.mjs).
-//   icon(parent, 'nihr:school')       an NIHR brand-toolkit icon (a PNG, so it can only fade and scale). The name is
-//                                     a friendly name from src/brands/nihr/toolkit-names.js, or an id like 'icon-17'.
-//                                     Needs `npm run extract:nihr` to have been run.
+//   icon(parent, 'set:school')        an icon from a brand's own icon set (`iconSet` in the brand's index.js; the
+//                                     prefix is its iconSet.prefix). Brand icons are PNGs, so they can only fade
+//                                     and scale. The name is a friendly name from the set's `names`, or an id.
+//                                     Works whatever the active brand is, as long as that brand is installed.
 //
-// The default NIHR colourway follows the background surface (theme.iconSet): coral-white on dark, navy-coral on light.
+// A brand set's colourway follows the background surface (theme.iconSet), or the set's defaultSet.
 // Origin at centre. `size` is the icon's box in px. Returns the group.
 
 import { el, group } from '../engine/svg.js';
 import { theme } from '../themeState.js';
 import { materialIcons } from '../brands/icons/material.js';
-import { toolkit } from '../brands/nihr/toolkit.js';
-import { iconNames, defaultSet } from '../brands/nihr/toolkit-names.js';
+import { brands, packInstalled } from '../brands/index.js';
 
-export function icon(parent, name, { size = 96, color = theme.ink, set = theme.iconSet ?? defaultSet } = {}) {
+/** Brand icon sets by prefix. */
+const iconSets = Object.fromEntries(Object.values(brands).filter((b) => b.iconSet).map((b) => [b.iconSet.prefix, b.iconSet]));
+
+export function icon(parent, name, { size = 96, color = theme.ink, set } = {}) {
   const g = group(parent);
-  if (name.startsWith('nihr:')) {
-    const id = iconNames[name.slice(5)] || name.slice(5);
-    const I = toolkit.icons[set]?.[id];
-    if (!I) throw new Error(`No NIHR toolkit icon "${name}" in set "${set}". Run npm run extract:nihr and see reference/toolkit-contact-sheet.html.`);
+  const colon = name.indexOf(':');
+  if (colon > 0) {
+    const prefix = name.slice(0, colon);
+    const S = iconSets[prefix];
+    if (!S) {
+      const hint = packInstalled ? '' : " Brand icons come from the brand pack in brands/, which isn't installed.";
+      throw new Error(`No icon set "${prefix}" for icon "${name}". Sets: ${Object.keys(iconSets).join(', ') || '(none)'}.${hint}`);
+    }
+    const s = set ?? theme.iconSet ?? S.defaultSet;
+    const ref = name.slice(colon + 1);
+    const id = S.names[ref] || ref;
+    const I = S.icons[s]?.[id];
+    if (!I) throw new Error(`No ${prefix} icon "${name}" in set "${s}".${S.hint ? ` ${S.hint}` : ''}`);
     el('image', { href: I.url, x: -size / 2, y: -size / 2, width: size, height: size }, g);
     return g;
   }

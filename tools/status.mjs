@@ -1,5 +1,6 @@
 // npm run status: which clips need recording, alignment differences, and the runtime.
 
+import './brand-pack.mjs'; // first: writes src/brands/pack.generated.js, which the brand registry imports
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';

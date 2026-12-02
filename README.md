@@ -209,9 +209,9 @@ Three styles, chosen per project in [project.config.js](project.config.js) (`bra
 
 How it works:
 
-- Each brand is a folder in [src/brands/](src/brands/): `theme.js` (colours, fonts and other tokens), `devices.js` (how cards, rules, headings, terminals and so on are drawn) and `index.js`. Fonts for all of them are declared in [src/brands/fonts.css](src/brands/fonts.css).
+- Each brand is a folder in [src/brands/](src/brands/): `theme.js` (colours, fonts and other tokens), `devices.js` (how cards, rules, headings, terminals and so on are drawn) and `index.js`. Each brand lists its font files in `fontFaces` in its `index.js`. [src/brands/demo/](src/brands/demo/) is a complete, commented example that belongs to no organisation.
 - Scenes use only token names (`theme.bg`, `theme.accent`, `theme.series[2]`...) and the helpers in [src/lib/devices.js](src/lib/devices.js), never hex values. That is what lets one scene work in every brand. The rules are in [CLAUDE.md](CLAUDE.md).
-- To add another brand, copy a brand folder, register it in [src/brands/index.js](src/brands/index.js) and add its fonts to `fonts.css`.
+- To add another brand, copy a brand folder and register it in [src/brands/index.js](src/brands/index.js). Brand code imports from the engine only through [src/brand-api.js](src/brand-api.js).
 
 ### Background colour
 
@@ -241,7 +241,7 @@ By default the whole animation sits on the brand's main colour. Two other modes 
 
 ### Logos
 
-Files are in `assets/brands/<brand>/logos/` and registered, with their crop boxes, in [src/lib/logos.js](src/lib/logos.js). `logo(parent, 'brand')` draws the active brand's own logo. To swap one, change its entry there. A brand with no logo file yet (University of Exeter) draws a dashed placeholder of the same size; the steps to add the real one are in the comment at the top of `logos.js`.
+Files are in `assets/brands/<brand>/logos/`. Each brand registers its own, with their crop boxes, in `logos` (`src/brands/nihr/logos.js`, `src/brands/hsma/logos.js`). `logo(parent, 'brand')` draws the active brand's own logo. To swap one, change its entry there. A brand with no logo file yet (University of Exeter, and the demo) draws a dashed placeholder of the same size; the steps to add the real one are in the comment on `logos` in `src/brands/exeter/index.js`.
 
 ## Licence
 

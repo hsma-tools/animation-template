@@ -8,9 +8,12 @@ import { computeLayout } from './layout.js';
 import { buildStage } from './stage.js';
 import { AudioEngine } from './audio.js';
 import { musicEnvelope, resolveMusicFile, trackSettings } from './music.js';
-import { setBrand, brand, setBackgroundMode } from '../theme.js';
+import { setBrand, brand, setBackgroundMode, brandWarning } from '../theme.js';
 import { state as themeState } from '../themeState.js';
-import '../brands/fonts.css';
+import { brands } from '../brands/index.js';
+import { registerFonts } from '../brands/fonts.js';
+
+registerFonts(Object.values(brands));
 
 export async function fetchState() {
   const r = await fetch('api/state.json', { cache: 'no-store' });
@@ -67,6 +70,7 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
     layout = computeLayout({ scenes, sceneModules, takes, timings });
     ({ tl, warnings } = buildStage(svg, layout, sceneModules));
     if (musicWarning) warnings = [...warnings, musicWarning];
+    if (brandWarning) warnings = [...warnings, brandWarning];
     updateMusicEnv();
     t = Math.min(t, layout.total);
     tl.time(t, false);
@@ -197,7 +201,7 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
       rate = r;
       if (playing) audio.start(t, scheduled(), rate, musicNow());
     },
-    /** Switch brand style ('nihr' | 'hsma' | 'exeter') and rebuild the stage. Timing is unaffected. */
+    /** Switch brand style (a key of the brand registry, src/brands/index.js) and rebuild the stage. Timing is unaffected. */
     setBrand(name) {
       setBrand(name);
       if (layout) relayout();

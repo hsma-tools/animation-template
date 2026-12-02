@@ -15,7 +15,9 @@
     "site": "node tools/site.mjs",
     "site:preview": "vite site --port 4174",
     "extract:nihr": "node tools/extract-nihr-toolkit.mjs",
-    "icon": "node tools/icons.mjs"
+    "icon": "node tools/icons.mjs",
+    "brands": "node tools/brand-pack.mjs",
+    "postinstall": "node tools/brand-pack.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1"

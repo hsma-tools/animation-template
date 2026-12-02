@@ -10,6 +10,7 @@
 // On `vite build`, the active takes (voice-polished if src/voice.js is enabled), the music bed and a frozen state.json are copied into dist/ so the
 // browser version works as static files.
 
+import './brand-pack.mjs'; // first: writes src/brands/pack.generated.js, which the brand registry imports
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';

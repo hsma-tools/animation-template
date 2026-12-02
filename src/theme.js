@@ -7,15 +7,15 @@
 // The brands themselves are in src/brands/<name>/. Pick the default in project.config.js.
 
 import { project } from '../project.config.js';
-import { brands, BG_MODES, BG_ROLES } from './brands/index.js';
+import { brands, BG_MODES, BG_ROLES, packInstalled, unknownBrand } from './brands/index.js';
 import { theme, state, brand } from './themeState.js';
 
 export { theme, brand, BG_MODES, BG_ROLES };
 
-/** Switch the live theme to a brand ('nihr' | 'hsma' | 'exeter'). The caller then rebuilds the stage. */
+/** Switch the live theme to a brand (a key of src/brands/index.js `brands`). The caller then rebuilds the stage. */
 export function setBrand(name) {
   const b = brands[name];
-  if (!b) throw new Error(`Unknown brand "${name}". Brands: ${Object.keys(brands).join(', ')}`);
+  if (!b) throw unknownBrand(name);
   state.brand = b;
   applySurface('main');
   return b;
@@ -50,6 +50,15 @@ export function applySurface(name) {
 
 const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
 const fromUrl = params.get('brand');
-setBrand(brands[fromUrl] ? fromUrl : project.brand);
+
+/** Set when the project's brand isn't available (usually: the brand pack isn't installed), so the demo is used. */
+export let brandWarning = null;
+if (!brands[project.brand]) {
+  brandWarning = packInstalled
+    ? `brand "${project.brand}" (project.config.js) not found: showing the demo brand`
+    : `brand "${project.brand}" (project.config.js) is not available without the brand pack: showing the demo brand`;
+  console.warn(brandWarning);
+}
+setBrand(brands[fromUrl] ? fromUrl : brands[project.brand] ? project.brand : 'demo');
 const bgFromUrl = params.get('bg');
 setBackgroundMode(BG_MODES.includes(bgFromUrl) ? bgFromUrl : (project.background ?? 'single'));

@@ -1,6 +1,6 @@
 // npm run site      out/<slug>.mp4 + out/<slug>.srt -> site/, a static page ready for GitHub Pages
 // Options: --poster 12.5   time (s) of the frame used as the poster image (default: the closing frame)
-//          --brand hsma    package the render made with `npm run render -- --brand hsma` (out/<slug>-hsma.mp4)
+//          --brand <name>  package the render made with `npm run render -- --brand <name>` (out/<slug>-<name>.mp4)
 //
 // Does not render. Run `npm run render` first; this only packages the last full render:
 //   site/index.html            the page (from tools/site-template.html), with a transcript
@@ -10,6 +10,7 @@
 //   site/poster.jpg, fonts/, .nojekyll
 // See "Publishing to GitHub Pages" in README.md for how to put site/ online.
 
+import './brand-pack.mjs'; // first: writes src/brands/pack.generated.js, which the brand registry imports
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -20,7 +21,7 @@ import { ROOT, MANIFEST, loadScript } from './manifest.mjs';
 const { srtToVtt } = await import(pathToFileURL(path.join(ROOT, 'src/engine/captions.js')).href);
 const { teleprompterText, stripEmphasis } = await import(pathToFileURL(path.join(ROOT, 'src/script/text.js')).href);
 const { project } = await import(pathToFileURL(path.join(ROOT, 'project.config.js')).href);
-const { brands } = await import(pathToFileURL(path.join(ROOT, 'src/brands/index.js')).href);
+const { brands, unknownBrand } = await import(pathToFileURL(path.join(ROOT, 'src/brands/index.js')).href);
 const { resolveMusicFile, trackSettings } = await import(pathToFileURL(path.join(ROOT, 'src/engine/music.js')).href);
 
 // Page wording comes from project.config.js (site.heading, site.description, site.footer).
@@ -31,11 +32,11 @@ const opt = (name, def) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? args[i + 1] : def;
 };
-const brandName = opt('brand', project.brand);
+const brandName = opt('brand', brands[project.brand] ? project.brand : 'demo');
 // The track the render used, for its credit: --music <file name> or --music none, as given to npm run render.
 const music = trackSettings(resolveMusicFile(opt('music')));
 const brand = brands[brandName];
-if (!brand) throw new Error(`Unknown brand "${brandName}". Brands: ${Object.keys(brands).join(', ')}`);
+if (!brand) throw unknownBrand(brandName);
 const { captionFont } = brand;
 const tokens = brand.tokens;
 const stem = brandName === project.brand ? project.slug : `${project.slug}-${brandName}`; // the render's file name

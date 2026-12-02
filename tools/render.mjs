@@ -1,6 +1,6 @@
 // npm run render                    whole animation -> out/<slug>.mp4 + out/<slug>.srt
 // npm run render -- --scene 7       one scene        -> out/<slug>-s07.mp4
-// npm run render -- --brand hsma    in another brand's style (adds -hsma to the file name)
+// npm run render -- --brand <name>  in another brand's style (adds -<name> to the file name)
 // npm run render -- --bg mixed      background mode: single | dark | mixed (adds -bg-mixed unless it is the project's)
 // npm run render -- --music nastelbom-upbeat-upbeat-music-606726.mp3   another track from assets/music/ (or --music none)
 // npm run render -- --from 60 --to 90
@@ -11,6 +11,7 @@
 // Frame-perfect: every frame is seek(t) + screenshot in headless Chrome/Edge, and the
 // audio is mixed by ffmpeg at the same layout times.
 
+import './brand-pack.mjs'; // first: writes src/brands/pack.generated.js, which the brand registry imports
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -26,7 +27,7 @@ const { musicEnvelope, gainAt, loopMusic, loopPosition, resolveMusicFile, trackS
 const { loadVoiceSettings, ensureProcessed, fxHash } = await import(pathToFileURL(path.join(ROOT, 'tools/voice-fx.mjs')).href);
 
 const { project } = await import(pathToFileURL(path.join(ROOT, 'project.config.js')).href);
-const { brands, BG_MODES } = await import(pathToFileURL(path.join(ROOT, 'src/brands/index.js')).href);
+const { brands, BG_MODES, unknownBrand } = await import(pathToFileURL(path.join(ROOT, 'src/brands/index.js')).href);
 const args = process.argv.slice(2);
 const opt = (name, def) => {
   const i = args.indexOf(`--${name}`);
@@ -90,8 +91,9 @@ function run(cmd, argv, { stdin = false } = {}) {
 const renderer = await startRenderer({ browserPath: opt('browser') });
 
 try {
-  const brand = opt('brand', project.brand);
-  if (!brands[brand]) throw new Error(`Unknown brand "${brand}". Brands: ${Object.keys(brands).join(', ')}`);
+  const brand = opt('brand', brands[project.brand] ? project.brand : 'demo');
+  if (!brands[project.brand] && !opt('brand')) console.warn(`Brand "${project.brand}" (project.config.js) is not available: rendering in the demo brand.`);
+  if (!brands[brand]) throw unknownBrand(brand);
   console.log(`Brand: ${brand}`);
   const projectBg = project.background ?? 'single';
   const bg = opt('bg', projectBg);

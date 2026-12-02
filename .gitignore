@@ -22,3 +22,6 @@ assets/brands/nihr/toolkit/gradients/*
 # as it is, and a repo may be made public. Each project downloads its own; see assets/music/README.md.
 assets/music/*
 !assets/music/README.md
+
+# Written by tools/brand-pack.mjs: it depends on whether the brand pack (brands/) is installed on this machine.
+src/brands/pack.generated.js
