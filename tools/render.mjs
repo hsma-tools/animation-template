@@ -1,6 +1,7 @@
 // npm run render                    whole animation -> out/<slug>.mp4 + out/<slug>.srt
 // npm run render -- --scene 7       one scene        -> out/<slug>-s07.mp4
 // npm run render -- --brand hsma    in the other brand's style (adds -hsma to the file name)
+// npm run render -- --bg mixed      background mode: single | dark | mixed (adds -bg-mixed unless it is the project's)
 // npm run render -- --music nastelbom-upbeat-upbeat-music-606726.mp3   another track from assets/music/ (or --music none)
 // npm run render -- --from 60 --to 90
 // npm run render -- --scene 7 --audio-only   sound only, in seconds -> out/<slug>-s07.wav
@@ -26,7 +27,7 @@ const { musicEnvelope, gainAt, loopMusic, loopPosition, resolveMusicFile, trackS
 const { loadVoiceSettings, ensureProcessed, fxHash } = await import(pathToFileURL(path.join(ROOT, 'tools/voice-fx.mjs')).href);
 
 const { project } = await import(pathToFileURL(path.join(ROOT, 'project.config.js')).href);
-const { brands } = await import(pathToFileURL(path.join(ROOT, 'src/brands/index.js')).href);
+const { brands, BG_MODES } = await import(pathToFileURL(path.join(ROOT, 'src/brands/index.js')).href);
 const args = process.argv.slice(2);
 const opt = (name, def) => {
   const i = args.indexOf(`--${name}`);
@@ -122,7 +123,11 @@ try {
   const brand = opt('brand', project.brand);
   if (!brands[brand]) throw new Error(`Unknown brand "${brand}". Brands: ${Object.keys(brands).join(', ')}`);
   console.log(`Brand: ${brand}`);
-  await page.goto(`${url}?render&brand=${brand}`, { waitUntil: 'load' });
+  const projectBg = project.background ?? 'single';
+  const bg = opt('bg', projectBg);
+  if (!BG_MODES.includes(bg)) throw new Error(`Unknown background mode "${bg}". Modes: ${BG_MODES.join(', ')}`);
+  console.log(`Background: ${bg}`);
+  await page.goto(`${url}?render&brand=${brand}&bg=${bg}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.anim, { timeout: 30000 });
   await page.evaluate(() => window.anim.ready);
   const info = await page.evaluate(() => window.anim.info());
@@ -130,7 +135,7 @@ try {
   // Range
   let from = 0;
   let to = info.total;
-  let suffix = brand === project.brand ? '' : `-${brand}`;
+  let suffix = (brand === project.brand ? '' : `-${brand}`) + (bg === projectBg ? '' : `-bg-${bg}`);
   const sceneArg = opt('scene');
   if (sceneArg) {
     const id = /^\d+$/.test(sceneArg) ? `s${sceneArg.padStart(2, '0')}` : sceneArg;

@@ -9,6 +9,7 @@ import { fadeIn, popIn } from '../lib/anim.js';
 import { icon } from '../lib/icons.js';
 
 export default {
+  background: 'calm', // a reading moment: cards, a terminal, a row of dots
   // Hold on the last picture for at least 2 s after "either brand" before the next scene's narration.
   holds: { brands: 2.0 },
   tail: 0.6,

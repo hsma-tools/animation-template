@@ -8,6 +8,7 @@ import { title, label, backdrop } from '../lib/devices.js';
 import { fadeIn, popIn } from '../lib/anim.js';
 
 export default {
+  background: 'emphasis', // the call to action
   holds: { end: 3.0 },
   tail: 0.5,
 

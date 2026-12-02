@@ -6,6 +6,7 @@
 //                                     a friendly name from src/brands/nihr/toolkit-names.js, or an id like 'icon-17'.
 //                                     Needs `npm run extract:nihr` to have been run.
 //
+// The default NIHR colourway follows the background surface (theme.iconSet): coral-white on dark, navy-coral on light.
 // Origin at centre. `size` is the icon's box in px. Returns the group.
 
 import { el, group } from '../engine/svg.js';
@@ -14,7 +15,7 @@ import { materialIcons } from '../brands/icons/material.js';
 import { toolkit } from '../brands/nihr/toolkit.js';
 import { iconNames, defaultSet } from '../brands/nihr/toolkit-names.js';
 
-export function icon(parent, name, { size = 96, color = theme.ink, set = defaultSet } = {}) {
+export function icon(parent, name, { size = 96, color = theme.ink, set = theme.iconSet ?? defaultSet } = {}) {
   const g = group(parent);
   if (name.startsWith('nihr:')) {
     const id = iconNames[name.slice(5)] || name.slice(5);

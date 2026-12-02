@@ -2,5 +2,5 @@
 // theme without importing the brand registry (which imports them): theme.js -> brands -> themeState, no cycle.
 
 export const theme = {}; // the live tokens; replaced in place by setBrand (src/theme.js)
-export const state = { brand: null };
+export const state = { brand: null, bgMode: 'single' };
 export const brand = () => state.brand;

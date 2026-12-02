@@ -4,7 +4,9 @@
 export const project = {
   slug: 'animation', // output file names: out/<slug>.mp4, site/<slug>.mp4 ...
   title: 'Animation title', // browser tab, preview page, record page, published page
-  brand: 'nihr', // 'nihr' | 'hsma'. The preview also lets you switch live; render takes --brand
+  brand: 'nihr', // 'nihr' | 'hsma' | 'exeter'. The preview also lets you switch live; render takes --brand
+  background: 'single', // 'single' (one colour) | 'dark' (scenes vary among dark colours) | 'mixed' (dark and light).
+  //   Scenes pick a role by content (`background: 'section'` ...); the preview switches live (G); render takes --bg
   targetRuntime: 60, // seconds. npm run status compares the runtime with this
   wpm: 140, // speaking rate used to estimate clips that are not recorded yet
 

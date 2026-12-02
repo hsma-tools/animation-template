@@ -5,7 +5,7 @@ import { createPlayer } from '../engine/player.js';
 import { fmtTime } from '../engine/layout.js';
 import { buildCaptions } from '../engine/captions.js';
 import { createScrubber } from './scrubber.js';
-import { brands, allFontsToLoad } from '../brands/index.js';
+import { brands, allFontsToLoad, BG_MODES } from '../brands/index.js';
 import { theme } from '../theme.js';
 
 const params = new URLSearchParams(location.search);
@@ -204,6 +204,16 @@ if (!renderMode) {
     history.replaceState(null, '', u);
   };
   brandSel.onchange = (e) => setBrandUi(e.target.value);
+  const bgSel = $('bg-mode');
+  bgSel.value = player.backgroundMode;
+  const setBgUi = (mode) => {
+    player.setBackgroundMode(mode);
+    bgSel.value = mode;
+    const u = new URL(location.href);
+    u.searchParams.set('bg', mode);
+    history.replaceState(null, '', u);
+  };
+  bgSel.onchange = (e) => setBgUi(e.target.value);
   $('music-track').onchange = async (e) => {
     const choice = e.target.value; // a file name, or 'none'
     await player.setMusicTrack(choice === 'none' ? null : `assets/music/${choice}`);
@@ -240,6 +250,8 @@ if (!renderMode) {
     } else if (k === 'b' || k === 'B') {
       const names = Object.keys(brands);
       setBrandUi(names[(names.indexOf(player.brand) + 1) % names.length]);
+    } else if (k === 'g' || k === 'G') {
+      setBgUi(BG_MODES[(BG_MODES.indexOf(player.backgroundMode) + 1) % BG_MODES.length]);
     } else if (k === 'v' || k === 'V') {
       $('voicefx').checked = !$('voicefx').checked;
       setVoiceFx($('voicefx').checked);

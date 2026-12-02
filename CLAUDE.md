@@ -1,6 +1,6 @@
 Please refer to BACKGROUND.md for additional contextual information.
 
-Refer to STYLE.md for the NIHR and HSMA style rules.
+Refer to STYLE.md for the NIHR, HSMA and University of Exeter style rules.
 
 Do not commit without asking or active approval.
 
@@ -8,7 +8,7 @@ Do not commit without asking or active approval.
 
 This is a template for animations timed by the user's own recorded voice-over. Read README.md for the full workflow. In short:
 
-- `project.config.js` holds the project name, the default brand (`nihr` or `hsma`), the target runtime and the speaking rate.
+- `project.config.js` holds the project name, the default brand (`nihr`, `hsma` or `exeter`), the target runtime and the speaking rate.
 - `src/script/narration.js` holds the spoken script, split into clips. **One clip is one recorded take.**
 - `[[cueName]]` markers in the clip text mark where visuals fire. Scenes in `src/scenes/` animate at `cue('cueName')`. They never use hard-coded seconds.
 - `audio/` holds the user's recordings and is irreplaceable: `takes/`, `manifest.json` and `timings/`.
@@ -31,23 +31,25 @@ This is a template for animations timed by the user's own recorded voice-over. R
 1. Edit the scene file in `src/scenes/` (registered in `src/scenes/index.js`).
 2. Position visuals with `cue('name', offset)`. A new timing point needs a new `[[marker]]` in `narration.js`; adding one is non-destructive.
 3. To make a visual stay on screen longer, use the scene's `holds: { cueOrClipId: seconds }`, `lead`, `tail` or `minDuration`. Never shorten or edit audio to make a visual fit.
-4. Follow the pattern in `src/scenes/s01-title.js`:
+4. Give each scene a `background` role chosen from its content, not for variety: `main` (most scenes), `section` (a change of topic), `emphasis` (a key number, quote or call to action) or `calm` (a list, dense text, a summary). Never pick a background colour by name. The project's background mode (`single`, `dark` or `mixed`) decides what each role becomes in each brand.
+   - In `mixed` mode a scene may land on a light surface with dark text. So use `theme.ink`, `theme.inkSoft`, `theme.accent` and the other tokens for every colour, never `theme.palette.white` or another fixed palette colour, and check the scene with `--bg mixed` too.
+5. Follow the pattern in `src/scenes/s01-title.js`:
    - Draw everything up front.
    - Set initial states with `gsap.set`.
    - Use only seekable tweens on the master timeline (`tl.to`, `tl.fromTo` with `immediateRender: false`, `tl.set`). Use no `tl.call`, timers or `Math.random()` (use `seeded()` from `src/lib/shapes.js`), so that `seek(t)` always gives the same frame.
-5. To check your work:
+6. To check your work:
    - Run `npm run status`. It fails on duplicate cues and shows the layout.
    - Unknown cues appear as warnings on the preview page's summary line.
-   - For a visual check, render a single scene with `npm run render -- --scene N` (add `--brand hsma` or `--brand nihr` for the other style), or use `npm run dev`.
+   - For a visual check, render a single scene with `npm run render -- --scene N` (add `--brand nihr`, `--brand hsma` or `--brand exeter` for another style, and `--bg dark` or `--bg mixed` for another background mode), or use `npm run dev`.
 
-## Brand rules (every scene must work in both NIHR and HSMA style)
+## Brand rules (every scene must work in every brand: NIHR, HSMA and University of Exeter)
 
-- Take colours and fonts only from `theme` (`src/theme.js`): `theme.bg`, `theme.ink`, `theme.accent`, `theme.series[i]` and so on. **Never write a hex value or a font name in a scene.** The token list is in `src/brands/nihr/theme.js` (HSMA has the same keys).
+- Take colours and fonts only from `theme` (`src/theme.js`): `theme.bg`, `theme.ink`, `theme.accent`, `theme.series[i]` and so on. **Never write a hex value or a font name in a scene.** The token list is in `src/brands/nihr/theme.js` (HSMA and Exeter have the same keys).
 - Read `theme` and call helpers **inside `build()`**, never at the top of a module. `theme` is replaced when the brand changes, so module-level reads go stale in the preview's brand switch.
 - Draw cards, rules, headings, labels, nodes and terminals with `src/lib/devices.js`, so each brand gets its own treatment. Use `glows()` to switch a glow on only where the brand has glows.
 - Logos come from `logo(parent, 'brand')` (the active brand's own) or a named logo in `src/lib/logos.js`. Icons come from `icon(parent, name)` in `src/lib/icons.js`.
 - Image paths must be written out in full: `new URL('../../assets/brands/nihr/logos/x.png', import.meta.url).href`. Never build the path from a variable or template string (`` `…${name}…` ``). Vite can't resolve those and silently turns the URL into `undefined`, which shows as a broken picture in the browser, while `npm run status` still passes.
-- Before finishing a scene, render it in **both** brands and look at both frames. Check a frame taken after the scene's logo and image cues have fired, since earlier frames can look fine with the images missing.
+- Before finishing a scene, render it in **every** brand and look at each frame. Check a frame taken after the scene's logo and image cues have fired, since earlier frames can look fine with the images missing.
 - To change a brand's palette or fonts, edit `src/brands/<name>/theme.js`. Fonts are declared in `src/brands/fonts.css`.
 
 ## Music

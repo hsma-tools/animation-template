@@ -7,21 +7,49 @@
 // The brands themselves are in src/brands/<name>/. Pick the default in project.config.js.
 
 import { project } from '../project.config.js';
-import { brands } from './brands/index.js';
+import { brands, BG_MODES, BG_ROLES } from './brands/index.js';
 import { theme, state, brand } from './themeState.js';
 
-export { theme, brand };
+export { theme, brand, BG_MODES, BG_ROLES };
 
-/** Switch the live theme to a brand ('nihr' | 'hsma'). The caller then rebuilds the stage. */
+/** Switch the live theme to a brand ('nihr' | 'hsma' | 'exeter'). The caller then rebuilds the stage. */
 export function setBrand(name) {
   const b = brands[name];
   if (!b) throw new Error(`Unknown brand "${name}". Brands: ${Object.keys(brands).join(', ')}`);
-  for (const k of Object.keys(theme)) delete theme[k];
-  Object.assign(theme, b.tokens);
-  theme.motif = theme.series;
   state.brand = b;
+  applySurface('main');
   return b;
 }
 
-const fromUrl = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('brand') : null;
+/** Background mode: 'single' (one colour), 'dark' (vary among dark surfaces) or 'mixed' (dark and light). */
+export function setBackgroundMode(mode) {
+  if (!BG_MODES.includes(mode)) throw new Error(`Unknown background mode "${mode}". Modes: ${BG_MODES.join(', ')}`);
+  state.bgMode = mode;
+}
+
+/** The surface name a background role becomes in the active brand and mode ('main' in single mode). */
+export function surfaceFor(role) {
+  if (state.bgMode === 'single') return 'main';
+  return state.brand.backgrounds?.[state.bgMode]?.[role] ?? 'main';
+}
+
+/** The full token set of a surface of the active brand: its tokens with the surface's overrides on top. */
+export function surfaceTokens(name) {
+  const b = state.brand;
+  if (name !== 'main' && !b.surfaces?.[name]) throw new Error(`Brand "${b.name}" has no surface "${name}"`);
+  return { ...b.tokens, ...(name === 'main' ? {} : b.surfaces[name]), surface: name };
+}
+
+/** Make a surface the live theme (in place, so every module's `theme` sees it). The stage does this per scene. */
+export function applySurface(name) {
+  const t = surfaceTokens(name);
+  for (const k of Object.keys(theme)) delete theme[k];
+  Object.assign(theme, t);
+  theme.motif = theme.series;
+}
+
+const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
+const fromUrl = params.get('brand');
 setBrand(brands[fromUrl] ? fromUrl : project.brand);
+const bgFromUrl = params.get('bg');
+setBackgroundMode(BG_MODES.includes(bgFromUrl) ? bgFromUrl : (project.background ?? 'single'));

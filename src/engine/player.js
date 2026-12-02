@@ -8,7 +8,8 @@ import { computeLayout } from './layout.js';
 import { buildStage } from './stage.js';
 import { AudioEngine } from './audio.js';
 import { musicEnvelope, resolveMusicFile, trackSettings } from './music.js';
-import { setBrand, brand } from '../theme.js';
+import { setBrand, brand, setBackgroundMode } from '../theme.js';
+import { state as themeState } from '../themeState.js';
 import '../brands/fonts.css';
 
 export async function fetchState() {
@@ -191,13 +192,21 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
       rate = r;
       if (playing) audio.start(t, scheduled(), rate, musicNow());
     },
-    /** Switch brand style ('nihr' | 'hsma') and rebuild the stage. Timing is unaffected. */
+    /** Switch brand style ('nihr' | 'hsma' | 'exeter') and rebuild the stage. Timing is unaffected. */
     setBrand(name) {
       setBrand(name);
       if (layout) relayout();
     },
     get brand() {
       return brand().name;
+    },
+    /** Switch background mode ('single' | 'dark' | 'mixed') and rebuild the stage. Timing is unaffected. */
+    setBackgroundMode(mode) {
+      setBackgroundMode(mode);
+      if (layout) relayout();
+    },
+    get backgroundMode() {
+      return themeState.bgMode;
     },
     /** Background music on or off (preview toggle). */
     setMusic(on) {

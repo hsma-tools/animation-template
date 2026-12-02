@@ -1,6 +1,6 @@
 # Animation template
 
-A template for explainer animations whose timing is set by the recorded voice-over. Re-record a line and everything after it moves to fit. Nothing is timed by hand in seconds. Each animation can be drawn in **NIHR** or **HSMA** style, and the same scenes work in both.
+A template for explainer animations whose timing is set by the recorded voice-over. Re-record a line and everything after it moves to fit. Nothing is timed by hand in seconds. Each animation can be drawn in **NIHR**, **HSMA** or **University of Exeter** style, and the same scenes work in all three.
 
 ## Where the method comes from
 
@@ -182,20 +182,35 @@ You can publish `site/` from a `gh-pages` branch of this repo instead. Be aware 
 
 ## Brand styles
 
-Two styles, chosen per project in [project.config.js](project.config.js) (`brand: 'nihr' | 'hsma'`). In the preview, the **Brand** dropdown (or **B**) switches the style live, and `?brand=hsma` in the address picks it on load. `npm run render -- --brand hsma` renders the other one. The rules for each are in [STYLE.md](STYLE.md).
+Three styles, chosen per project in [project.config.js](project.config.js) (`brand: 'nihr' | 'hsma' | 'exeter'`). In the preview, the **Brand** dropdown (or **B**) switches the style live, and `?brand=hsma` in the address picks it on load. `npm run render -- --brand hsma` renders another one. The rules for each are in [STYLE.md](STYLE.md).
 
-| | NIHR | HSMA |
-|---|---|---|
-| Look | Navy, white text, coral accent, flat | Dark, neon accents with glow, terminal windows |
-| Body font | Inclusive Sans | Lexend |
-| Titles | Inclusive Sans bold (Archia isn't bundled) and HSMA Display for programme wordmarks | HSMA Display, Bebas Neue headings, VT323 labels |
-| Logo | NIHR (and ARC) | HSMA, HSMA-λ |
+| | NIHR | HSMA | University of Exeter |
+|---|---|---|---|
+| Look | Navy, white text, coral accent, flat | Dark, neon accents with glow, terminal windows | Exeter Dark Green, white text, Highlight Green accent, flat |
+| Body font | Inclusive Sans | Lexend | Outfit |
+| Titles | Inclusive Sans bold (Archia isn't bundled) and HSMA Display for programme wordmarks | HSMA Display, Bebas Neue headings, VT323 labels | Outfit, uppercase headings |
+| Logo | NIHR (and ARC) | HSMA, HSMA-λ | Placeholder until the official file is added |
 
 How it works:
 
-- Each brand is a folder in [src/brands/](src/brands/): `theme.js` (colours, fonts and other tokens), `devices.js` (how cards, rules, headings, terminals and so on are drawn) and `index.js`. Fonts for both are declared in [src/brands/fonts.css](src/brands/fonts.css).
-- Scenes use only token names (`theme.bg`, `theme.accent`, `theme.series[2]`...) and the helpers in [src/lib/devices.js](src/lib/devices.js), never hex values. That is what lets one scene work in both brands. The rules are in [CLAUDE.md](CLAUDE.md).
-- To add a third brand, copy a brand folder, register it in [src/brands/index.js](src/brands/index.js) and add its fonts to `fonts.css`.
+- Each brand is a folder in [src/brands/](src/brands/): `theme.js` (colours, fonts and other tokens), `devices.js` (how cards, rules, headings, terminals and so on are drawn) and `index.js`. Fonts for all of them are declared in [src/brands/fonts.css](src/brands/fonts.css).
+- Scenes use only token names (`theme.bg`, `theme.accent`, `theme.series[2]`...) and the helpers in [src/lib/devices.js](src/lib/devices.js), never hex values. That is what lets one scene work in every brand. The rules are in [CLAUDE.md](CLAUDE.md).
+- To add another brand, copy a brand folder, register it in [src/brands/index.js](src/brands/index.js) and add its fonts to `fonts.css`.
+
+### Background colour
+
+By default the whole animation sits on the brand's main colour. Two other modes let the background change between scenes, with a diagonal sweep where it does:
+
+| Mode | What happens |
+|---|---|
+| `single` | One colour throughout (the default). |
+| `dark` | Scenes vary among the brand's dark colours. Text stays light. |
+| `mixed` | Dark and light colours. On a light background, text, accents, logos and NIHR icons switch to their dark versions. |
+
+- Set the mode in [project.config.js](project.config.js) (`background`). In the preview, the **Background** dropdown (or **G**) switches it live, and `?bg=mixed` in the address picks it on load. `npm run render -- --bg mixed` renders in another mode, adding `-bg-mixed` to the file name.
+- The background is **not** rotated automatically. Each scene asks for a role that suits its content, in its scene file: `background: 'main' | 'section' | 'emphasis' | 'calm'`. Each brand's `theme.js` says what each role becomes in each mode (`surfaces` and `backgrounds`), and [STYLE.md](STYLE.md) lists them.
+- Where the colour changes, the outgoing scene fades out a little early, the new colour sweeps in, and the next scene fades in after it. Where it doesn't change, scenes crossfade as before.
+- `npm run site` packages the render made in the project's own mode.
 
 ### NIHR toolkit images
 
@@ -210,7 +225,7 @@ How it works:
 
 ### Logos
 
-Files are in `assets/brands/<brand>/logos/` and registered, with their crop boxes, in [src/lib/logos.js](src/lib/logos.js). `logo(parent, 'brand')` draws the active brand's own logo. To swap one, change its entry there.
+Files are in `assets/brands/<brand>/logos/` and registered, with their crop boxes, in [src/lib/logos.js](src/lib/logos.js). `logo(parent, 'brand')` draws the active brand's own logo. To swap one, change its entry there. A brand with no logo file yet (University of Exeter) draws a dashed placeholder of the same size; the steps to add the real one are in the comment at the top of `logos.js`.
 
 ## Files
 
@@ -220,7 +235,7 @@ Files are in `assets/brands/<brand>/logos/` and registered, with their crop boxe
 - `src/engine/`: layout (audio → times), stage (a single seekable GSAP timeline), player, captions
 - `src/scenes/`: one file per scene
 - `src/lib/`: shared drawing helpers (devices, shapes, icons, logos, animation idioms)
-- `src/brands/`: the NIHR and HSMA styles. `src/theme.js` is the live theme scenes read
+- `src/brands/`: the NIHR, HSMA and University of Exeter styles. `src/theme.js` is the live theme scenes read
 - `src/preview/` and `src/record/`: the two pages
 - `tools/`: the dev-server API plugin, align (Node + Python), status, render, and site (with `site-template.html`, the published page)
 - `audio/`: `manifest.json`, `takes/` and `timings/`. This is source material, so keep it under version control.

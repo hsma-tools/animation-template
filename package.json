@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Template for animations timed by recorded voice-over, with switchable NIHR and HSMA styles",
+  "description": "Template for animations timed by recorded voice-over, with switchable NIHR, HSMA and University of Exeter styles",
   "scripts": {
     "dev": "vite",
     "align": "node tools/align.mjs",

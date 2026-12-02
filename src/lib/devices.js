@@ -1,14 +1,14 @@
 // Brand-aware drawing devices. Scenes call these instead of drawing brand-specific decoration themselves, so the
-// same scene looks right in NIHR and HSMA style. Each call is sent to the active brand (src/brands/<name>/devices.js).
+// same scene looks right in NIHR, HSMA and Exeter style. Each call is sent to the active brand (src/brands/<name>/devices.js).
 //
-//   card(parent, { w, h, accent })        panel (NIHR: flat rounded; HSMA: dark with a glowing neon top edge)
-//   rule(parent, { w })                   underline / divider (NIHR: coral bar; HSMA: gradient bar)
+//   card(parent, { w, h, accent })        panel (NIHR: flat rounded; HSMA: glowing neon top edge; Exeter: flat, small corners)
+//   rule(parent, { w })                   underline / divider (NIHR: coral bar; HSMA: gradient bar; Exeter: square green bar)
 //   title(parent, str, { size })          heading with its rule. Returns { g, text, line }
 //   label(parent, str, { size })          small label
 //   node(parent, { r, color })            map / timeline dot
 //   backdrop(parent)                      optional full-frame decoration (HSMA vignette), or null
 //   terminal(parent, { title, lines })    window whose lines reveal one by one: .reveal(tl, at)
-//   gradientDevice(parent, name, opts)    NIHR toolkit graphic device (null in HSMA)
+//   gradientDevice(parent, name, opts)    NIHR toolkit graphic device (null in HSMA and Exeter)
 //
 // The filters #glow, #glow-soft and (HSMA) #bloom and #hsma-gradient exist on every stage (see engine/stage.js).
 

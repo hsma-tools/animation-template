@@ -1,30 +1,65 @@
 // Builds the whole animation as ONE paused GSAP timeline in absolute seconds.
 // The picture is a pure function of time: tl.time(t) always gives the same frame.
+//
+// Backgrounds: each scene's `background` role (main | section | emphasis | calm) becomes a surface of the active
+// brand, through the background mode (src/theme.js). The surface's tokens are made the live theme while that
+// scene builds, so the scene's colours follow it with no code of its own. Where the colour changes between
+// scenes, the old scene fades out, the new colour sweeps in on a diagonal, then the new scene fades in.
 
 import gsap from 'gsap';
 import { el, group, text, W, H } from './svg.js';
-import { theme } from '../theme.js';
+import { theme, applySurface, surfaceFor, surfaceTokens, BG_ROLES } from '../theme.js';
 import { brandDefs } from '../lib/devices.js';
+
+const SWEEP = { slant: 15, duration: 0.7, before: 0.3 }; // degrees from vertical; seconds; starts this long before the boundary
+const CHANGE_FADE_OUT = 0.4; // outgoing scene fades out over the last 0.4 s before the boundary
+const CHANGE_FADE_IN_DELAY = 0.3; // incoming scene starts fading in this long after the boundary
 
 export function buildStage(svg, layout, sceneModules) {
   svg.replaceChildren();
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  applySurface('main');
   svg.style.fontFamily = theme.font;
-  el('rect', { x: 0, y: 0, width: W, height: H, fill: theme.bg }, svg);
-  brandDefs(svg); // filters and gradients the brand's devices use, once for the whole stage
 
   const tl = gsap.timeline({ paused: true });
   const warnings = [];
 
+  // Each scene's surface, from its background role and the mode.
+  const surfaces = layout.scenes.map((scene) => {
+    const role = sceneModules[scene.id]?.background ?? 'main';
+    if (BG_ROLES.includes(role)) return surfaceFor(role);
+    warnings.push(`${scene.id}: unknown background "${role}" (use ${BG_ROLES.join(', ')})`);
+    return 'main';
+  });
+  const bgs = surfaces.map((name) => surfaceTokens(name).bg);
+  const changesAt = (i) => i > 0 && i < layout.scenes.length && bgs[i] !== bgs[i - 1]; // colour changes going into scene i
+
+  // Background layer: the first scene's colour, then one diagonal sweep per colour change, each above the last.
+  const bgLayer = group(svg, { class: 'backgrounds' });
+  el('rect', { x: 0, y: 0, width: W, height: H, fill: bgs[0] ?? theme.bg }, bgLayer);
+  const S = Math.round(H * Math.tan((SWEEP.slant * Math.PI) / 180));
+  layout.scenes.forEach((scene, i) => {
+    if (!changesAt(i)) return;
+    const sweep = el('polygon', { points: `${-S},0 ${W + S},0 ${W},${H} ${-S},${H}`, fill: bgs[i] }, bgLayer);
+    gsap.set(sweep, { x: -(W + S) });
+    tl.fromTo(sweep, { x: -(W + S) }, { x: 0, duration: SWEEP.duration, ease: 'power2.inOut', immediateRender: false }, scene.start - SWEEP.before);
+  });
+  brandDefs(svg); // filters and gradients the brand's devices use, once for the whole stage
+
   layout.scenes.forEach((scene, i) => {
     const mod = sceneModules[scene.id] || {};
-    const root = group(svg, { class: 'scene', 'data-scene': scene.id });
+    applySurface(surfaces[i]);
+    const root = group(svg, { class: 'scene', 'data-scene': scene.id, 'data-surface': surfaces[i] });
     gsap.set(root, { autoAlpha: 0 });
 
     const fadeIn = mod.fadeIn ?? 0.5;
     const fadeOut = mod.fadeOut ?? 0.5;
-    tl.fromTo(root, { autoAlpha: 0 }, { autoAlpha: 1, duration: fadeIn, ease: 'none', immediateRender: false }, scene.start);
-    if (i < layout.scenes.length - 1) tl.to(root, { autoAlpha: 0, duration: fadeOut, ease: 'none' }, scene.end);
+    const inAt = changesAt(i) ? scene.start + CHANGE_FADE_IN_DELAY : scene.start;
+    tl.fromTo(root, { autoAlpha: 0 }, { autoAlpha: 1, duration: fadeIn, ease: 'none', immediateRender: false }, inAt);
+    if (i < layout.scenes.length - 1) {
+      if (changesAt(i + 1)) tl.to(root, { autoAlpha: 0, duration: CHANGE_FADE_OUT, ease: 'none' }, scene.end - CHANGE_FADE_OUT);
+      else tl.to(root, { autoAlpha: 0, duration: fadeOut, ease: 'none' }, scene.end);
+    }
 
     const ctx = {
       root,
@@ -33,6 +68,8 @@ export function buildStage(svg, layout, sceneModules) {
       layout,
       start: scene.start,
       end: scene.end,
+      /** This scene's background surface: its name and whether it is light (dark text). */
+      surface: { name: surfaces[i], light: !!theme.light },
       /** Absolute time of a cue (from narration.js), plus an optional nudge in seconds. */
       cue(name, offset = 0) {
         if (!(name in layout.cues)) {
@@ -54,6 +91,8 @@ export function buildStage(svg, layout, sceneModules) {
       text(root, `Scene ${scene.id} error:\n${err.message}`, { x: W / 2, y: H / 2, size: 36, fill: theme.alert, maxChars: 60 });
     }
   });
+
+  applySurface('main'); // the preview UI and captions read the brand's own colours
 
   // Make sure the timeline is exactly as long as the layout.
   tl.set({}, {}, layout.total);

@@ -12,6 +12,7 @@ import { title, backdrop } from '../lib/devices.js';
 import { fadeIn, popIn } from '../lib/anim.js';
 
 export default {
+  background: 'main', // the title sits on the brand's lead colour
   tail: 0.6,
 
   build({ root, tl, cue }) {

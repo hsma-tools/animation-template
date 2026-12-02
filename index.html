@@ -20,6 +20,11 @@
         <select id="scene-select" title="Jump to scene ([ and ])"></select>
         <label title="Loop the current scene (L)"><input type="checkbox" id="loop" /> Loop scene</label>
         <select id="brand" title="Brand style (B). The default is set in project.config.js"></select>
+        <select id="bg-mode" title="Background colour (G): one colour, or scenes vary by their background role. The default is set in project.config.js">
+          <option value="single">Single colour</option>
+          <option value="dark">Vary: dark</option>
+          <option value="mixed">Vary: dark + light</option>
+        </select>
         <select id="rate" title="Playback speed (audio mutes when not 1×)">
           <option value="0.5">0.5×</option>
           <option value="1" selected>1×</option>
