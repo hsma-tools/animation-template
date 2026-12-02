@@ -15,7 +15,8 @@ export default {
   // version for light surfaces. files: { name: { url, size: [w, h], crop: [x0, y0, x1, y1] } }
   logos: { brand: null, onLight: null, files: {} },
   // Optional: iconSet: { prefix, icons: { setName: { id: { url } } }, names: { friendly: id }, defaultSet, hint }
-  // makes icon(parent, '<prefix>:<name>') work.
+  // makes icon(parent, '<prefix>:<name>') work. Add replacesMaterial: true when `names` are Material Symbol names
+  // and the brand's own icon should be drawn for them in this brand (icon(parent, 'groups')).
   fontFaces: [
     { family: 'Lexend', url: new URL('../../../assets/fonts/Lexend/lexend-v19-latin-300.woff2', import.meta.url).href, weight: '300' },
     { family: 'Lexend', url: new URL('../../../assets/fonts/Lexend/lexend-v19-latin-regular.woff2', import.meta.url).href, weight: '400' },
