@@ -6,7 +6,15 @@ A template for explainer animations whose timing is set by the recorded voice-ov
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/hsma-tools/animation-template?quickstart=1)
 
-**Try it with nothing installed:** the button opens the template in a GitHub Codespace, in your browser. The first start can take several minutes: wait until the list of files on the left has filled in, and the preview then opens in a new tab by itself. To keep what you make, choose **Use this template → Open in a codespace** at the top of the repository page instead, so you can publish it to a repository of your own later. See [Try it in your browser](#try-it-in-your-browser).
+**Try it with nothing installed:** the button opens the template in your browser. See [Try it in your browser](#try-it-in-your-browser).
+
+**Where to start:**
+
+| If you... | Read |
+|---|---|
+| don't write code, and want to make a video by asking for what you want | [Try it in your browser](#try-it-in-your-browser), [Your first animation, with Claude](#your-first-animation-with-claude), [Words used here](#words-used-here), [Recording](#recording) |
+| can program, but are new to Node | [Setup](#setup-once), [Day to day](#day-to-day), [How it works](#how-it-works), [Making the visuals wait](#making-the-visuals-wait), [Troubleshooting](#troubleshooting) |
+| want to design how it looks and moves | [Canvas and limits](#canvas-and-limits), [Making the visuals wait](#making-the-visuals-wait), [Brand styles](#brand-styles), [Vertical version](#vertical-version-optional) |
 
 ## Where the method comes from
 
@@ -31,42 +39,91 @@ This template adapts that workflow, keeping the human review points and the huma
 
 A GitHub Codespace runs the whole template in the cloud, so there's nothing to install. All you need is a GitHub account.
 
-- The first start can take several minutes while Chromium, the npm packages and the word-timing tool install. Wait until the list of files on the left has filled in before doing anything. After that the preview opens in a new browser tab, and the record page is at `/record.html` on the same address. Allow the microphone when the browser asks.
+- The first start can take several minutes while Chromium, the npm packages and the word-timing tool install. Wait until the list of files on the left has filled in before doing anything. After that the preview opens in a new browser tab (if your browser blocks it, open the **Ports** tab at the bottom of the window and click the globe beside port 5173). The record page is at `/record.html` on the same address. Allow the microphone when the browser asks.
+- Commands such as `npm run status` are typed in the **terminal**, the panel at the bottom of the window (**Terminal → New Terminal** opens another). If the preview has stopped, `npm run dev` starts it again, and **Ctrl+C** stops it.
 - Claude Code is installed. Run `claude` in the terminal, or use the Claude panel, and sign in with your own account. Then try `/script`.
 - Only the two demo brands are available. If you can read the brand pack, `git submodule update --init brands` adds it.
 - The sample music track plays under the preview. Its credit is in [assets/music/README.md](assets/music/README.md).
 - `npm run frames` runs at a normal speed. `npm run render` is slow on the default 2-core machine.
 - A Codespace uses your personal free monthly allowance of Codespaces hours, so stop it when you're not using it (it also stops by itself after a while) and delete it when you're done.
-- Your work exists only inside the Codespace until you push it. To keep a project, start from **Use this template → Open in a codespace**, which lets you publish it to a repository of your own later. Or create your repository first and open a Codespace on it.
+- Your work exists only inside the Codespace until you push it. To keep a project, start from **Use this template → Open in a codespace**, which lets you publish it to a repository of your own later. Or create your repository first and open a Codespace on it. **Either way, make the repository private**: your voice recordings are saved in it.
+
+## Your first animation, with Claude
+
+You don't need to write any code: you describe what you want, Claude edits the files, and you review the result. This needs your own Claude account.
+
+1. **Open your own copy.** Choose **Use this template → Open in a codespace** at the top of the repository page, then start Claude (the Claude panel, or `claude` in the terminal).
+2. **Give it the background.** Paste your notes to Claude, or put them in [BACKGROUND.md](BACKGROUND.md). Say who the video is for and how long it should be.
+3. **Script.** Type `/script`. Read the draft in [TRANSCRIPT.md](TRANSCRIPT.md), check the facts, and ask for changes until you're happy.
+4. **Storyboard.** Type `/storyboard`. The preview then plays a rough version, with notes where the pictures will go.
+5. **Pictures.** Type `/build-scenes`. Watch the preview and ask for changes in plain words ("make the crowd appear later", "hold that number longer").
+6. **Your voice.** [Record](#recording) each clip. The animation re-times itself around what you say.
+7. **Finish.** Ask Claude to render the video. You get an `.mp4` and a subtitle file in `out/`. For social media, you can also ask for a [vertical version](#vertical-version-optional). If the music needs a credit, put it in the post's description too. [Publishing](#publishing-to-github-pages) it online is a separate step that you choose to take.
+8. **Save your work.** Ask Claude to commit it and publish it to a **private** repository. Until then it exists only in the Codespace.
+
+Claude stops after steps 3, 4 and 5 and waits for you.
+
+## Words used here
+
+| Word | Meaning |
+|---|---|
+| **Scene** | One section of the video, with its own picture |
+| **Clip** | A line or few lines of the script, recorded in one go. Each scene has one or more |
+| **Take** | One recording of a clip. You can make several and choose between them |
+| **Cue** | A marker in the script, like `[[logo]]`, saying "show this when I reach this word" |
+| **Hold** | A pause added so a picture has time to be seen |
+| **Stale** | A take whose clip has had its words changed since, so it needs recording again |
+| **Word timing** (alignment) | Working out when each word is said in a take, so cues land on it |
+| **Preview** | The page that plays the animation as it stands |
+| **Animatic** | A rough preview with notes in place of the finished pictures |
+| **Render** | Making the video file |
+| **Brand** | A set of colours, fonts, logos and shapes. The same animation can wear any of them |
+| **Slug** | The short name used for output files |
+| **Repository** (repo) | The project's folder, with its history, as stored on GitHub |
 
 ## Start a new animation
 
-1. On GitHub, use this repository as a template (**Use this template → Create a new repository**), then clone it.
+1. On GitHub, use this repository as a template (**Use this template → Create a new repository**), choose **Private** (your raw voice recordings in `audio/` are committed to it), then clone it.
 2. `npm install`, and `npm run setup:align` once for word timing.
-3. Edit [project.config.js](project.config.js): the title, file name (`slug`), default brand, target runtime.
+3. Edit [project.config.js](project.config.js): the title, file name (`slug`), default brand, target runtime, and `formats` if you want a [vertical version](#vertical-version-optional).
 4. Replace the demo script in [src/script/narration.js](src/script/narration.js) and the demo scenes in [src/scenes/](src/scenes/) (register each in `src/scenes/index.js`). Keep [TRANSCRIPT.md](TRANSCRIPT.md) in step with the wording.
 5. Put the project's background in [BACKGROUND.md](BACKGROUND.md).
 6. If you have access to a brand pack, add it at `brands/` (see [Brand pack](#brand-pack)), and set `brand` in `project.config.js` to one of its brands.
+
+With Claude, you can ask for steps 3 to 5 instead of editing the files yourself.
 
 `npm run dev` shows the demo straight away, with estimated timing and no recordings. The demo has eight scenes, including people, a queue, a call, a quote and a list.
 
 ## Setup (once)
 
-A Codespace (see [Try it in your browser](#try-it-in-your-browser)) runs these for you.
+A Codespace (see [Try it in your browser](#try-it-in-your-browser)) runs all of this for you. On your own computer you need:
+
+| Needed | For | Notes |
+|---|---|---|
+| [git](https://git-scm.com/) | Getting and saving the project | |
+| [Node.js](https://nodejs.org/) 20.19 or later in the 20 line, or 22.12 or later | Everything (`npm` comes with it) | The Codespace uses Node 22 |
+| [Python 3](https://www.python.org/) with `venv` | Word timing | Setup runs `python` on Windows and `python3` elsewhere. On Windows, tick "Add python.exe to PATH" when installing |
+| Chrome or Edge (or Chromium on Linux) | `npm run render` and `npm run frames` | Found in its usual place. Otherwise pass `--browser <path>` or set `ANIM_BROWSER` |
+
+You don't need to install ffmpeg: `npm install` brings its own copy.
 
 ```
-npm install
+npm install             # in the project folder
 npm run setup:align     # local Whisper for word timing (Python venv in .venv/)
 ```
 
+The Whisper model (about 150 MB) downloads the first time a take is timed.
+
 ## Day to day
+
+Run these in the project folder. The lone `--` in `npm run render -- --scene 7` matters: it hands what follows to the tool, and without it npm keeps the options for itself. `npm run dev` keeps running until you press **Ctrl+C**, so use a second terminal for other commands.
 
 | Command | What it does |
 |---|---|
 | `npm run dev` | Preview at http://localhost:5173, and record mode at `/record.html` |
 | `npm run status` | Clips still to record or re-record, misreads, and the runtime |
-| `npm run align` | Re-run word timing by hand. It normally runs by itself |
-| `npm run render` | `out/<slug>.mp4` and `out/<slug>.srt`. Add `-- --scene 7` to render one scene, `-- --brand <name>` for another style (the file gets `-<name>` in its name), `-- --format portrait` for the [vertical version](#vertical-version-optional), or `-- --audio-only` for just the sound (a `.wav`, in seconds) |
+| `npm run align` | Re-run word timing by hand. While `npm run dev` is running it happens by itself, after a take is saved or the script changes |
+| `npm run render` | `out/<slug>.mp4` and `out/<slug>.srt`. Add `-- --scene 7` to render one scene, `-- --brand <name>` for another style (the file gets `-<name>` in its name), `-- --format portrait` for the [vertical version](#vertical-version-optional), or `-- --audio-only` for just the sound (a `.wav`, which takes only seconds to make) |
 | `npm run frames -- --scene 7` | Stills of one scene, a little after each cue, in every installed brand and in the project's and `mixed` background modes, with a labelled contact sheet for each in `out/frames/s07/`. Much quicker than a render for checking a scene (`--brand`, `--bg`, `--format` and `--scene all` narrow or widen it). With a vertical version, it covers both formats |
 | `npm run site` | Package the last full render as a web page in `site/`, ready for GitHub Pages (`-- --brand <name>` packages that brand's render). See [Publishing to GitHub Pages](#publishing-to-github-pages) |
 | `npm run site:preview` | Serve `site/` at http://localhost:4174 to check it |
@@ -88,16 +145,43 @@ The workflow above is built into Claude Code skills in [.claude/skills/](.claude
 
 At each stop, Claude finishes its turn and waits for you to approve or change the result before going on to the next stage. The rules themselves stay in [CLAUDE.md](CLAUDE.md); the skills say when to apply which.
 
+## Recording
+
+Open `/record.html` (the **● Record** button on the preview) while `npm run dev` is running, click **Enable microphone**, and pick a clip. Read it from the teleprompter.
+
+| Key | What it does |
+|---|---|
+| **R** | Start or stop recording |
+| **Space** | Listen to the take |
+| **P** | Play the animation around this clip |
+| **K** | Keep the take |
+| **Backspace** | Throw the take away and start again straight from the countdown |
+| **Esc** | Discard the take |
+| **E** | [Edit the clip's wording](#changing-the-wording) |
+| **↑ / ↓** | Previous or next clip |
+| **N** | Next clip that needs recording |
+
+Tick **Only clips needing recording** to see what is left. A kept take is saved to `audio/takes/<clip>/` at once, timed word by word, and the preview updates by itself. Older takes are kept, and you can switch back to one on the record page. Only a take you haven't kept is lost if you leave the page; the page warns you first.
+
+You can also record in other software: drop a file (wav, mp3 and so on) into `audio/takes/<clip-id>/`.
+
 ## Changing the wording
 
 1. Edit [src/script/narration.js](src/script/narration.js). This is the copy the tools read: the clips, `[[cue]]` markers and timing all come from it. [TRANSCRIPT.md](TRANSCRIPT.md) is the version for people to read, with the on-screen notes and the fact-check list. Make the same wording change there too, so the two stay in step.
 2. Any clip whose words changed shows **⚠ stale** in the preview, the record page and `npm run status`. Moving a `[[cue]]` or changing punctuation does not.
-3. On `/record.html`, tick "Only clips needing recording". Use **R** to record, **Space** to listen, **P** to hear the take in context, and **K** to keep it. If a take goes wrong, press **Backspace** to throw it away and start again straight from the countdown.
-4. The take is saved to `audio/takes/<clip>/`, aligned, and the preview updates by itself. Older takes are kept, and you can switch back on the record page. Each take is saved the moment you keep it, so you can go to the preview and come back at any time. Only a take you haven't kept yet is lost if you leave the page; the page warns you first.
-
-You can also record in other software: drop a file (wav, mp3 and so on) into `audio/takes/<clip-id>/`.
+3. [Record](#recording) those clips again.
 
 **Small fixes while recording.** If a line is awkward to say, press **E** (or **✎ Edit wording** on the teleprompter) on `/record.html`, change the words and press **Ctrl+Enter**. The clip is rewritten in both `narration.js` and `TRANSCRIPT.md`, and the page reloads on the same clip. You can move `[[cue]]` markers in the box, but not add, remove or rename them, because scenes use them by name; ask Claude for those changes. If you said a line differently and liked it, keep the take, fix the script to match, then press **Says the current words** on that take so it isn't marked stale. The Alignment panel shows any word the script and the take still disagree on.
+
+## How it works
+
+1. [src/script/narration.js](src/script/narration.js) holds the script, as scenes made of clips, with `[[cue]]` markers in the text.
+2. Each take is timed word by word on your own computer (faster-whisper, in `tools/align.py`), into `audio/timings/`.
+3. [src/engine/layout.js](src/engine/layout.js) turns the script, take lengths and word times into a start time for every clip and cue. A clip with no take gets an estimate from `wpm`; a take with no word timing places its cues in proportion to the text.
+4. [src/engine/stage.js](src/engine/stage.js) calls each scene's `build()`, which draws SVG and adds tweens to one paused [GSAP](https://gsap.com/) timeline.
+5. The preview plays that timeline against the audio. A render instead jumps to each frame's time in a headless browser, takes a screenshot, and has ffmpeg join the frames and mix the sound.
+
+So the picture must be a pure function of time, which is where most of the rules for scenes come from.
 
 ## Making the visuals wait
 
@@ -107,11 +191,88 @@ When a visual needs more time than the narration gives it, add a hold, for examp
 
 [s01-title.js](src/scenes/s01-title.js) is the pattern the other scenes follow. The helpers are in [src/lib/](src/lib/): [devices.js](src/lib/devices.js) (brand-aware cards, rules, headings, terminals and people, each drawn in the brand's own way), [shapes.js](src/lib/shapes.js) (generic drawings), [icons.js](src/lib/icons.js), [logos.js](src/lib/logos.js), [anim.js](src/lib/anim.js) (short animation idioms) and [placeholder.js](src/lib/placeholder.js) for sketching a new scene at its cues.
 
+### Writing a scene
+
+A scene has an entry in `narration.js` (an `id`, a `title` and its `clips`) and a module in `src/scenes/`, registered under that `id` in [src/scenes/index.js](src/scenes/index.js). Trimmed from the title scene:
+
+```js
+export default {
+  background: 'main',                 // the scene's background role
+  tail: 0.6,                          // seconds after its last clip
+
+  build(ctx) {
+    const { root, tl, cue } = ctx;    // where to draw, the timeline, cue times
+    backdrop(root, ctx);
+
+    const pos = group(root, { transform: 'translate(960, 440)' });
+    const heading = title(pos, project.title, { size: 110, maxChars: 24 });
+    fadeIn(tl, heading.g, cue('title'), { y: 24 });   // when [[title]] is reached
+
+    const mark = group(root, { transform: 'translate(960, 800)' });
+    popIn(tl, logo(mark, 'brand', { width: 560 }), cue('logo'));
+  },
+};
+```
+
+To sketch a scene before building it: `export default placeholder({ notes: { title: 'The heading appears' } })`, with one note per cue.
+
+### Rules for scenes
+
+| Rule | Why, and what to do instead |
+|---|---|
+| Time everything from `cue('name', offset)`, never fixed seconds | A new take moves every time. For another timing point, add a `[[marker]]` |
+| Only tweens that can be jumped to: `tl.to`, `tl.set`, and `tl.fromTo` with `immediateRender: false`. No `tl.call` or timers | A render jumps to each frame, so nothing may depend on having played up to it |
+| No `Math.random()` | Frames must repeat exactly. Use `seeded()` from `shapes.js` |
+| Colours and fonts only from `theme`, read inside `build()` | The scene has to work in every brand, and the brand can change while the preview is open |
+| Write image paths out in full: `new URL('../../assets/x.png', import.meta.url).href` | Vite can't resolve a path built from a variable, and the picture silently breaks |
+
+### What there is to draw with
+
+| From | Helpers |
+|---|---|
+| [devices.js](src/lib/devices.js), drawn the brand's way | `card`, `rule`, `title`, `label`, `node`, `backdrop`, `terminal`, `nameCard`, `gradientDevice`, `person`, `bust`, `walk`, `glows` |
+| [anim.js](src/lib/anim.js), motion | `fadeIn`, `popIn`, `flipIn`, `drawIn`, `arrowIn`, `fadeOut`, `steps`, `repeatsFor` |
+| [shapes.js](src/lib/shapes.js), generic drawings | including `arrow`, `tick`, `strike`, `pill`, `panel`, `bubble`, `crowd`, `waveform`, `videoFrame`, `laptop`, `chartCard`, `slider`, `tank`, `drawable`, `seeded` |
+| [svg.js](src/engine/svg.js), raw SVG | `el`, `group`, `text`, `wrapLines` |
+
+A project with a [vertical version](#vertical-version-optional) also gives each scene a `buildPortrait(ctx)`.
+
+Beyond these, a scene can draw any SVG with `el()` and use any GSAP tween that follows the rules above.
+
+## Canvas and limits
+
+| | |
+|---|---|
+| Frame | SVG, 1920×1080 (16:9). [Vertical](#vertical-version-optional), 1080×1920, is optional |
+| Motion | GSAP, on one seekable timeline |
+| Video | MP4 (H.264, AAC), 30 fps unless you pass `--fps`, plus `.srt` captions |
+| Other outputs | PNG stills (`npm run frames`), sound only as WAV |
+| Your own artwork | Draw it with `el()` so its parts can move, or place an SVG or PNG file whole: `el('image', { href, x, y, width, height }, root)`, with `href` written as in [Rules for scenes](#rules-for-scenes) |
+| Your own look | [Fonts, colours, shapes, backdrops and scene transitions](#make-a-brand-of-your-own) belong to a brand |
+
+**Not built in:** square, 4K or other frame sizes; transparent video; GIF export; video clips, Lottie files, canvas or WebGL inside a scene. Adding any of these means changing the engine or the render tool, and anything animated must still draw the same frame for the same time.
+
+## Preview shortcuts
+
+| Key | What it does |
+|---|---|
+| **Space** | Play or pause |
+| **← / →** | Back or forward 2 seconds (10 with **Shift**) |
+| **[ / ]** (or Page Up / Page Down) | Previous or next scene |
+| **Home** | Back to the start |
+| **L** | Loop the current scene |
+| **C** | Captions |
+| **B** / **G** | Next brand / next background mode |
+| **F** / **S** | Swap format / show the safe area (see [Vertical version](#vertical-version-optional)) |
+| **M** / **V** | Music / voice polish on or off |
+
+Click or drag the bar to seek. Saving a scene or the script reloads the preview and keeps your place.
+
 ## Vertical version (optional)
 
 An animation can also come out as a vertical 9:16 video (1080×1920) for TikTok, Instagram Reels, YouTube Shorts and the like, from the same recordings. The format changes only the picture, never the timing, so both versions share their audio, their cues and their `.srt`.
 
-It is **off unless you ask for it**. A project that only needs the 16:9 video changes nothing and does no extra work.
+If you work with Claude, ask it to "make a vertical version"; the rest of this section is the detail. It is **off unless you ask for it**. A project that only needs the 16:9 video changes nothing and does no extra work.
 
 **What it costs.** A vertical frame needs its own layout: three cards side by side don't fit in a tall, narrow frame. So each scene gets a second build function, `buildPortrait(ctx)`, next to `build(ctx)`. Every later change to a scene's look is then made in both builds, and `npm run frames` takes twice as many stills. Decide early if you can (the `/storyboard` step asks), but adding it later is safe: no recording is affected.
 
@@ -137,6 +298,61 @@ It is **off unless you ask for it**. A project that only needs the 16:9 video ch
 
 **Vertical first.** The same works the other way round. `formats: ['portrait', 'landscape']` makes the vertical version the default, and each scene's `build(ctx)` is then the 16:9 version. A scene without one is **pillarboxed** in 16:9 (its vertical picture, scaled into the middle). `/add-format` adds the 16:9 layouts to a vertical animation too.
 
+## Brand styles
+
+A project picks its brand in [project.config.js](project.config.js) (`brand`). In the preview, the **Brand** dropdown (or **B**) switches the style live, and `?brand=<name>` in the address picks it on load. `npm run render -- --brand <name>` renders another one. The rules every brand follows are in [STYLE.md](STYLE.md).
+
+- The template has two brands built in, which belong to no organisation, so the template runs as it is:
+  - `demo` (Demo: Slate): dark slate, amber accent, Lexend, rounded and flat. No logo file, so it shows the logo placeholder.
+  - `paper` (Demo: Paper): light-led, warm paper with charcoal text and a terracotta accent, Outfit with uppercase Bebas Neue headings, square corners, a faint dot-grid backdrop, and its own SVG wordmark in a dark and a light version.
+- Other brands come from the [brand pack](#brand-pack). If `project.config.js` names a brand that isn't installed, the preview and the render fall back to `demo` and say so.
+- Each brand is a folder: `theme.js` (colours, fonts and other tokens), `devices.js` (how cards, rules, headings, people and terminals are drawn) and `index.js` (its name, font files, logos and any icon set). [src/brands/demo/](src/brands/demo/) is a complete, commented example; [src/brands/paper/](src/brands/paper/) shows a light main surface and a logo file.
+- Scenes use only token names (`theme.bg`, `theme.accent`, `theme.series[2]`...) and the helpers in [src/lib/devices.js](src/lib/devices.js), never hex values. That is what lets one scene work in every brand. The rules are in [CLAUDE.md](CLAUDE.md).
+- Logos: `logo(parent, 'brand')` draws the active brand's own logo, or a dashed placeholder where it has none (`demo` has none; `paper` has one). Icons: `icon(parent, 'school')` draws a Google Material Symbol in any brand (add more with `npm run icon -- add <name>`); a brand may also bring its own icon set, used as `icon(parent, '<set>:<name>')`.
+
+### Make a brand of your own
+
+For one project, a brand can sit beside the demos. Claude can do this from a description of the look, or by hand:
+
+1. Copy [src/brands/demo/](src/brands/demo/) to `src/brands/<name>/`.
+2. In its `index.js`, set `name` and `label`. Add your font files to `fontFaces` and `fontsToLoad` (and `captionFont`), and any logo to `logos` ([paper](src/brands/paper/) shows how).
+3. In `theme.js`, change the colours and fonts. Keep every token name, and check the contrast rules in [STYLE.md](STYLE.md).
+4. In `devices.js`, change how cards, headings, people, backdrops and the rest are drawn. It may also define its own scene `transition` and caption `subtitle`: see [src/brand-api.js](src/brand-api.js). Anything that fills the frame should read its size from `W` and `H`, so it fits the vertical version too.
+5. Import it in [src/brands/index.js](src/brands/index.js), add it to `brands`, and set `brand` in `project.config.js`.
+6. Check it with `npm run frames -- --scene all --brand <name>`.
+
+To share brands between projects, put them in a [brand pack](#brand-pack).
+
+### Brand pack
+
+An organisation's brand (its logos, brand fonts, toolkit images and the values from its guidelines) usually can't be published. So brands other than the two demos live in a separate, private repository, the **brand pack**, added to a project as a git submodule at `brands/`:
+
+```
+git submodule add <brand-pack-url> brands      # add it to a project
+git clone --recurse-submodules <project-url>    # clone a project together with its pack
+git submodule update --init brands             # fetch the pack in a clone made without it
+```
+
+- The template finds `brands/index.js` by itself ([tools/brand-pack.mjs](tools/brand-pack.mjs), which every npm script runs), and adds its brands to the two demos. Without access to the pack, `brands/` stays empty and everything works in the demo brands.
+- Each project records the exact pack commit it uses, so an old project keeps rendering the same after the pack changes. To take up a newer pack: `git -C brands pull`, check the scenes, and commit the changed `brands` entry.
+- The pack's own README explains its brands, and its `STYLE.md` and `CLAUDE.md` add their rules.
+- To make a pack of your own: a folder with an `index.js` that exports `brands` (name → brand) and `requiresBrandApi`, and one folder per brand shaped like [src/brands/demo/](src/brands/demo/). Brand code imports from the template only through [src/brand-api.js](src/brand-api.js). Don't give the pack a `package.json`.
+
+### Background colour
+
+By default the whole animation sits on the brand's main colour. Two other modes let the background change between scenes, with a diagonal sweep where it does:
+
+| Mode | What happens |
+|---|---|
+| `single` | One colour throughout (the default). |
+| `dark` | Scenes vary among the brand's dark colours. Text stays light. |
+| `mixed` | Dark and light colours. On a light background, text, accents, logos and brand icons switch to their dark versions. |
+
+- Set the mode in [project.config.js](project.config.js) (`background`). In the preview, the **Background** dropdown (or **G**) switches it live, and `?bg=mixed` in the address picks it on load. `npm run render -- --bg mixed` renders in another mode, adding `-bg-mixed` to the file name.
+- The background is **not** rotated automatically. Each scene asks for a role that suits its content, in its scene file: `background: 'main' | 'section' | 'emphasis' | 'calm'`. Each brand's `theme.js` says what each role becomes in each mode (`surfaces` and `backgrounds`), and [STYLE.md](STYLE.md) lists them.
+- Where the colour changes, the outgoing scene fades out a little early, the new colour sweeps in, and the next scene fades in after it. Where it doesn't change, scenes crossfade as before.
+- `npm run site` packages the render made in the project's own mode.
+
 ## Background music
 
 One music track can play under the whole animation. It loops if it is shorter than the runtime, and it fades in at the start and out at the end. It drops automatically while narration plays and rises in the pauses and gaps between scenes. The ducking is worked out from the clip times, so it follows re-recordings and the preview and the render match. It only ducks under clips that have a recording. To hear the final mix before everything is recorded, tick "Duck unrecorded" in the preview (or pass `--duck-estimated` to the render), and the music will also duck under unrecorded clips at their estimated timing.
@@ -152,11 +368,92 @@ The template comes with one sample track, the default: "Spark Of Inspiration" by
 - In the preview, the music menu next to **♪ Music** lists them, plus "No music". The choice goes into the address as `?music=<file name>` (or `?music=none`), so a reload keeps it. A file added to the folder appears after a reload.
 - In the tools: `npm run render -- --music nastelbom-upbeat-upbeat-music-606726.mp3`, or `--music none`. `npm run frames` takes `--music` too. Give `npm run site` the same `--music`, so the page shows the right credit. The render's file name doesn't change.
 
+In the preview, the **♪ Music** checkbox (or **M**) mutes the music. Music is never written to `audio/`.
+
+Most stock music may not be passed on as a file, so check a track's licence before using or committing it. See [Music in detail](#music-in-detail) for where to find tracks, loop points and per-track settings.
+
+## Publishing to GitHub Pages
+
+Nothing is online yet. `npm run site` builds a self-contained page in `site/`, and you choose when and where to put it online.
+
+### Build and check
+
+```
+npm run render          # the full video: out/<slug>.mp4 + out/<slug>.srt
+npm run site            # package it into site/ (about a minute; it does not re-render)
+npm run site:preview    # check it at http://localhost:4174
+```
+
+`site/` holds:
+
+| File | What it is |
+|---|---|
+| `index.html` | The page: the video, download links and a transcript, made from [tools/site-template.html](tools/site-template.html) |
+| `<slug>.mp4` | The video. The page plays it with `<slug>.vtt` as captions, on by default, and viewers can turn them off |
+| `<slug>-captioned.mp4` | The same video with the captions burned in, for places with no caption support (social media, slides) |
+| `<slug>.srt`, `<slug>.vtt` | The captions as files. Browsers need `.vtt`; most other tools take `.srt` |
+| `poster.jpg`, `fonts/`, `.nojekyll` | The still shown before playing (the closing frame; `-- --poster 12` uses the frame at 12 s instead), the brand's body font with its licence, and a marker that stops GitHub reprocessing the files |
+
+- The page wording (title, description and an optional footer) is `title` and `site` in [project.config.js](project.config.js). The burned-in caption style is `BURN_STYLE` in [tools/site.mjs](tools/site.mjs). The page and the captions use the chosen brand's colours and body font.
+- The transcript comes from [src/script/narration.js](src/script/narration.js), and the music credit from [src/music.js](src/music.js).
+- `site/` is rebuilt from scratch each time and isn't under version control. Don't edit files in it; edit the template or `tools/site.mjs`.
+- `npm run site` warns if the script or the takes changed after the last render, and flags any file over GitHub's limits.
+- Don't open `site/index.html` straight from disk: browsers won't load the captions from a `file://` page. Use `npm run site:preview`.
+
+### Put it online (recommended: a separate public repo)
+
+Your project repo should be private, because it holds the raw takes in `audio/`, so the simplest route is a small public repo that holds only the page.
+
+1. On GitHub, create a new **public**, empty repo, for example `my-video`.
+2. Copy the contents of `site/` into it and push:
+
+   ```
+   git clone https://github.com/<you>/my-video.git ../my-video
+   cp -r site/. ../my-video/
+   cd ../my-video
+   git add -A
+   git commit -m "Publish video"
+   git push
+   ```
+
+3. In that repo, go to **Settings → Pages → Build and deployment**. Choose **Deploy from a branch**, then branch `main`, folder `/ (root)`, and save.
+4. After a minute or two the page is live at `https://<you>.github.io/my-video/`.
+
+To update it, run `npm run render` and `npm run site`, then copy, commit and push again as in step 2. A file deleted from `site/` isn't removed from the clone by `cp`. Delete it there by hand, or empty the clone apart from `.git` before copying.
+
+### Alternative: Pages from this repo
+
+You can publish `site/` from a `gh-pages` branch of this repo instead. Be aware that:
+
+- GitHub Pages on a **private** repo needs a paid plan (GitHub Pro or above).
+- Making this repo public to get free Pages would also publish `audio/` (every raw take), the source and the reference material.
+
+### Things to know
+
+- A Pages site is **public to anyone with the link**, even when it comes from a private repo. That includes your voice recording.
+- GitHub limits files to 100 MB (it warns above 50 MB) and sites to 1 GB. The two videos are typically 10 to 30 MB each.
+- Each update adds both videos to that repo's history again. That's fine for occasional updates. If you update often, delete and recreate the repo now and then.
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| `npm install` or `npm run dev` complains about the Node version | Install a version listed in [Setup](#setup-once) |
+| `npm run setup:align` can't find Python, or Windows opens the Microsoft Store | Install Python from python.org with "Add python.exe to PATH", then open a new terminal |
+| The preview says "alignment not set up" | Run `npm run setup:align`. Until then cues are placed by estimate |
+| "No Chrome/Edge found" | Pass `-- --browser "<path to the browser>"`, or set `ANIM_BROWSER` |
+| An option seems to be ignored | Check for the `--` before it: `npm run frames -- --scene 7` |
+| The preview isn't at port 5173 | Something else is using it. Use the address `npm run dev` prints |
+| The Codespace preview didn't open | Open the **Ports** tab and click the globe beside port 5173. If that fails, run `npm run dev` |
+| The record page hears nothing | Allow the microphone in a normal browser tab, and pick the right one in the list |
+| A picture shows as broken | Its path was probably built from a variable: see [Rules for scenes](#rules-for-scenes) |
+| A warning about an unknown cue on the preview's bottom line | The scene's `cue('…')` doesn't match any `[[marker]]` in the script |
+
+## Music in detail
+
 Settings that belong to one track, such as its loop points, level or credit, go in `tracks` in [src/music.js](src/music.js), keyed by file name. Anything not set there comes from `music`.
 
 So that a repeat doesn't play the track's own ending, a track's `loop` sets where it jumps back: it plays up to `end`, crossfading over the last `crossfade` seconds into the audio that follows `start`. Pick points where the music repeats itself (`null` repeats the whole file).
-
-In the preview, the **♪ Music** checkbox (or **M**) mutes the music. Music is never written to `audio/`.
 
 ### Music files and Pixabay
 
@@ -189,110 +486,6 @@ It is kept light on purpose. Stronger settings (bigger treble boosts and compres
 - The processed copies are made by ffmpeg into `.cache/voice/`, which is not under version control and can be deleted at any time. Nothing is ever written to `audio/`.
 - Every filter keeps the take exactly the same length, so word timings and the layout don't change. Don't add a filter that delays the sound; ffmpeg's `afftdn` denoiser, for example, adds 25 ms. Reverb is left out on purpose: added room sound usually makes an untreated room sound worse.
 
-## Publishing to GitHub Pages
-
-Nothing is online yet. `npm run site` builds a self-contained page in `site/`, and you choose when and where to put it online.
-
-### Build and check
-
-```
-npm run render          # the full video: out/<slug>.mp4 + out/<slug>.srt
-npm run site            # package it into site/ (about a minute; it does not re-render)
-npm run site:preview    # check it at http://localhost:4174
-```
-
-`site/` holds:
-
-| File | What it is |
-|---|---|
-| `index.html` | The page: the video, download links and a transcript, made from [tools/site-template.html](tools/site-template.html) |
-| `<slug>.mp4` | The video. The page plays it with `<slug>.vtt` as captions, on by default, and viewers can turn them off |
-| `<slug>-captioned.mp4` | The same video with the captions burned in, for places with no caption support (social media, slides) |
-| `<slug>.srt`, `<slug>.vtt` | The captions as files. Browsers need `.vtt`; most other tools take `.srt` |
-| `poster.jpg`, `fonts/`, `.nojekyll` | The still shown before playing (the closing frame; `-- --poster 12` uses the frame at 12 s instead), the brand's body font with its licence, and a marker that stops GitHub reprocessing the files |
-
-- The page wording (title, description and an optional footer) is `title` and `site` in [project.config.js](project.config.js). The burned-in caption style is `BURN_STYLE` in [tools/site.mjs](tools/site.mjs). The page and the captions use the chosen brand's colours and body font.
-- The transcript comes from [src/script/narration.js](src/script/narration.js), and the music credit from [src/music.js](src/music.js).
-- `site/` is rebuilt from scratch each time and isn't under version control. Don't edit files in it; edit the template or `tools/site.mjs`.
-- `npm run site` warns if the script or the takes changed after the last render, and flags any file over GitHub's limits.
-- Don't open `site/index.html` straight from disk: browsers won't load the captions from a `file://` page. Use `npm run site:preview`.
-
-### Put it online (recommended: a separate public repo)
-
-This repo is private and holds the raw takes in `audio/`, so the simplest route is a small public repo that holds only the page.
-
-1. On GitHub, create a new **public**, empty repo, for example `my-video`.
-2. Copy the contents of `site/` into it and push:
-
-   ```
-   git clone https://github.com/<you>/my-video.git ../my-video
-   cp -r site/. ../my-video/
-   cd ../my-video
-   git add -A
-   git commit -m "Publish video"
-   git push
-   ```
-
-3. In that repo, go to **Settings → Pages → Build and deployment**. Choose **Deploy from a branch**, then branch `main`, folder `/ (root)`, and save.
-4. After a minute or two the page is live at `https://<you>.github.io/my-video/`.
-
-To update it, run `npm run render` and `npm run site`, then copy, commit and push again as in step 2. A file deleted from `site/` isn't removed from the clone by `cp`. Delete it there by hand, or empty the clone apart from `.git` before copying.
-
-### Alternative: Pages from this repo
-
-You can publish `site/` from a `gh-pages` branch of this repo instead. Be aware that:
-
-- GitHub Pages on a **private** repo needs a paid plan (GitHub Pro or above).
-- Making this repo public to get free Pages would also publish `audio/` (every raw take), the source and the reference material.
-
-### Things to know
-
-- A Pages site is **public to anyone with the link**, even when it comes from a private repo. That includes your voice recording.
-- GitHub limits files to 100 MB (it warns above 50 MB) and sites to 1 GB. The two videos are typically 10 to 30 MB each.
-- Each update adds both videos to that repo's history again. That's fine for occasional updates. If you update often, delete and recreate the repo now and then.
-
-## Brand styles
-
-A project picks its brand in [project.config.js](project.config.js) (`brand`). In the preview, the **Brand** dropdown (or **B**) switches the style live, and `?brand=<name>` in the address picks it on load. `npm run render -- --brand <name>` renders another one. The rules every brand follows are in [STYLE.md](STYLE.md).
-
-- The template has two brands built in, which belong to no organisation, so the template runs as it is:
-  - `demo` (Demo: Slate): dark slate, amber accent, Lexend, rounded and flat. No logo file, so it shows the logo placeholder.
-  - `paper` (Demo: Paper): light-led, warm paper with charcoal text and a terracotta accent, Outfit with uppercase Bebas Neue headings, square corners, a faint dot-grid backdrop, and its own SVG wordmark in a dark and a light version.
-- Other brands come from the [brand pack](#brand-pack). If `project.config.js` names a brand that isn't installed, the preview and the render fall back to `demo` and say so.
-- Each brand is a folder: `theme.js` (colours, fonts and other tokens), `devices.js` (how cards, rules, headings, people and terminals are drawn) and `index.js` (its name, font files, logos and any icon set). [src/brands/demo/](src/brands/demo/) is a complete, commented example; [src/brands/paper/](src/brands/paper/) shows a light main surface and a logo file.
-- Scenes use only token names (`theme.bg`, `theme.accent`, `theme.series[2]`...) and the helpers in [src/lib/devices.js](src/lib/devices.js), never hex values. That is what lets one scene work in every brand. The rules are in [CLAUDE.md](CLAUDE.md).
-- Logos: `logo(parent, 'brand')` draws the active brand's own logo, or a dashed placeholder where it has none (`demo` has none; `paper` has one). Icons: `icon(parent, 'school')` draws a Google Material Symbol in any brand (add more with `npm run icon -- add <name>`); a brand may also bring its own icon set, used as `icon(parent, '<set>:<name>')`.
-
-### Brand pack
-
-An organisation's brand (its logos, brand fonts, toolkit images and the values from its guidelines) usually can't be published. So brands other than the two demos live in a separate, private repository, the **brand pack**, added to a project as a git submodule at `brands/`:
-
-```
-git submodule add <brand-pack-url> brands      # add it to a project
-git clone --recurse-submodules <project-url>    # clone a project together with its pack
-git submodule update --init brands             # fetch the pack in a clone made without it
-```
-
-- The template finds `brands/index.js` by itself ([tools/brand-pack.mjs](tools/brand-pack.mjs), which every npm script runs), and adds its brands to the two demos. Without access to the pack, `brands/` stays empty and everything works in the demo brands.
-- Each project records the exact pack commit it uses, so an old project keeps rendering the same after the pack changes. To take up a newer pack: `git -C brands pull`, check the scenes, and commit the changed `brands` entry.
-- The pack's own README explains its brands, and its `STYLE.md` and `CLAUDE.md` add their rules.
-- To make a pack of your own: a folder with an `index.js` that exports `brands` (name → brand) and `requiresBrandApi`, and one folder per brand shaped like [src/brands/demo/](src/brands/demo/). Brand code imports from the template only through [src/brand-api.js](src/brand-api.js). Don't give the pack a `package.json`.
-
-### Background colour
-
-By default the whole animation sits on the brand's main colour. Two other modes let the background change between scenes, with a diagonal sweep where it does:
-
-| Mode | What happens |
-|---|---|
-| `single` | One colour throughout (the default). |
-| `dark` | Scenes vary among the brand's dark colours. Text stays light. |
-| `mixed` | Dark and light colours. On a light background, text, accents, logos and brand icons switch to their dark versions. |
-
-- Set the mode in [project.config.js](project.config.js) (`background`). In the preview, the **Background** dropdown (or **G**) switches it live, and `?bg=mixed` in the address picks it on load. `npm run render -- --bg mixed` renders in another mode, adding `-bg-mixed` to the file name.
-- The background is **not** rotated automatically. Each scene asks for a role that suits its content, in its scene file: `background: 'main' | 'section' | 'emphasis' | 'calm'`. Each brand's `theme.js` says what each role becomes in each mode (`surfaces` and `backgrounds`), and [STYLE.md](STYLE.md) lists them.
-- Where the colour changes, the outgoing scene fades out a little early, the new colour sweeps in, and the next scene fades in after it. Where it doesn't change, scenes crossfade as before.
-- `npm run site` packages the render made in the project's own mode.
-
 ## Licence
 
 The code and documentation are under the [MIT licence](LICENSE). Some files in the repository have their own terms, which the MIT licence doesn't change:
@@ -312,6 +505,7 @@ The code and documentation are under the [MIT licence](LICENSE). Some files in t
 - `src/lib/`: shared drawing helpers (devices, shapes, icons, logos, animation idioms)
 - `src/brands/`: the brand registry, the built-in `demo` and `paper` brands, font loading and the Material icons. `src/theme.js` is the live theme scenes read, and `src/brand-api.js` is what brands may use from the engine
 - `brands/`: the brand pack, if the project has one (a git submodule; see [Brand pack](#brand-pack))
+- `src/formats.js`: the frame sizes and safe areas of the two formats
 - `src/preview/` and `src/record/`: the two pages
 - `.claude/skills/`: the Claude Code workflow skills (see [Working with Claude](#working-with-claude))
 - `tools/`: the dev-server API plugin, align (Node + Python), status, render, frames, and site (with `site-template.html`, the published page)
