@@ -127,7 +127,7 @@ function terminalAndDots({ root, tl, cue }, L) {
 
 export default {
   background: 'calm', // a reading moment: cards, a terminal, a row of dots
-  // Hold on the last picture for at least 2 s after "three brands" before the next scene's narration.
+  // Hold on the last picture for at least 2 s after "any brand" before the next scene's narration.
   holds: { brands: 2.0 },
   tail: 0.6,
 

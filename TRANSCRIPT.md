@@ -16,7 +16,7 @@ On screen: the title and rule draw in, then the brand's logo.
 
 On screen: three cards, one per step, each acting it out: lines of script are typed and a marker drops in; a record light pulses as a waveform builds; a progress bar plays through.
 
-**s02-c2**: Every frame is a function of time, so the preview and the final render always match. And the same scene can wear any of the three brands.
+**s02-c2**: Every frame is a function of time, so the preview and the final render always match. And the same scene can wear any brand.
 
 On screen: a terminal types on; four colour dots and a rule show the brand's series colours.
 
