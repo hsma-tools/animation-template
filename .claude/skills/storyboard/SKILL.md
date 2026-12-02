@@ -1,0 +1,58 @@
+---
+name: storyboard
+description: Stage 2 of a new animation. Plan what appears on screen at each cue, choose each scene's background role, and set up placeholder scenes so the animatic plays at estimated timing; then stop for human review. Use when asked to storyboard, plan the visuals or shots, make an animatic, or "what goes on screen", after the script is approved.
+argument-hint: "[scene numbers, default all]"
+---
+
+# Storyboard (stage 2 of 3)
+
+Workflow: script → [review] → **storyboard → [review]** → build-scenes → [review] → record.
+This skill does stage 2 only, then stops. The script must already be approved.
+
+## 1. Read
+`src/script/narration.js`, `TRANSCRIPT.md`, `BACKGROUND.md`, `STYLE.md`, and in CLAUDE.md the sections
+"When asked to change the animation" and "Brand rules". See what already exists to draw with:
+`src/lib/devices.js` (card, rule, title, label, node, backdrop, terminal, gradientDevice), `shapes.js`,
+`icons.js` (`npm run icon -- search <text>`) and `logos.js`.
+
+## 2. For each scene
+1. **Picture.** One clear idea per scene, built up cue by cue. Prefer few elements, large text and
+   the brand's devices over custom drawings. Each element arrives at a cue.
+2. **Background role**, chosen from the content, never for variety: `main` (most scenes), `section`
+   (a change of topic), `emphasis` (a key number, quote or call to action), `calm` (a list, dense text,
+   a summary).
+3. **Cues.** If a visual needs a timing point the script lacks, add a `[[marker]]` to `narration.js`.
+   Moving or adding a marker never needs a re-recording. **Never change the spoken words here**: if the
+   words need changing, say so, and use the change-wording skill after approval.
+4. **Holds.** If a picture needs reading time beyond the narration (a chart, a list), plan a hold:
+   `holds: { cueName: seconds }`.
+5. **TRANSCRIPT.md.** Under each clip, one `On screen:` line describing what appears, in cue order,
+   naming the devices, icons and logos to use (for example "card per step with a Material icon; brand
+   logo at `logo`"). This is the brief for the build stage.
+6. **Placeholder module.** Create `src/scenes/sNN-<short-name>.js` and register it in
+   `src/scenes/index.js` (replacing any placeholder or demo entry for that id):
+
+   ```js
+   // Scene 3: Key number. Storyboard placeholder: the build-scenes stage replaces it.
+   import { placeholder } from '../lib/placeholder.js';
+
+   export default placeholder({
+     background: 'emphasis',
+     holds: { stat: 2.0 },
+     notes: {
+       stat: '"1 in 4" counts up in the accent colour',
+       source: 'Source line fades in under it',
+     },
+   });
+   ```
+
+   Every key in `notes` and `holds` must be a cue in that scene (or a clip id, for holds).
+   A demo scene file that is no longer registered can stay on disk; tell the user it can be deleted.
+
+## 3. Check and stop
+Run `npm run status` (it must pass) and note the new estimated runtime, since holds add time.
+Then reply with a short table, one row per scene: id, title, background role, what appears, and any
+hold. Tell the user how to review: `npm run dev` plays the animatic, with each note appearing at its
+cue at estimated timing (the summary line lists unknown cues).
+
+**Then end your turn.** Don't build any scene until the user approves the storyboard in a later message.

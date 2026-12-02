@@ -1,0 +1,35 @@
+---
+name: build-scenes
+description: Stage 3 of a new animation, and any later change to the visuals. Build real scenes from the approved storyboard (or change existing ones), check them in every brand and background mode, and stop for review. Use when asked to build, animate or make the scenes, replace placeholders, or change how a scene looks or moves (make something stay on screen longer, move a visual to another word, restyle a scene).
+argument-hint: "[scene numbers, default every placeholder scene]"
+---
+
+# Build scenes (stage 3 of 3, and later animation changes)
+
+Workflow: script → [review] → storyboard → [review] → **build-scenes → [review and tweak]** → record.
+
+## 1. Read first
+- CLAUDE.md: "When asked to change the animation" and "Brand rules". These are the rules; follow them exactly.
+- The pattern in `src/scenes/s01-title.js` (or any finished scene) and the helpers it imports.
+- For each scene: its `On screen:` lines in TRANSCRIPT.md and its placeholder `notes` (the brief),
+  its cues in `src/script/narration.js`, and its `background` and `holds`.
+
+Which scenes: the ones named, otherwise every scene still made with `placeholder(...)`, in order.
+
+## 2. Build one scene at a time
+1. Replace the placeholder with a real module in the same file. Keep `background` and `holds`.
+2. Reuse before drawing: `src/lib/devices.js` for cards, rules, headings, labels, nodes, terminals
+   and gradients; `anim.js` for entrances (`fadeIn`, `popIn`, `drawIn`, `steps`…); `shapes.js`; `icon()`;
+   `logo(parent, 'brand')`. New Material icons: `npm run icon -- add <name>`.
+3. Timing only from `cue('name', offset)`. Need a new timing point? Add a `[[marker]]` to the script
+   (non-destructive). Need more time on screen? `holds`, `lead`, `tail` or `minDuration`. **Never touch
+   `audio/`**, and never change spoken words here (use the change-wording skill).
+4. When a scene is done, run the **check-scene** skill on it and fix what it finds before moving on.
+
+## 3. Report and stop
+Run `npm run status`. Then reply with, per scene: what it shows, any cues or holds added, the
+check-scene result (brands × modes checked, issues fixed), and the paths of the contact sheets
+in `out/frames/` for the user to look at too. Mention runtime changes from new holds.
+
+**Then end your turn** for review. Tweak requests that follow are handled with this skill again,
+one scene at a time, with check-scene after each change.

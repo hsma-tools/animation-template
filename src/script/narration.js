@@ -31,7 +31,7 @@ export const scenes = [
       },
       {
         id: 's02-c2',
-        text: `[[terminal]]Every frame is a function of time, so the preview and the final render always match. [[brands]]And the same scene can wear either brand.`,
+        text: `[[terminal]]Every frame is a function of time, so the preview and the final render always match. [[brands]]And the same scene can wear any of the three brands.`,
       },
     ],
   },

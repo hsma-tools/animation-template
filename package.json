@@ -9,6 +9,7 @@
     "align": "node tools/align.mjs",
     "status": "node tools/status.mjs",
     "render": "node tools/render.mjs",
+    "frames": "node tools/frames.mjs",
     "setup:align": "node tools/setup-align.mjs",
     "site": "node tools/site.mjs",
     "site:preview": "vite site --port 4174",

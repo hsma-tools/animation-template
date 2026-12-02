@@ -14,9 +14,10 @@ The approach comes from Hadley Wickham, in the section ["How can you avoid slop?
 This template adapts that workflow, keeping the human review points and the human voice:
 
 1. **Script.** The transcript is either written entirely by a human, or drafted with AI help. Either way the AI stops here for human review and approval.
-2. **Animation.** The AI then goes straight to building the animation from the approved script. At this stage there is no audio, so the preview runs on estimated timing.
-3. **Review and tweak.** The work pauses so the human can adjust the visuals and the style.
-4. **Recording.** The human records the narration themselves, in `/record.html`. The recorded voice-over sets the timing. Hearing the words aloud often prompts further changes to the script, and changes continue while recording. A clip whose words change shows as stale and needs re-recording, while moving a cue doesn't. Recordings made in other software also work: drop the file into `audio/takes/<clip-id>/`.
+2. **Storyboard.** The AI plans what appears on screen at each cue and sets up placeholder scenes, so the preview plays an animatic at estimated timing. It stops again for review, before any scene is built.
+3. **Animation.** The AI builds the scenes from the approved storyboard and checks each one in every brand. There is still no audio, so the preview runs on estimated timing.
+4. **Review and tweak.** The work pauses so the human can adjust the visuals and the style.
+5. **Recording.** The human records the narration themselves, in `/record.html`. The recorded voice-over sets the timing. Hearing the words aloud often prompts further changes to the script, and changes continue while recording. A clip whose words change shows as stale and needs re-recording, while moving a cue doesn't. Recordings made in other software also work: drop the file into `audio/takes/<clip-id>/`.
 
 ## Start a new animation
 
@@ -43,11 +44,26 @@ npm run setup:align     # local Whisper for word timing (Python venv in .venv/)
 | `npm run dev` | Preview at http://localhost:5173, and record mode at `/record.html` |
 | `npm run status` | Clips still to record or re-record, misreads, and the runtime |
 | `npm run align` | Re-run word timing by hand. It normally runs by itself |
-| `npm run render` | `out/<slug>.mp4` and `out/<slug>.srt`. Add `-- --scene 7` to render one scene, `-- --brand hsma` for the other style (the file gets `-hsma` in its name), or `-- --audio-only` for just the sound (a `.wav`, in seconds) |
+| `npm run render` | `out/<slug>.mp4` and `out/<slug>.srt`. Add `-- --scene 7` to render one scene, `-- --brand hsma` for another style (the file gets `-hsma` in its name), or `-- --audio-only` for just the sound (a `.wav`, in seconds) |
+| `npm run frames -- --scene 7` | Stills of one scene, a little after each cue, in every brand and in the project's and `mixed` background modes, with a labelled contact sheet for each in `out/frames/s07/`. Much quicker than a render for checking a scene (`--brand`, `--bg` and `--scene all` narrow or widen it) |
 | `npm run site` | Package the last full render as a web page in `site/`, ready for GitHub Pages (`-- --brand hsma` packages the HSMA render). See [Publishing to GitHub Pages](#publishing-to-github-pages) |
 | `npm run site:preview` | Serve `site/` at http://localhost:4174 to check it |
 | `npm run extract:nihr` | Pull the NIHR logos, icons and gradient devices out of the brand toolkit (see below) |
 | `npm run icon -- add school` | Add a Google Material icon (also `list`, `search <text>`) |
+
+## Working with Claude
+
+The workflow above is built into Claude Code skills in [.claude/skills/](.claude/skills/), so it comes with every project made from this template. Claude uses them when a request fits (for example "draft the script from BACKGROUND.md" or "reword the second line of scene 2"), or you can type the name, such as `/storyboard`.
+
+| Skill | What it does | Stops for review? |
+|---|---|---|
+| `/script` | Writes or takes in the script, split into clips with cue markers, and a fact-check list. It won't run once takes exist | Yes |
+| `/storyboard` | Notes what appears at each cue in TRANSCRIPT.md, picks each scene's background role, and makes placeholder scenes for the animatic | Yes |
+| `/build-scenes` | Builds the scenes from the storyboard, or changes them later, checking each one | Yes |
+| `/change-wording` | Changes the words while keeping as many takes valid as possible, then lists the clips to re-record and the runtime change | No |
+| `/check-scene` | Takes stills with `npm run frames`, looks at every brand and mode, and checks the scene file against the rules | No |
+
+At each stop, Claude finishes its turn and waits for you to approve or change the result before going on to the next stage. The rules themselves stay in [CLAUDE.md](CLAUDE.md); the skills say when to apply which.
 
 ## Changing the wording
 
@@ -237,7 +253,8 @@ Files are in `assets/brands/<brand>/logos/` and registered, with their crop boxe
 - `src/lib/`: shared drawing helpers (devices, shapes, icons, logos, animation idioms)
 - `src/brands/`: the NIHR, HSMA and University of Exeter styles. `src/theme.js` is the live theme scenes read
 - `src/preview/` and `src/record/`: the two pages
-- `tools/`: the dev-server API plugin, align (Node + Python), status, render, and site (with `site-template.html`, the published page)
+- `.claude/skills/`: the Claude Code workflow skills (see [Working with Claude](#working-with-claude))
+- `tools/`: the dev-server API plugin, align (Node + Python), status, render, frames, and site (with `site-template.html`, the published page)
 - `audio/`: `manifest.json`, `takes/` and `timings/`. This is source material, so keep it under version control.
 - `src/music.js` and `assets/music/`: the background music setting, the track, and its licence record
 - `src/voice.js` and `tools/voice-fx.mjs`: the voice polish settings, and the ffmpeg chain that makes the copies in `.cache/voice/`

@@ -66,6 +66,7 @@ if (renderMode) {
         total: L.total,
         scenes: L.scenes.map((s) => ({ id: s.id, title: s.title, start: s.start, end: s.end })),
         clips: L.clips.map((c) => ({ id: c.id, start: c.start, end: c.end, status: c.status, url: c.url, file: c.file })),
+        cues: L.cues, // cue name -> time; tools/frames.mjs takes a still after each one
         captions,
         warnings: player.warnings,
       };

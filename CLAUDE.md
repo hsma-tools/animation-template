@@ -15,6 +15,14 @@ This is a template for animations timed by the user's own recorded voice-over. R
 
 **The guiding rule:** never destroy recorded work. Each edit should leave as many existing takes valid as possible, and should say clearly which clips need re-recording.
 
+## Workflow skills
+
+The staged workflow has a skill for each step, in `.claude/skills/`. Use the matching skill for each request. The rules below still apply; the skills add the order of the steps and the review stops.
+
+- **script → storyboard → build-scenes**: the three stages of a new animation. Each one ends by stopping for the user's review. Never go on to the next stage in the same turn, or before the user approves.
+- **change-wording**: any change to the spoken words, once a script exists.
+- **check-scene**: after building or changing a scene, before calling it finished.
+
 ## When asked to change the transcript or wording
 
 1. Update **both** `TRANSCRIPT.md` (the human-facing document) and `src/script/narration.js`, and keep them in step.
@@ -40,7 +48,7 @@ This is a template for animations timed by the user's own recorded voice-over. R
 6. To check your work:
    - Run `npm run status`. It fails on duplicate cues and shows the layout.
    - Unknown cues appear as warnings on the preview page's summary line.
-   - For a visual check, render a single scene with `npm run render -- --scene N` (add `--brand nihr`, `--brand hsma` or `--brand exeter` for another style, and `--bg dark` or `--bg mixed` for another background mode), or use `npm run dev`.
+   - For a visual check, run `npm run frames -- --scene N` and look at each contact sheet it writes to `out/frames/`. It takes a still after each cue in every brand, in the project's background mode and in `mixed`; `--brand` and `--bg` narrow it. To see the motion, render a single scene with `npm run render -- --scene N` (add `--brand` and `--bg` as needed), or use `npm run dev`.
 
 ## Brand rules (every scene must work in every brand: NIHR, HSMA and University of Exeter)
 
@@ -49,7 +57,7 @@ This is a template for animations timed by the user's own recorded voice-over. R
 - Draw cards, rules, headings, labels, nodes and terminals with `src/lib/devices.js`, so each brand gets its own treatment. Use `glows()` to switch a glow on only where the brand has glows.
 - Logos come from `logo(parent, 'brand')` (the active brand's own) or a named logo in `src/lib/logos.js`. Icons come from `icon(parent, name)` in `src/lib/icons.js`.
 - Image paths must be written out in full: `new URL('../../assets/brands/nihr/logos/x.png', import.meta.url).href`. Never build the path from a variable or template string (`` `…${name}…` ``). Vite can't resolve those and silently turns the URL into `undefined`, which shows as a broken picture in the browser, while `npm run status` still passes.
-- Before finishing a scene, render it in **every** brand and look at each frame. Check a frame taken after the scene's logo and image cues have fired, since earlier frames can look fine with the images missing.
+- Before finishing a scene, check it in **every** brand with `npm run frames -- --scene N` and look at each contact sheet. Pay particular attention to the stills taken after the scene's logo and image cues have fired, since earlier frames can look fine with the images missing.
 - To change a brand's palette or fonts, edit `src/brands/<name>/theme.js`. Fonts are declared in `src/brands/fonts.css`.
 
 ## Music
