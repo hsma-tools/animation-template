@@ -46,7 +46,8 @@ This is a template for animations timed by the user's own recorded voice-over. R
 - Read `theme` and call helpers **inside `build()`**, never at the top of a module. `theme` is replaced when the brand changes, so module-level reads go stale in the preview's brand switch.
 - Draw cards, rules, headings, labels, nodes and terminals with `src/lib/devices.js`, so each brand gets its own treatment. Use `glows()` to switch a glow on only where the brand has glows.
 - Logos come from `logo(parent, 'brand')` (the active brand's own) or a named logo in `src/lib/logos.js`. Icons come from `icon(parent, name)` in `src/lib/icons.js`.
-- Before finishing a scene, render it in **both** brands and look at both frames.
+- Image paths must be written out in full: `new URL('../../assets/brands/nihr/logos/x.png', import.meta.url).href`. Never build the path from a variable or template string (`` `…${name}…` ``). Vite can't resolve those and silently turns the URL into `undefined`, which shows as a broken picture in the browser, while `npm run status` still passes.
+- Before finishing a scene, render it in **both** brands and look at both frames. Check a frame taken after the scene's logo and image cues have fired, since earlier frames can look fine with the images missing.
 - To change a brand's palette or fonts, edit `src/brands/<name>/theme.js`. Fonts are declared in `src/brands/fonts.css`.
 
 ## Never, unless the user explicitly asks

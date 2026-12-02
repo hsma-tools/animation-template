@@ -11,16 +11,15 @@
 import { el, group } from '../engine/svg.js';
 import { brand } from '../themeState.js';
 
-const u = (p) => new URL(`../../assets/brands/${p}`, import.meta.url).href;
 
 export const LOGOS = {
-  hsma: { url: u('hsma/logos/Chalky HSMA-07-wide white logo.png'), size: [4983, 1650], crop: [151, 88, 4798, 1567] },
-  hsmaTagline: { url: u('hsma/logos/Chalky HSMA-07-wide white logo - new tagline.png'), size: [4983, 1650], crop: [287, 268, 4545, 1376] },
-  hsmaTall: { url: u('hsma/logos/Chalky HSMA-07-wide white logo tall with tagline - new tagline.png'), size: [3465, 3465], crop: [395, 440, 3101, 3209] },
-  hsmaIcon: { url: u('hsma/logos/hsma_icon_white.png'), size: [400, 400], crop: [3, 3, 397, 397] },
-  lambda: { url: u('hsma/logos/lambda-logo-transparent-png.png'), size: [4000, 1384], crop: [656, 336, 3344, 1047] },
-  nihr: { url: u('nihr/logos/nihr-logo.png'), size: [4912, 736], crop: [153, 154, 4765, 571] },
-  arc: { url: u('nihr/logos/arc-white-coral.png'), size: [5446, 1531], crop: [510, 510, 4936, 1021] },
+  hsma: { url: new URL('../../assets/brands/hsma/logos/Chalky HSMA-07-wide white logo.png', import.meta.url).href, size: [4983, 1650], crop: [151, 88, 4798, 1567] },
+  hsmaTagline: { url: new URL('../../assets/brands/hsma/logos/Chalky HSMA-07-wide white logo - new tagline.png', import.meta.url).href, size: [4983, 1650], crop: [287, 268, 4545, 1376] },
+  hsmaTall: { url: new URL('../../assets/brands/hsma/logos/Chalky HSMA-07-wide white logo tall with tagline - new tagline.png', import.meta.url).href, size: [3465, 3465], crop: [395, 440, 3101, 3209] },
+  hsmaIcon: { url: new URL('../../assets/brands/hsma/logos/hsma_icon_white.png', import.meta.url).href, size: [400, 400], crop: [3, 3, 397, 397] },
+  lambda: { url: new URL('../../assets/brands/hsma/logos/lambda-logo-transparent-png.png', import.meta.url).href, size: [4000, 1384], crop: [656, 336, 3344, 1047] },
+  nihr: { url: new URL('../../assets/brands/nihr/logos/nihr-logo.png', import.meta.url).href, size: [4912, 736], crop: [153, 154, 4765, 571] },
+  arc: { url: new URL('../../assets/brands/nihr/logos/arc-white-coral.png', import.meta.url).href, size: [5446, 1531], crop: [510, 510, 4936, 1021] },
 };
 
 /** Which logo 'brand' means for each brand. */
