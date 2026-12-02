@@ -7,6 +7,7 @@ import { theme } from '../theme.js';
 import { card, label, bust } from '../lib/devices.js';
 import { bubble, drawable } from '../lib/shapes.js';
 import { fadeIn, popIn, drawIn } from '../lib/anim.js';
+import { stack } from '../lib/stack.js';
 
 const NAMES = ['Asha', 'Ben', 'Chen', 'Dee'];
 const CHART = [[-440, 130], [-300, 90], [-160, 120], [0, 20], [160, -60], [300, -40], [440, -150]]; // in an 880 × 460 box
@@ -80,15 +81,17 @@ export default {
     const tileW = 430;
     const tileH = 280;
     const colX = [box.cx - tileW / 2 - 15, box.cx + tileW / 2 + 15];
-    const rowY = box.y + 300;
+    const [tilesBlock] = stack(box, [tileH * 2 + 30]); // first the 2 × 2 grid, in the middle of the box
+    const rowY = tilesBlock.top + tileH / 2;
     const shrunk = 0.42;
     const rowStep = (box.w - tileW * shrunk) / 3;
+    const [row, screen] = stack(box, [tileH * shrunk, 700]); // then the shrunk tiles in a row above the screen
     draw(ctx, {
       tileAt: (i) => ({ x: colX[i % 2], y: rowY + Math.floor(i / 2) * (tileH + 30) }),
       tileW, tileH, bustScale: 0.72, nameY: -tileH / 2 + 50, nameSize: 36, bubble: { x: 60, y: -10 },
-      shrunkAt: (i) => ({ x: box.x + (tileW * shrunk) / 2 + i * rowStep, y: box.y + (tileH * shrunk) / 2 }),
+      shrunkAt: (i) => ({ x: box.x + (tileW * shrunk) / 2 + i * rowStep, y: row.cy }),
       shrunk,
-      screen: { x: box.cx, y: box.y + 560, w: box.w, h: 700, labelY: -280, labelSize: 44 },
+      screen: { x: box.cx, y: screen.cy, w: box.w, h: 700, labelY: -280, labelSize: 44 },
       chartScale: 0.88,
       chartY: 30,
     });

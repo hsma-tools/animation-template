@@ -234,6 +234,7 @@ To sketch a scene before building it: `export default placeholder({ notes: { tit
 | [anim.js](src/lib/anim.js), motion | `fadeIn`, `popIn`, `flipIn`, `drawIn`, `arrowIn`, `fadeOut`, `steps`, `repeatsFor` |
 | [shapes.js](src/lib/shapes.js), generic drawings | including `arrow`, `tick`, `strike`, `pill`, `panel`, `bubble`, `crowd`, `waveform`, `videoFrame`, `laptop`, `chartCard`, `slider`, `tank`, `drawable`, `seeded` |
 | [svg.js](src/engine/svg.js), raw SVG | `el`, `group`, `text`, `wrapLines` |
+| [stack.js](src/lib/stack.js), vertical layout | `stack`: blocks one below another, sharing out the spare height (for portrait builds) |
 
 A project with a [vertical version](#vertical-version-optional) also gives each scene a `buildPortrait(ctx)`.
 
@@ -279,9 +280,11 @@ If you work with Claude, ask it to "make a vertical version"; the rest of this s
 **Turning it on.** Add `'portrait'` to `formats` in [project.config.js](project.config.js): `formats: ['landscape', 'portrait']`. For an animation whose scenes are already built, ask Claude to "make a vertical version" (the `/add-format` skill): it turns the format on, plans each scene's vertical layout for you to approve, then writes them one by one and proves the 16:9 version hasn't changed. Then:
 
 - `npm run status` lists the scenes that have no portrait build yet. In the vertical video those are **letterboxed**: their 16:9 picture, scaled down into the middle of the frame. That is fine as a stop-gap, but too small to read on a phone, so give each scene a portrait build in turn.
-- The preview gets a **Format** dropdown (or **F**) and a **Burn CC** switch (captions drawn into the picture, as rendered). **S** shows the safe area: the pink box is clear of the apps' own buttons and labels, and the blue box is where a scene's pictures and text go (above the captions).
+- The preview gets a **Format** dropdown (or **F**) and a **Burn CC** switch (captions drawn into the picture, as rendered). **S** shows the safe area: the pink box is clear of the apps' own buttons and labels, the blue box is where a scene's pictures and text go (above the captions), and in the `social` layout the parts the app covers are shaded.
 - `npm run frames` takes stills in both formats. The portrait contact sheets are `out/frames/<scene>/<brand>-<bg>-portrait.png`, with the safe area drawn over each still.
 - `npm run render -- --format portrait` renders the vertical video, adding `-portrait` to the file name.
+
+**Where it will be watched.** On TikTok, Reels and Shorts the app lays its tabs over the top of the picture, the account name, description and sound over the bottom ~450 px, and its buttons down the right. So by default (`portraitLayout: 'social'`) the vertical picture sits high, with an empty strip at the bottom that the app fills. Watched anywhere else (a website, LinkedIn, a phone's own video player, a screen at an event) that strip just looks empty, so for those set `portraitLayout: 'centred'` in [project.config.js](project.config.js): the picture and captions use the whole height, with even margins, and each scene spreads out into the taller content area (1360 px instead of 1040). But in the centred layout the app's description would cover the captions, so pick one per video. To compare them, the **Format** dropdown (and **F**) offers 9:16 in both layouts; `?layout=centred` in the preview, and `--layout centred` for `npm run render` and `npm run frames`, try the other one (the file names get `-centred` or `-social`).
 
 **Captions.** Vertical video is mostly watched with the sound off, so in portrait the captions are drawn into the picture, in short chunks, in a band above the apps' buttons. `--captions off` (or `on`, for a 16:9 render with captions in the picture) changes that, and the file name says so (`-nocaptions`, `-captions`).
 
@@ -292,7 +295,7 @@ If you work with Claude, ask it to "make a vertical version"; the rest of this s
 **Writing a portrait build.** See [s08-list.js](src/scenes/s08-list.js) for a simple one, and [s02-example.js](src/scenes/s02-example.js) for one that shares its animated parts with the landscape build. In short:
 
 - Keep the content (strings, step lists) and any drawing both builds share at the top of the scene file, as plain data or functions. Only the placement differs between the builds.
-- Place everything from `ctx.frame.content` (`{ x, y, w, h, cx, cy }`: about 900×1040 starting at y 250), not from fixed numbers.
+- Place everything from `ctx.frame.content` (`{ x, y, w, h, cx, cy }`: 900 wide, 1040 tall from y 250, or 1360 tall from y 190 in the centred layout), not from fixed numbers. `stack(box, heights)` from [src/lib/stack.js](src/lib/stack.js) places blocks one below another and shares out the spare height, so a build fills either layout.
 - Use the same cues as the landscape build. Timing, holds and the audio are shared.
 - `npm run site` still packages the 16:9 video.
 

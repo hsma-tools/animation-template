@@ -7,6 +7,7 @@ import { theme } from '../theme.js';
 import { card, title } from '../lib/devices.js';
 import { fadeIn } from '../lib/anim.js';
 import { icon } from '../lib/icons.js';
+import { stack } from '../lib/stack.js';
 
 const HEADING = 'Three things to know';
 const ROWS = [
@@ -59,10 +60,11 @@ export default {
   buildPortrait(ctx) {
     const { root, tl, cue, frame } = ctx;
     const box = frame.content;
-    const pos = group(root, { transform: `translate(${box.cx}, ${box.y + 100})` });
-    revealHeading(tl, title(pos, HEADING, { size: 96, maxChars: 13 }), cue);
     const h = 210;
-    const top = box.y + 400;
-    revealRows(ctx, (i) => ({ x: box.cx, y: top + i * (h + 40) }), { w: box.w, h, iconX: -box.w / 2 + 80, iconSize: 84, textX: -box.w / 2 + 160, size: 50, maxChars: 22 });
+    // The two-line heading with its rule (241 px), then the three cards; the most spare height goes below the heading.
+    const [head, ...rows] = stack(box, [241, h, h, h], { gap: [60, 40, 40], grow: [1.5, 1, 1] });
+    const pos = group(root, { transform: `translate(${box.cx}, ${head.top + 77})` });
+    revealHeading(tl, title(pos, HEADING, { size: 96, maxChars: 13 }), cue);
+    revealRows(ctx, (i) => ({ x: box.cx, y: rows[i].cy }), { w: box.w, h, iconX: -box.w / 2 + 80, iconSize: 84, textX: -box.w / 2 + 160, size: 50, maxChars: 22 });
   },
 };

@@ -6,6 +6,7 @@ import { group, text, centre } from '../engine/svg.js';
 import { theme } from '../theme.js';
 import { rule, bust, backdrop, nameCard } from '../lib/devices.js';
 import { fadeIn, popIn } from '../lib/anim.js';
+import { stack } from '../lib/stack.js';
 
 // The quote, a sentence per entry. Landscape shows each on one line; portrait breaks each into two.
 const QUOTE = [
@@ -71,12 +72,15 @@ export default {
   buildPortrait(ctx) {
     const box = ctx.frame.content;
     const x = box.x + 70;
-    const top = box.y + 520; // the first line's baseline
+    // The bust (346 px tall), the quote's four lines (the quote mark sits in the gap above them) and the name card,
+    // drawn 1.3 times its size so it reads on a phone. Spare height goes mostly above the name card.
+    const [who, quote, card] = stack(box, [346, 364, 176], { gap: [100, 40], grow: [1, 1.5] });
+    const top = quote.top + 58; // the first line's baseline
     draw(ctx, {
-      bustX: box.cx, bustY: box.y + 350, bustScale: 1.8,
+      bustX: box.cx, bustY: who.bottom, bustScale: 1.8,
       x, markY: top - 40, markSize: 280, sideY: top + 140, sideW: 340,
       size: 72, lines: QUOTE.map(([, parts], i) => parts.map((str, k) => ({ str, y: top + i * 200 + k * 88 }))),
-      byY: box.y + box.h - 100, byScale: 1.3, // the name card at a size that reads on a phone
+      byY: card.cy, byScale: 1.3,
     });
   },
 };

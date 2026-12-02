@@ -12,7 +12,7 @@ import { setBrand, brand, setBackgroundMode, brandWarning } from '../theme.js';
 import { state as themeState } from '../themeState.js';
 import { brands } from '../brands/index.js';
 import { registerFonts } from '../brands/fonts.js';
-import { FORMATS, projectFormats } from '../formats.js';
+import { FORMATS, projectFormats, setPortraitLayout, projectPortraitLayout } from '../formats.js';
 import { project } from '../../project.config.js';
 
 registerFonts(Object.values(brands));
@@ -30,9 +30,12 @@ export async function fetchState() {
  * (music.file in src/music.js). Change it later with setMusicTrack.
  * format: the frame format, a key of src/formats.js FORMATS (default landscape). captions: draw captions into the
  * picture, true or false; null (the default) follows the format. Change either later with setFormat / setCaptions.
+ * portraitLayout: where the vertical picture sits, a key of src/formats.js PORTRAIT_LAYOUTS (default: the project's
+ * portraitLayout). Change it later with setPortraitLayout.
  */
-export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loadAudio = true, loadMusic = loadAudio, voiceFx = true, music: musicChoice, format = 'landscape', captions = null }) {
+export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loadAudio = true, loadMusic = loadAudio, voiceFx = true, music: musicChoice, format = 'landscape', captions = null, portraitLayout = projectPortraitLayout(project) }) {
   if (!FORMATS[format]) throw new Error(`Unknown format "${format}"`);
+  setPortraitLayout(portraitLayout);
   let formatName = format;
   let captionsChoice = captions;
   const audio = new AudioEngine();
@@ -241,6 +244,14 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
     },
     get format() {
       return formatName;
+    },
+    /** Where the vertical picture sits: a key of src/formats.js PORTRAIT_LAYOUTS. Rebuilds the stage in portrait. */
+    setPortraitLayout(name) {
+      setPortraitLayout(name);
+      if (layout && formatName === 'portrait') relayout();
+    },
+    get portraitLayout() {
+      return FORMATS.portrait.layout;
     },
     /** Captions drawn into the picture: true, false, or null to follow the format's default. Rebuilds the stage. */
     setCaptions(on) {

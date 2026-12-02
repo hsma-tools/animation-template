@@ -14,6 +14,7 @@ import { card, label, node, terminal, rule } from '../lib/devices.js';
 import { fadeIn, popIn, fadeOut } from '../lib/anim.js';
 import { icon } from '../lib/icons.js';
 import { waveform } from '../lib/shapes.js';
+import { stack } from '../lib/stack.js';
 
 const STEPS = [
   { cue: 'write', word: 'Write', note: 'the script', icon: 'description' },
@@ -155,10 +156,15 @@ export default {
     const { root, tl, cue, frame } = ctx;
     const box = frame.content;
     const rowH = 160;
-    const gap = 20;
+    const termScale = 1.2;
+    const termH = 300;
+    // Down the box: the three rows, the terminal (drawn at its usual height, then scaled up so its text reads on a
+    // phone), and the dots with their rule. Spare height goes mostly above the terminal.
+    const [r0, r1, r2, term, dotsBlock] = stack(box, [rowH, rowH, rowH, termH * termScale, 82], { gap: 20, grow: [0.5, 0.5, 1, 0.6] });
+    const rows = [r0, r1, r2];
     const left = -box.w / 2;
     const cards = STEPS.map((s, i) => {
-      const pos = group(root, { transform: `translate(${box.cx}, ${box.y + rowH / 2 + i * (rowH + gap)})` });
+      const pos = group(root, { transform: `translate(${box.cx}, ${rows[i].cy})` });
       const g = group(pos);
       card(g, { w: box.w, h: rowH, accent: theme.series[i] });
       icon(group(g, { transform: `translate(${left + 80}, 0)` }), s.icon, { size: 84, color: theme.series[i] });
@@ -168,12 +174,6 @@ export default {
       return g;
     });
     actOut(ctx, cards.map((g) => group(g, { transform: `translate(${box.w / 2 - 200}, 4)` })));
-    const below = box.y + 3 * rowH + 2 * gap; // where the rows end
-    // The terminal drawn narrower at its usual height (room for its three lines), then scaled up to the full width,
-    // so its text reads on a phone.
-    const termScale = 1.2;
-    const termH = 300;
-    const termY = below + 20 + (termH * termScale) / 2;
-    terminalAndDots(ctx, { termX: box.cx, termY, termW: box.w / termScale, termH, termScale, dotsX: box.cx, dotsY: termY + (termH * termScale) / 2 + 40 });
+    terminalAndDots(ctx, { termX: box.cx, termY: term.cy, termW: box.w / termScale, termH, termScale, dotsX: box.cx, dotsY: dotsBlock.top + 20 });
   },
 };

@@ -13,6 +13,8 @@
 //   build      the scene module's function that draws the scene in this format. A scene without it is shown as
 //              its other format's picture, scaled to fit (letterboxed in portrait, pillarboxed in landscape)
 //   fallback   what that scaled stand-in is called, for warnings and npm run status
+//   covered    what the platform lays over the picture (portrait's social layout only), for guides: see below
+// Portrait's safe, content and caption band depend on the project's portraitLayout (PORTRAIT_LAYOUTS below).
 // Rectangles are { x, y, w, h } with cx and cy (their centre) filled in below.
 
 const rect = (x, y, w, h) => ({ x, y, w, h, cx: x + w / 2, cy: y + h / 2 });
@@ -28,6 +30,7 @@ export const FORMATS = {
     safe: rect(96, 54, 1728, 972), // 5% margin: title-safe for TV and players
     content: rect(96, 54, 1728, 972), // landscape scenes don't leave room for drawn captions: they are off by default
     captions: { on: false, band: rect(160, 900, 1600, 140), size: 40, maxWords: 13, maxChars: 64 },
+    covered: [],
   },
   portrait: {
     name: 'portrait',
@@ -36,14 +39,67 @@ export const FORMATS = {
     h: 1920,
     build: 'buildPortrait',
     fallback: 'letterboxed',
-    // TikTok, Instagram Reels and YouTube Shorts lay their own text and buttons over the top ~250 px, the bottom
-    // ~450 px and the right-hand edge. The safe area keeps clear of all three (symmetric, so centred things look centred).
-    safe: rect(90, 250, 900, 1220),
-    content: rect(90, 250, 900, 1040), // ends where the caption band starts
+    // safe, content, captions.band, layout and covered come from the layout in use: see PORTRAIT_LAYOUTS below.
     // Vertical video is mostly watched muted, so captions are drawn into the picture by default.
-    captions: { on: true, band: rect(90, 1300, 900, 170), size: 54, maxWords: 7, maxChars: 26 },
+    captions: { on: true, size: 54, maxWords: 7, maxChars: 26 },
   },
 };
+
+// How the vertical frame is used, chosen by portraitLayout in project.config.js. The content area is the same width in
+// both and taller in the centred layout, so a buildPortrait places things from ctx.frame.content and spreads them
+// down its height (stack() in src/lib/stack.js), never from fixed y values.
+//   label     how the preview's Format menu names it
+//   covered   what the app lays over the picture, for the preview's S guides and the contact sheets: never drawn
+//             into the video
+export const PORTRAIT_LAYOUTS = {
+  // For TikTok, Instagram Reels and YouTube Shorts: their own tabs cover the top ~250 px, the account name,
+  // description and sound the bottom ~450 px, and their buttons the right-hand edge. The safe area keeps clear of all
+  // three (symmetric, so centred things look centred). Watched anywhere else, the bottom looks empty.
+  social: {
+    label: 'for apps',
+    safe: rect(90, 250, 900, 1220),
+    content: rect(90, 250, 900, 1040), // ends where the caption band starts
+    band: rect(90, 1300, 900, 170),
+    covered: [
+      { ...rect(0, 0, 1080, 250), label: "the app's tabs" },
+      { ...rect(0, 1470, 1080, 450), label: 'the account name, description and sound' },
+      { ...rect(990, 250, 90, 1220), label: 'buttons' },
+    ],
+  },
+  // For vertical video watched with nothing laid over it (a website, LinkedIn, a phone's own player, a screen at an
+  // event): the picture and captions use the whole height, with even margins (190 px above, 180 below). On TikTok or
+  // Reels the app's description would cover its captions.
+  centred: {
+    label: 'centred',
+    safe: rect(90, 190, 900, 1550),
+    content: rect(90, 190, 900, 1360),
+    band: rect(90, 1570, 900, 170),
+    covered: [],
+  },
+};
+export const PORTRAIT_LAYOUT_NAMES = Object.keys(PORTRAIT_LAYOUTS);
+
+/**
+ * Use a portrait layout (a key of PORTRAIT_LAYOUTS): fills in FORMATS.portrait's safe, content, captions.band, layout
+ * and covered, in place, so everything reading FORMATS sees it. Rebuild the stage afterwards.
+ */
+export function setPortraitLayout(name) {
+  const L = PORTRAIT_LAYOUTS[name];
+  if (!L) throw new Error(`Unknown portrait layout "${name}". Layouts: ${PORTRAIT_LAYOUT_NAMES.join(', ')}`);
+  const p = FORMATS.portrait;
+  Object.assign(p, { layout: name, safe: L.safe, content: L.content, covered: L.covered });
+  p.captions.band = L.band;
+  return p;
+}
+
+/** The project's portrait layout, from project.config.js portraitLayout. Default: social. */
+export function projectPortraitLayout(project) {
+  const name = project?.portraitLayout ?? 'social';
+  if (!PORTRAIT_LAYOUTS[name]) throw new Error(`Unknown portraitLayout "${name}" in project.config.js. Layouts: ${PORTRAIT_LAYOUT_NAMES.join(', ')}`);
+  return name;
+}
+
+setPortraitLayout('social');
 
 export const FORMAT_NAMES = Object.keys(FORMATS);
 

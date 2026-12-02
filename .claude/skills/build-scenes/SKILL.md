@@ -28,7 +28,7 @@ Which scenes: the ones named, otherwise every scene still made with `placeholder
    small, in `theme.inkSoft`, kept above the bottom 110 px (see `src/scenes/s03-close.js`). No credit, no line.
 5. **Vertical version**, only if `formats` in `project.config.js` includes `'portrait'`: also write
    `buildPortrait(ctx)` from the `On screen (vertical):` line, following item 6 of "When asked to change the
-   animation" in CLAUDE.md and "Vertical version" in STYLE.md. Place everything from `ctx.frame.content`. Move
+   animation" in CLAUDE.md and "Vertical version" in STYLE.md. Place everything from `ctx.frame.content`, laying blocks down it with `stack()` (`src/lib/stack.js`) so the build fills both portrait layouts. Move
    shared strings and shared drawing or animation out to module level first, so the two builds differ only in
    placement (see `src/scenes/s02-example.js`). A later change to how a scene looks goes into both builds.
    Without portrait in `formats`, write no `buildPortrait`. (To give a whole existing animation its second

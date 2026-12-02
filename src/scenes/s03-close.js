@@ -7,6 +7,7 @@ import { theme } from '../theme.js';
 import { logo } from '../lib/logos.js';
 import { title, label, backdrop } from '../lib/devices.js';
 import { fadeIn, popIn } from '../lib/anim.js';
+import { stack } from '../lib/stack.js';
 
 const LINES = ['Edit project.config.js', 'Replace src/script/narration.js', 'Replace the scenes in src/scenes'];
 
@@ -61,12 +62,14 @@ export default {
   // minimum), wrapped to the content width, at the bottom of the content area, above the captions.
   buildPortrait(ctx) {
     const box = ctx.frame.content;
+    // The heading, the three lines and the logo spread down the box; the credit keeps the bottom 160 px.
+    const [heading, lines, mark] = stack({ y: box.y, h: box.h - 160 }, [150, 205, 200], { gap: [60, 80] });
     draw(ctx, {
       cx: box.cx,
-      headingY: box.y + 170,
-      linesY: box.y + 360,
+      headingY: heading.top + 96, // the baseline: the heading's caps reach 96 px above it
+      linesY: lines.top + 35,
       lineGap: 80,
-      logoY: box.y + 700,
+      logoY: mark.cy,
       logoW: 480,
       creditBottom: box.y + box.h - 20,
       creditSize: 26,

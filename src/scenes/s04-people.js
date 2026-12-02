@@ -8,6 +8,7 @@ import { theme } from '../theme.js';
 import { title, label, person, bust, backdrop } from '../lib/devices.js';
 import { crowd } from '../lib/shapes.js';
 import { fadeIn, popIn } from '../lib/anim.js';
+import { stack } from '../lib/stack.js';
 
 /**
  * The whole scene, placed by L: the person (and where it goes as it joins the crowd), the crowd grid (its centre,
@@ -65,11 +66,13 @@ export default {
   // Vertical: the person in the middle, who shrinks into a 5 × 8 crowd that fills the upper part; the number below.
   buildPortrait(ctx) {
     const box = ctx.frame.content;
-    const gridY = box.y + 400;
+    // The crowd (8 rows of busts, 685 px from the top row's heads to the bottom row) above the number and its note.
+    const [grid, num] = stack(box, [685, 224], { gap: 80 });
+    const gridY = grid.top + 377; // the crowd's centre
     draw(ctx, {
-      heroX: box.cx, heroY: box.y + 560, heroTo: { x: 0, y: -160 },
+      heroX: box.cx, heroY: gridY + 160, heroTo: { x: 0, y: -160 },
       gridX: box.cx, gridY, cols: 5, rows: 8, dx: 130, dy: 88, bustScale: 0.36,
-      numX: box.cx, numY: box.y + box.h - 150, noteY: box.y + box.h - 40, noteSize: 44,
+      numX: box.cx, numY: num.top + 104, noteY: num.top + 214, noteSize: 44,
     });
   },
 };

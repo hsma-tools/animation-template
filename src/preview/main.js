@@ -8,7 +8,7 @@ import { el, group } from '../engine/svg.js';
 import { createScrubber } from './scrubber.js';
 import { brands, allFontsToLoad, BG_MODES } from '../brands/index.js';
 import { theme } from '../theme.js';
-import { FORMATS, projectFormats } from '../formats.js';
+import { FORMATS, projectFormats, PORTRAIT_LAYOUTS, projectPortraitLayout } from '../formats.js';
 import { scenes } from '../script/narration.js';
 import { sceneModules } from '../scenes/index.js';
 import { project } from '../../project.config.js';
@@ -26,6 +26,9 @@ let lastStripKey = '';
 const formats = projectFormats(project);
 const startFormat = FORMATS[params.get('format')] ? params.get('format') : formats[0];
 const startCaptions = { on: true, off: false }[params.get('captions')] ?? null;
+// Portrait layout: ?layout= (social or centred), else the project's portraitLayout.
+const projectLayout = projectPortraitLayout(project);
+const startLayout = PORTRAIT_LAYOUTS[params.get('layout')] ? params.get('layout') : projectLayout;
 function applyFormatCss(name) {
   const f = FORMATS[name];
   const s = document.documentElement.style;
@@ -43,6 +46,17 @@ function drawGuides() {
   const f = FORMATS[player.format];
   const g = group(svg, { class: 'guides', 'pointer-events': 'none' });
   const box = (b, attrs) => el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: 'none', ...attrs }, g);
+  // What the app lays over the picture (portrait, social layout): shaded, with what goes there.
+  for (const c of f.covered) {
+    box(c, { fill: '#000', 'fill-opacity': 0.45 });
+    const wide = c.w > c.h;
+    el('text', {
+      text: `Covered by ${c.label}`,
+      x: c.cx, y: c.cy, 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: '#fff', 'fill-opacity': 0.8,
+      'font-size': 30, 'font-family': 'system-ui, sans-serif',
+      transform: wide ? null : `rotate(90, ${c.cx}, ${c.cy})`,
+    }, g);
+  }
   box(f.captions.band, { fill: '#e0459b', 'fill-opacity': 0.15 });
   box(f.content, { stroke: '#3d8bfd', 'stroke-width': 3, 'stroke-dasharray': '8 8' });
   box(f.safe, { stroke: '#e0459b', 'stroke-width': 4, 'stroke-dasharray': '24 12' });
@@ -55,6 +69,7 @@ const player = createPlayer({
   music: params.get('music') ?? undefined, // a file name in assets/music/, or 'none'; default from src/music.js
   format: startFormat,
   captions: startCaptions,
+  portraitLayout: startLayout,
   onLayout(layout, { warnings }) {
     captions = buildCaptions(layout);
     if (renderMode) return;
@@ -99,6 +114,7 @@ if (renderMode) {
       const L = player.layout;
       return {
         format: player.format,
+        portraitLayout: player.portraitLayout,
         frame: { w: FORMATS[player.format].w, h: FORMATS[player.format].h },
         total: L.total,
         scenes: L.scenes.map((s) => ({ id: s.id, title: s.title, start: s.start, end: s.end })),
@@ -260,9 +276,17 @@ if (!renderMode) {
     const m = sceneModules[s.id];
     return m && !m.placeholder && Object.values(FORMATS).every((f) => m[f.build]);
   });
-  const fmtChoices = [...new Set([...formats, ...(bothBuilt ? Object.keys(FORMATS) : []), startFormat])];
-  fmtSel.replaceChildren(...fmtChoices.map((f) => Object.assign(document.createElement('option'), { value: f, textContent: FORMATS[f].label })));
-  fmtSel.value = player.format;
+  const fmtNames = [...new Set([...formats, ...(bothBuilt ? Object.keys(FORMATS) : []), startFormat])];
+  // Portrait is offered once per layout (the project's first), so F swaps between them too: 'portrait/centred'.
+  const layoutNames = [projectLayout, ...Object.keys(PORTRAIT_LAYOUTS).filter((l) => l !== projectLayout)];
+  const fmtChoices = fmtNames.flatMap((f) => (f === 'portrait' ? layoutNames.map((l) => `portrait/${l}`) : [f]));
+  const choiceLabel = (c) => {
+    const [f, l] = c.split('/');
+    return l ? `${FORMATS[f].label} · ${PORTRAIT_LAYOUTS[l].label}` : FORMATS[f].label;
+  };
+  const currentChoice = () => (player.format === 'portrait' ? `portrait/${player.portraitLayout}` : player.format);
+  fmtSel.replaceChildren(...fmtChoices.map((c) => Object.assign(document.createElement('option'), { value: c, textContent: choiceLabel(c) })));
+  fmtSel.value = currentChoice();
   $('format-group').hidden = fmtChoices.length < 2 && startCaptions == null;
   $('burn').checked = player.captions;
   const setUrlParam = (k, v) => {
@@ -271,13 +295,19 @@ if (!renderMode) {
     else u.searchParams.set(k, v);
     history.replaceState(null, '', u);
   };
-  const setFormatUi = (name) => {
+  const setFormatUi = (choice) => {
+    const [name, layoutName] = choice.split('/');
     applyFormatCss(name);
-    player.setFormat(name); // captions go back to the format's default
-    fmtSel.value = name;
+    if (name === player.format && layoutName) player.setPortraitLayout(layoutName); // only the layout changes
+    else {
+      if (layoutName) player.setPortraitLayout(layoutName); // no rebuild yet: the format is not portrait
+      player.setFormat(name); // captions go back to the format's default
+      setUrlParam('captions', null);
+    }
+    fmtSel.value = currentChoice();
     $('burn').checked = player.captions;
     setUrlParam('format', name);
-    setUrlParam('captions', null);
+    setUrlParam('layout', layoutName && layoutName !== projectLayout ? layoutName : null);
     updateCaption(player.time);
   };
   fmtSel.onchange = (e) => setFormatUi(e.target.value);
@@ -326,7 +356,7 @@ if (!renderMode) {
     } else if (k === 'g' || k === 'G') {
       setBgUi(BG_MODES[(BG_MODES.indexOf(player.backgroundMode) + 1) % BG_MODES.length]);
     } else if ((k === 'f' || k === 'F') && fmtChoices.length > 1) {
-      setFormatUi(fmtChoices[(fmtChoices.indexOf(player.format) + 1) % fmtChoices.length]);
+      setFormatUi(fmtChoices[(fmtChoices.indexOf(currentChoice()) + 1) % fmtChoices.length]);
     } else if (k === 's' || k === 'S') {
       guidesOn = !guidesOn;
       drawGuides();

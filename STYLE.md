@@ -30,11 +30,17 @@ Paper's main surface is light, so `single` mode is light throughout, and `dark` 
 
 ## Vertical version (when `formats` includes `'portrait'`)
 
-The 9:16 frame is 1080×1920. The apps lay their own text and buttons over its edges, so:
+The 9:16 frame is 1080×1920. The apps lay their own text and buttons over its edges, so in the default `social`
+layout (`portraitLayout` in `project.config.js`):
 
 - **Safe area:** x 90–990, y 250–1470. Nothing that matters goes outside it. Backdrops and other decoration may run to the edges.
 - **Content area** (`ctx.frame.content`): x 90–990, y 250–1290. A scene's pictures and text go here.
 - **Caption band:** y 1300–1470, below the content area. Captions are drawn into the picture there by default, so keep it clear.
+
+The `centred` layout, for vertical video watched with nothing laid over it, uses the whole height with even margins:
+safe area y 190–1740, content area y 190–1550, caption band y 1570–1740. So a `buildPortrait` lays its blocks down the
+height of `ctx.frame.content` with `stack()` (`src/lib/stack.js`), which spreads them out in the taller box, rather
+than at fixed distances from its top. Element sizes stay the same; the space between them grows.
 - **Text:** 44 px or more; headings 80 px or more. Wrap headings to about 14–18 characters and body lines to about 26.
 - **One idea at a time.** Stack vertically, and where a landscape scene shows three things side by side, show them as rows, or one after another at their cues.
 - **The same cues and timing** as the landscape build, so both versions follow the same narration.

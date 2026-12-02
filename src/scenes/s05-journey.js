@@ -8,6 +8,7 @@ import { theme } from '../theme.js';
 import { card, label, rule, person, walk } from '../lib/devices.js';
 import { fadeIn, popIn } from '../lib/anim.js';
 import { icon } from '../lib/icons.js';
+import { stack } from '../lib/stack.js';
 
 const STATIONS = [
   { name: 'GP', icon: 'medical_services' },
@@ -87,11 +88,13 @@ export default {
     const box = ctx.frame.content;
     const w = 280;
     const stationX = [box.x + w / 2, box.cx, box.x + box.w - w / 2];
+    // The stations, the tick that appears over home, and the people on the floor (240 px tall, plus the floor rule).
+    const [stations, check, people] = stack(box, [250, 80, 254], { gap: [100, 80] });
     draw(ctx, {
-      stationX, stationY: box.y + 230,
+      stationX, stationY: stations.cy,
       station: { w, h: 250, iconSize: 100, labelY: 88, labelSize: 44 },
-      floorX: box.cx, floorY: box.y + 900, floorW: box.w, personScale: 0.8,
-      front: box.cx - 30, gap: 80, checkY: box.y + 520,
+      floorX: box.cx, floorY: people.top + 240, floorW: box.w, personScale: 0.8,
+      front: box.cx - 30, gap: 80, checkY: check.cy,
     });
   },
 };

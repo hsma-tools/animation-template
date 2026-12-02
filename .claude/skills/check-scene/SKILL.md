@@ -16,7 +16,8 @@ in each format in `formats` in `project.config.js`.
 For each scene it writes one contact sheet per brand and mode, `out/frames/<scene>/<brand>-<bg>.png`
 (one still after each cue settles, plus one near the end), and the full-size stills in folders beside
 them. With a vertical version there is also `<brand>-<bg>-portrait.png` per brand and mode, with the safe
-area (pink) and content area (blue) drawn over each still. Note any "Warning:" lines (unknown cues, and
+area (pink) and content area (blue) drawn over each still, and in the `social` layout the parts the app covers
+shaded. Note any "Warning:" lines (unknown cues, and
 "no portrait build (letterboxed)" or "no landscape build (pillarboxed)").
 
 ## 2. Look at every contact sheet
@@ -45,7 +46,8 @@ Search `src/scenes/<file>` for things the CLAUDE.md rules forbid:
 - `theme` read, or a helper called, outside `build()` (module level goes stale on a brand switch);
 - hard-coded seconds as tween positions instead of `cue('name', offset)`;
 - with a vertical version: a missing `buildPortrait`, fixed coordinates inside `buildPortrait` instead of
-  positions taken from `ctx.frame.content`, or cues used in one build and not the other;
+  positions taken from `ctx.frame.content` (y positions at fixed distances from `box.y` don't fill the taller centred
+  layout: use `stack()`), or cues used in one build and not the other;
 - in brand code: 1920 or 1080 written out instead of `W` and `H`.
 
 ## 4. Report

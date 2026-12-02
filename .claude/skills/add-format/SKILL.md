@@ -31,7 +31,9 @@ build-scenes writes both builds from the start.
    version"), item 6 of "When asked to change the animation" in CLAUDE.md, every scene in `src/scenes/` that
    `narration.js` uses, and the `On screen:` lines in TRANSCRIPT.md.
 3. **Turn it on.** Add the new format to `formats`, after the existing one. The first entry stays the project's
-   default for the preview and `npm run render`; change the order only if the user asks.
+   default for the preview and `npm run render`; change the order only if the user asks. For portrait, ask (in the
+   plan's reply, not by stopping) where it will be watched, unless `portraitLayout` is already set: TikTok, Reels or
+   Shorts keep the default `'social'`; with nothing laid over it (a website, LinkedIn), set `portraitLayout: 'centred'`.
 4. **Baseline.** Take stills of the existing format and copy them aside, before editing any scene:
    ```
    npm run frames -- --scene all --format <existing>
@@ -45,7 +47,7 @@ build-scenes writes both builds from the start.
 For each scene on the list, decide how its picture rearranges in the new frame. Every element the existing version
 shows should have a place, arriving at the same cue; say so when one is dropped or merged, and why.
 
-- **Landscape to portrait** (content box about 900×1040 from y 250, captions below it):
+- **Landscape to portrait** (content box 900×1040 from y 250, or 900×1360 from y 190 in the centred layout, captions below it):
   side by side becomes stacked (three cards in a row become three full-width rows); wide things (a chart, a
   timeline, a walk across the frame) get narrower or scale down inside a full-width card; long headings wrap to
   14–18 characters; text stays at 44 px or more; one idea at a time, so where a scene builds up a lot, later
@@ -72,7 +74,9 @@ how it rearranges, anything dropped or scaled, any cue to add.
    Keep the order in which elements are created and tweens are added, and the exact text of each `transform`
    (`translate(960, 440)`, with no `scale(1)` added), or the existing format's stills will differ.
 2. **Write the new build** (`buildPortrait` or `build`) from `ctx.frame.content` (`{ x, y, w, h, cx, cy }`), never
-   from fixed frame coordinates. Sizes of things (a card 900 wide, text at 52 px) are fine as numbers.
+   from fixed frame coordinates. Sizes of things (a card 900 wide, text at 52 px) are fine as numbers. For a portrait
+   build, lay the blocks down the box with `stack(box, heights, { gap, grow })` from `src/lib/stack.js`, so the build
+   fills the box in either `portraitLayout` (see any demo scene's `buildPortrait`); check both with `--layout`.
 3. **Things drawn at a fixed size inside a device** (the terminal's text, the name card) are scaled as a group
    (`translate(x, y) scale(1.3)`) rather than resized: see the terminal in s02 and the name card in s07.
 4. **Wrapped text:** `maxChars` on `text()` and `title()`; `wrapLines()` from `src/engine/svg.js` says how many

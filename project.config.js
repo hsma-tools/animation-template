@@ -9,7 +9,9 @@ export const project = {
   //   Scenes pick a role by content (`background: 'section'` ...); the preview switches live (G); render takes --bg
   formats: ['landscape'], // the versions this project ships: 'landscape' (16:9, 1920×1080). Add 'portrait' for a vertical
   //   (9:16, 1080×1920) social-media version: each scene then gets a second layout, buildPortrait. Same recordings,
-  //   same timing. See "Vertical version" in README.md
+  //   same timing. With portrait, portraitLayout: 'centred' centres the vertical picture for video watched with nothing
+  //   laid over it; the default, 'social', leaves room for the text and buttons of TikTok, Reels and Shorts.
+  //   See "Vertical version" in README.md
   targetRuntime: 90, // seconds. npm run status compares the runtime with this
   wpm: 140, // speaking rate used to estimate clips that are not recorded yet
 

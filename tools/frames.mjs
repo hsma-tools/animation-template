@@ -4,6 +4,7 @@
 // npm run frames -- --scene 2 --format portrait   the vertical version only
 // Options: --brand <name>[,<name>]|all (default all: every installed brand)  --bg single,dark,mixed (default: the project's mode + mixed)
 //          --format landscape,portrait (default: the formats in project.config.js)
+//          --layout social|centred (portrait: default the project's portraitLayout; another adds -<layout> to the names)
 //          --music <file name in assets/music/>|none (default: the track in src/music.js; a scene that shows its credit follows it)
 //          --browser "C:\path\to\chrome.exe"
 //
@@ -12,7 +13,8 @@
 //   out/frames/<scene>/<brand>-<bg>[-portrait]/<nn>-<cue>.png   full-size stills
 //   out/frames/<scene>/<brand>-<bg>[-portrait].png              a labelled contact sheet of them
 // Uses the same render page as `npm run render`, so a still matches the rendered frame exactly. The portrait contact
-// sheet draws the safe area (pink) and the content area (blue) over each still; the stills themselves are clean.
+// sheet draws the safe area (pink) and the content area (blue) over each still, and in the social layout shades what
+// the app lays over the picture; the stills themselves are clean.
 
 import './brand-pack.mjs'; // first: writes src/brands/pack.generated.js, which the brand registry imports
 import fs from 'node:fs';
@@ -27,7 +29,7 @@ const END_GAP = 0.8; // the closing still, this long before the scene ends
 const { project } = await import(pathToFileURL(path.join(ROOT, 'project.config.js')).href);
 const { brands, BG_MODES, unknownBrand } = await import(pathToFileURL(path.join(ROOT, 'src/brands/index.js')).href);
 const { fmtTime } = await import(pathToFileURL(path.join(ROOT, 'src/engine/layout.js')).href);
-const { FORMATS, FORMAT_NAMES, projectFormats } = await import(pathToFileURL(path.join(ROOT, 'src/formats.js')).href);
+const { FORMATS, FORMAT_NAMES, projectFormats, PORTRAIT_LAYOUTS, PORTRAIT_LAYOUT_NAMES, projectPortraitLayout, setPortraitLayout } = await import(pathToFileURL(path.join(ROOT, 'src/formats.js')).href);
 
 const args = process.argv.slice(2);
 const opt = (name, def) => {
@@ -49,8 +51,13 @@ const bgList = opt('bg') ? list(opt('bg')) : [...new Set([projectBg, 'mixed'])];
 for (const m of bgList) if (!BG_MODES.includes(m)) throw new Error(`Unknown background mode "${m}". Modes: ${BG_MODES.join(', ')}`);
 const formatList = opt('format') ? list(opt('format')) : projectFormats(project);
 for (const f of formatList) if (!FORMATS[f]) throw new Error(`Unknown format "${f}". Formats: ${FORMAT_NAMES.join(', ')}`);
-/** The variant's name in out/frames/: landscape keeps the plain <brand>-<bg>. */
-const variant = (brand, bg, format) => `${brand}-${bg}${format === 'landscape' ? '' : `-${format}`}`;
+const projectLayout = projectPortraitLayout(project);
+const portraitLayout = opt('layout', projectLayout);
+if (!PORTRAIT_LAYOUTS[portraitLayout]) throw new Error(`Unknown layout "${portraitLayout}". Layouts: ${PORTRAIT_LAYOUT_NAMES.join(', ')}`);
+setPortraitLayout(portraitLayout); // for the guides drawn on the contact sheets
+/** The variant's name in out/frames/: landscape keeps the plain <brand>-<bg>; a portrait layout other than the project's adds its name. */
+const variant = (brand, bg, format) =>
+  `${brand}-${bg}${format === 'landscape' ? '' : `-${format}`}${format === 'portrait' && portraitLayout !== projectLayout ? `-${portraitLayout}` : ''}`;
 
 /** Contact sheet layout per format: cell size and columns. */
 const SHEET = {
@@ -78,7 +85,9 @@ function guideBox(b, f, cls) {
 function sheetHtml(title, shots, format) {
   const { cw, ch, cols, guides } = SHEET[format];
   const f = FORMATS[format];
-  const overlay = guides ? guideBox(f.captions.band, f, 'band') + guideBox(f.content, f, 'content') + guideBox(f.safe, f, 'safe') : '';
+  const overlay = guides
+    ? f.covered.map((c) => guideBox(c, f, 'covered')).join('') + guideBox(f.captions.band, f, 'band') + guideBox(f.content, f, 'content') + guideBox(f.safe, f, 'safe')
+    : '';
   const cells = shots
     .map(
       (s, i) => `<figure><div class="still"><img src="data:image/png;base64,${s.png.toString('base64')}">${overlay}</div><figcaption><b>${i + 1}. ${s.label}</b>` +
@@ -91,7 +100,7 @@ function sheetHtml(title, shots, format) {
     .grid { display: grid; grid-template-columns: repeat(${cols}, ${cw}px); gap: 16px; }
     figure { margin: 0; } .still { position: relative; } img { width: ${cw}px; height: ${ch}px; display: block; outline: 1px solid #555; }
     .still div { position: absolute; box-sizing: border-box; pointer-events: none; }
-    .safe { border: 2px dashed #e0459bcc; } .content { border: 1px dashed #3d8bfdcc; } .band { background: #e0459b22; }
+    .safe { border: 2px dashed #e0459bcc; } .content { border: 1px dashed #3d8bfdcc; } .band { background: #e0459b22; } .covered { background: #0000004d; }
     figcaption { display: flex; justify-content: space-between; gap: 6px; padding: 6px 2px; } span { color: #aaa; }
   </style></head><body><h1>${title}</h1><div class="grid">${cells}</div></body></html>`;
 }
@@ -101,7 +110,7 @@ const sheets = [];
 try {
   for (const brand of brandList) {
     for (const bg of bgList) for (const format of formatList) {
-      const page = await openRenderPage(renderer, { brand, bg, music: opt('music'), format });
+      const page = await openRenderPage(renderer, { brand, bg, music: opt('music'), format, portraitLayout: format === 'portrait' ? portraitLayout : null });
       const info = await page.evaluate(() => window.anim.info());
       const wanted =
         sceneArg === 'all'
@@ -127,7 +136,7 @@ try {
         const sheetPage = await renderer.browser.newPage();
         const { cw, cols } = SHEET[format];
         await sheetPage.setViewport({ width: cols * cw + (cols - 1) * 16 + 48, height: 600 });
-        const fmtLabel = format === 'landscape' ? '' : ` · ${FORMATS[format].label}`;
+        const fmtLabel = format === 'landscape' ? '' : ` · ${FORMATS[format].label}${format === 'portrait' ? ` · ${PORTRAIT_LAYOUTS[portraitLayout].label}` : ''}`;
         await sheetPage.setContent(sheetHtml(`${scene.id} ${scene.title} · ${brand} · bg ${bg}${fmtLabel}`, shots, format), { waitUntil: 'load' });
         const sheet = path.join(ROOT, 'out/frames', scene.id, `${variant(brand, bg, format)}.png`);
         await sheetPage.screenshot({ path: sheet, fullPage: true });
