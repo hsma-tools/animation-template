@@ -1,6 +1,6 @@
 # Style
 
-Brands are chosen per project in `project.config.js` (`brand`), and the preview has a Brand dropdown (key **B**). `npm run render -- --brand <name>` renders another one. The template has two open brands built in, `demo` (Slate) and `paper` (Paper). Other brands come from the brand pack in `brands/` (see the README, "Brand pack"); when it is installed, its own rules are in `brands/STYLE.md`.
+Brands are chosen per project in `project.config.js` (`brand`), and the preview has a Brand dropdown (key **B**). `npm run render -- --brand <name>` renders another one. The template has two open brands built in, `demo` (Slate) and `paper` (Paper). Other brands come from the brand pack in `brands/` (see docs/guide/brands.md, "The brand pack"); when it is installed, its own rules are in `brands/STYLE.md`.
 
 A brand's values live in its `theme.js` (`src/brands/demo/theme.js`, `src/brands/paper/theme.js`, or `brands/<name>/theme.js`). Scenes only ever use the token names.
 

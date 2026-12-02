@@ -2,7 +2,7 @@
 // plays. The processed copies are made by ffmpeg into .cache/voice/ (never into audio/), and both
 // the preview and the render use them, so what you hear in the preview is what gets rendered.
 // Every filter here is zero-latency, so a processed take is exactly as long as the original
-// and word timings stay valid. See "Voice polish" in README.md.
+// and word timings stay valid. See docs/guide/voice.md.
 //
 // Edit a value and the preview reloads with the new sound. Press V in the preview to compare
 // with the raw takes.

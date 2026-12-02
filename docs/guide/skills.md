@@ -1,0 +1,27 @@
+# Working with Claude
+
+The workflow is built into Claude Code **skills** in [.claude/skills/](https://github.com/hsma-tools/animation-template/tree/main/.claude/skills), so every project made from the template has them. Claude uses one when your request fits ("draft the script from BACKGROUND.md", "reword the second line of scene 2"), or you can type its name, such as `/storyboard`.
+
+| Skill | What it does | Stops for your review? |
+|---|---|---|
+| `/script` | Writes the script or takes in yours, split into clips with cue markers, and a fact-check list. It won't run once takes exist | Yes |
+| `/storyboard` | Notes what appears at each cue in `TRANSCRIPT.md`, picks each scene's background role, and makes placeholder scenes for a rough preview. Asks whether you need a vertical version | Yes |
+| `/build-scenes` | Builds the scenes from the storyboard, or changes them later, checking each one | Yes |
+| `/change-wording` | Changes the words while keeping as many recordings valid as possible, then lists the clips to re-record and the change in running time | No |
+| `/check-scene` | Takes stills of a scene in every brand and background, looks at them, and checks the scene file against the rules | No |
+| `/add-format` | Gives an existing animation its [vertical version](./vertical), or a vertical one its 16:9 version, without changing the existing one | Yes, after the plan and after the build |
+
+At each stop, Claude finishes and waits for you to approve or change the result before the next stage. The rules Claude follows are in [CLAUDE.md](https://github.com/hsma-tools/animation-template/blob/main/CLAUDE.md); the skills say when to apply which.
+
+## What Claude won't do unless you ask
+
+- Delete, move or edit anything in `audio/`: your recordings.
+- Render the whole video (it renders single scenes to check them).
+- Commit or publish your work.
+
+## Asking well
+
+- **Say what you see and what you want**, not how to do it: "the list is hard to read on the paper background", "the number should land as I say *four*".
+- **Name the scene or clip** if you can: "scene 3", "the line about waiting lists".
+- **Ask to see it:** "show me stills of scene 2 in every brand".
+- **Ask what's left:** "which clips still need recording, and how long is it now?"

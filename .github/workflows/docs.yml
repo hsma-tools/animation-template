@@ -1,0 +1,54 @@
+# Publishes the template's own documentation (docs/) to GitHub Pages.
+#
+# It runs only in hsma-tools/animation-template. In a repository made from the template, every job is skipped
+# (GitHub shows it as skipped), so it never fails, sends no emails, and never replaces a video page you publish
+# with GitHub Pages yourself. A project made from the template can delete this file and the docs/ folder: see
+# README.md in this folder.
+
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**', 'tools/**', '.github/workflows/docs.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'hsma-tools/animation-template'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+      - run: npm ci
+        working-directory: docs
+      - run: npm run build
+        working-directory: docs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/.vitepress/dist
+
+  deploy:
+    if: github.repository == 'hsma-tools/animation-template'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

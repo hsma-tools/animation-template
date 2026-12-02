@@ -1,0 +1,101 @@
+# Commands
+
+Run these in a terminal, in the project folder. Options go after a lone `--`: `npm run render -- --scene 7`. Without it, npm keeps the options for itself and they're ignored.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | The preview at http://localhost:5173 and the record page at `/record.html`. Keeps running until **Ctrl+C**. Times new takes by itself |
+| `npm run status` | Each clip (recorded, stale or missing), words Whisper heard differently, the running time against the target, and the music credit. Fails on duplicate cues |
+| `npm run frames -- --scene N` | Stills of a scene after each cue, with a contact sheet, in every installed brand |
+| `npm run render` | The video, `out/<slug>.mp4`, and its subtitles, `out/<slug>.srt` |
+| `npm run site` | Packages the last full render as a web page in `site/` |
+| `npm run site:preview` | Serves `site/` at http://localhost:4174 |
+| `npm run align` | Times takes word by word, by hand |
+| `npm run setup:align` | One-off: the Python environment for word timing, in `.venv/` |
+| `npm run icon -- add <name>` | Adds Material Symbols icons |
+| `npm run brands` | Looks for the brand pack in `brands/` again |
+| `npm run docs`, `docs:build`, `docs:shots` | This documentation site. A project can [delete them](https://github.com/hsma-tools/animation-template/blob/main/.github/workflows/README.md) |
+
+## render
+
+```sh
+npm run render                       # the whole animation
+npm run render -- --scene 7          # one scene: out/<slug>-s07.mp4
+npm run render -- --from 60 --to 90  # a range, in seconds
+```
+
+| Option | What it does | File name gets |
+|---|---|---|
+| `--scene <n or id>` | One scene | `-s07` |
+| `--from <s>`, `--to <s>` | A range, in seconds | `-60-90s` |
+| `--brand <name>` | Another brand | `-<name>` |
+| `--bg single\|dark\|mixed` | Another [background mode](../guide/backgrounds) | `-bg-<mode>` |
+| `--format landscape\|portrait` | The [vertical version](../guide/vertical), or the other format | `-portrait` / `-landscape` |
+| `--layout social\|centred` | A portrait layout other than the first in `portraitLayout` (one layout per render) | `-<layout>` |
+| `--captions on\|off` | Captions drawn into the picture, or not (default: on in portrait, off in 16:9). The `.srt` is written either way | `-captions` / `-nocaptions` |
+| `--music <file>\|none` | Another track from `assets/music/`, or none | |
+| `--duck-estimated` | Duck the music under unrecorded clips too | |
+| `--audio-only` | The sound alone, as `.wav` (takes seconds) | `.wav` |
+| `--raw-voice` | The takes without [voice polish](../guide/voice) | |
+| `--fps <n>` | Frames per second (default 30) | |
+| `--out <path>` | Name the output file yourself | |
+| `--browser <path>` | The Chrome or Edge to use (or set `ANIM_BROWSER`) | |
+
+A suffix is only added when the setting differs from the project's own, in `project.config.js`.
+
+## frames
+
+```sh
+npm run frames -- --scene 2                  # every brand, the project's mode and mixed
+npm run frames -- --scene 2,3 --brand demo
+npm run frames -- --scene all --bg dark
+```
+
+One still a little over a second after each cue fires, once its entrance has settled, and one near the end of the scene. It shows where things land, not the motion: render a scene for that.
+
+| Option | Default |
+|---|---|
+| `--scene <n>[,<n>]\|all` | Required |
+| `--brand <name>[,<name>]\|all` | Every installed brand |
+| `--bg single,dark,mixed` | The project's mode, plus `mixed` |
+| `--format landscape,portrait` | The formats in `project.config.js` |
+| `--layout social,centred` | Every layout in the project's `portraitLayout` (sheets for any but the first end `-<layout>`) |
+| `--music <file>\|none` | The default track (only the closing scene's credit depends on it) |
+| `--browser <path>` | |
+
+Writes:
+- `out/frames/<scene>/<brand>-<bg>[-portrait]/<nn>-<cue>.png`, the full-size stills;
+- `out/frames/<scene>/<brand>-<bg>[-portrait].png`, a labelled contact sheet of them.
+
+Portrait sheets draw the safe area over each still. The stills themselves are clean.
+
+Don't edit scene files while it runs: the page reloads and the run fails.
+
+## site
+
+| Option | What it does |
+|---|---|
+| `--brand <name>` | Package that brand's render |
+| `--music <file>\|none` | The track the render used, for its credit |
+| `--poster <s>` | The frame used as the poster image (default: the closing frame) |
+
+See [Sharing the video](../guide/sharing#a-web-page-for-the-video).
+
+## align
+
+| Command | What it does |
+|---|---|
+| `npm run align` | Times every take whose audio or wording changed |
+| `npm run align -- s01-c2` | Just these clips |
+| `npm run align -- --model small.en` | A more accurate, slower model (default `base.en`) |
+| `npm run align -- --force` | Redoes every clip. Rarely needed |
+
+While `npm run dev` is running, timing happens by itself after a take is saved or the script changes.
+
+## icon
+
+| Command | What it does |
+|---|---|
+| `npm run icon -- add school groups bar_chart` | Copies [Material Symbols](https://fonts.google.com/icons) into the project |
+| `npm run icon -- list` | The icons already available |
+| `npm run icon -- search chart` | Finds names in the full set |

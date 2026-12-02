@@ -1,0 +1,159 @@
+# Make a video with Claude
+
+This guide is for you if you don't write code. You describe what you want, Claude edits the project's files, and you review the result and record the narration yourself. It all runs in your web browser: there's nothing to install.
+
+New words are explained in [Words used here](../reference/glossary). The ones you'll meet first: a **clip** is a line or two of the script that you record in one go, a **take** is one recording of a clip, and a **cue** is a marker in the script that says "show this picture when I reach this word".
+
+## Before you start
+
+**Accounts.**
+- A [GitHub](https://github.com/signup) account, which is free.
+- A Claude account that includes Claude Code, which means a paid Claude plan or paid API credit.
+- GitHub gives personal accounts a free monthly allowance of Codespace time (the computer that runs the project for you). It's usually enough for a short video if you stop the Codespace when you aren't using it.
+
+**Where your words and voice go.** Check this fits your organisation's rules before you start.
+- Your notes and script are sent to Claude, so it can work on them.
+- Your recordings are made, stored and processed on GitHub's computers in the cloud.
+- Kept recordings are saved into the project's history. They stay there even if you delete them later, so record only what you are happy to keep.
+- Get the agreement of anyone whose voice you record.
+
+**Time.** Allow a few hours for a first short video: time with Claude on the script and pictures, then recording, then the render, which is slow in a Codespace.
+
+## 1. Open your own copy
+
+1. Go to the [template on GitHub](https://github.com/hsma-tools/animation-template).
+2. Click **Use this template**, then **Open in a codespace**.
+3. Wait. The first start takes several minutes while it installs everything. It's ready when the list of files on the left has filled in. The **preview** then opens in a new browser tab, playing a demo animation.
+   - If the tab doesn't open (your browser may block it), click the **Ports** tab at the bottom of the window, then the globe icon beside port **5173**.
+
+::: tip What you're looking at
+The Codespace window is a code editor running in your browser:
+- **Left:** the project's files.
+- **Middle:** whatever file is open.
+- **Bottom:** the **terminal**, where commands are typed, and the **Ports** tab.
+- **Claude** is in its own panel; if you can't see it, type `claude` in the terminal and press Enter.
+
+Sign in to Claude with your own account the first time.
+:::
+
+![The preview playing the demo animation, with its controls below](/shots/preview.png)
+
+The preview plays the animation as it stands. Below it you can see the words of the script, highlighted as they're spoken, and controls to play, pause and jump between scenes.
+
+## 2. Give Claude the background
+
+Tell Claude what the video is about. Either paste your notes into the Claude panel, or open `BACKGROUND.md` from the file list and replace its text with them. Include:
+
+- who the video is for, and what they should know or do afterwards;
+- what it is called (the title shown on screen);
+- how long it should be (90 seconds is a good length);
+- any facts, figures or wording that must be included.
+
+## 3. The script
+
+Type `/script` in the Claude panel. Claude writes a draft, splits it into clips, marks the cues, and lists every fact that needs checking. Then it **stops and waits for you**.
+
+Read the draft in `TRANSCRIPT.md` (click it in the file list). Check the facts. Ask for changes in plain words, as many times as you like:
+
+> Make the second sentence simpler. Drop the bit about funding. It should be about 60 seconds.
+
+Read it aloud before you approve it. Anything awkward to say will be awkward to record.
+
+## 4. The storyboard
+
+Type `/storyboard`. Claude plans what appears on screen at each cue and makes a rough version, with notes where the pictures will go. Watch it in the preview tab (it reloads by itself), and ask for changes:
+
+> In scene 3, show a map instead of a list.
+
+## 5. The pictures
+
+Type `/build-scenes`. Claude draws each scene and checks it in every style. Watch the preview and ask for changes:
+
+> Make the crowd appear later. Hold the number on screen longer. The title is too small.
+
+Claude stops after each of steps 3, 4 and 5, and only goes on when you say so.
+
+## 6. Your look
+
+The demo brand has a dashed box where a logo would go. To use your organisation's look, either:
+
+- give Claude your logo, colours and fonts, and ask it to make a brand. See [Make a brand](./design#make-a-brand) for what it needs, and check you may use the fonts this way;
+- or, if your organisation has a brand pack for this template, ask whoever manages it for access. See [Brands and the brand pack](../guide/brands).
+
+## 7. Record
+
+Click **● Record** on the preview, or add `/record.html` to the preview's address.
+
+![The record page, with the list of clips, the teleprompter and the recording buttons](/shots/record.png)
+
+1. Click **Enable microphone** and allow it when the browser asks. Pick the right microphone from the list.
+2. Tick **Only clips needing recording**.
+3. For each clip: press **R**, read the words from the teleprompter after the countdown, and press **R** again to stop. Press **Space** to listen, and **K** to keep it. If it went wrong, press **Backspace** to try again straight away.
+4. Press **P** to hear the take with the animation around it.
+
+The animation re-times itself around what you said. If a line is awkward to say, press **E** to change the wording there and then. The [recording guide](../guide/recording) has the details and tips for a good sound.
+
+## 8. Make the video
+
+Ask Claude:
+
+> Render the video.
+
+It makes an `.mp4` (the video) and an `.srt` (the subtitles) in the `out/` folder. This is slow in a Codespace, so leave it running and come back. A single scene is much quicker, if you only want to check one.
+
+The subtitles are a separate file, not part of the picture. Some places (YouTube, LinkedIn) let you upload the `.srt` alongside the video. For places that don't, ask for **a version with the captions in the picture**. For TikTok, Reels or Shorts, ask for a [vertical version](../guide/vertical).
+
+## 9. Download it
+
+In the file list, open the `out/` folder, right-click the `.mp4` and choose **Download**. Do the same for the `.srt`.
+
+::: warning
+The `out/` folder is **not** saved with your project. Download the video before you delete the Codespace, or render it again later.
+:::
+
+## 10. Credit the music
+
+The sample music needs a credit wherever the video appears. The video's closing scene shows it, but also paste this into the post or description:
+
+> "Spark Of Inspiration" by Shane Ivers (https://www.silvermansound.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Edited and mixed under the narration.
+
+If you'd rather not credit anything, ask Claude to use a track that needs no credit, or no music. See [Music](../guide/music).
+
+Then share the video wherever you usually would. [Making a web page for it](../guide/sharing#a-web-page-for-the-video) is optional and more technical.
+
+## Save your work
+
+Do this at the end of every session, and always after recording. Until you do, your work exists only in the Codespace, and GitHub deletes Codespaces left unused for 30 days (unless your settings say otherwise).
+
+Ask Claude:
+
+> Save my work to a private GitHub repository.
+
+Or do it yourself: click the **Source Control** icon on the left (three dots joined by lines), type a short note such as "Recorded scene 2", click **Commit**, then **Publish Branch** and choose **private**.
+
+Check that the repository says **Private** on GitHub. It holds your voice recordings.
+
+When you've finished, stop the Codespace (on [github.com/codespaces](https://github.com/codespaces), click **…** then **Stop codespace**) so it doesn't use up your allowance. Delete it only once your work is saved and the video downloaded.
+
+## Good things to say to Claude
+
+- "What does the preview show at the moment, and what's left to do?"
+- "Which clips still need recording?"
+- "Change the wording of the line about waiting lists, without making other recordings out of date."
+- "Make scene 4 calmer: fewer things moving."
+- "Use our brand: here are the colours and the logo."
+- "Make a vertical version for Instagram."
+- "Render just scene 3 so I can see it."
+
+## If something goes wrong
+
+| What happens | What to do |
+|---|---|
+| The preview tab didn't open | Click **Ports** at the bottom, then the globe beside port 5173. If there's nothing there, type `npm run dev` in the terminal and press Enter |
+| The preview stopped working | In the terminal, press **Ctrl+C**, then type `npm run dev` and press Enter |
+| The record page hears nothing | Allow the microphone in the browser (the icon at the left of the address bar), and pick the right one in the list |
+| A clip shows **⚠ stale** | Its words changed after you recorded it. Record it again, or ask Claude to put the old words back |
+| Claude isn't there | Type `claude` in the terminal and press Enter |
+| The Codespace has stopped | Open it again from [github.com/codespaces](https://github.com/codespaces). Your files are still there |
+
+More in [Troubleshooting](../reference/troubleshooting).

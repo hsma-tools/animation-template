@@ -12,7 +12,7 @@
 //   site/<slug>-captioned.mp4   the same video with the captions burned in, for sharing elsewhere
 //   site/<slug>.srt, .vtt      caption files
 //   site/poster.jpg, fonts/, .nojekyll
-// See "Publishing to GitHub Pages" in README.md for how to put site/ online.
+// See docs/guide/sharing.md for how to put site/ online.
 
 import './brand-pack.mjs'; // first: writes src/brands/pack.generated.js, which the brand registry imports
 import fs from 'node:fs';
@@ -212,5 +212,5 @@ for (const f of fs.readdirSync(SITE, { recursive: true })) {
   console.log(`  ${String(f).split(path.sep).join('/').padEnd(48)} ${mb(st.size).padStart(9)}${note}`);
 }
 console.log(`  ${'total'.padEnd(48)} ${mb(total).padStart(9)}`);
-console.log('\nPreview: npm run site:preview   Publish: see "Publishing to GitHub Pages" in README.md');
+console.log('\nPreview: npm run site:preview   Publish: see https://hsma-tools.github.io/animation-template/guide/sharing');
 if (tooBig) process.exit(1);

@@ -12,7 +12,7 @@ export const project = {
   //   same timing. With portrait, portraitLayout: 'centred' centres the vertical picture for video watched with nothing
   //   laid over it; the default, 'social', leaves room for the text and buttons of TikTok, Reels and Shorts;
   //   ['social', 'centred'] ships both.
-  //   See "Vertical version" in README.md
+  //   See docs/guide/vertical.md (https://hsma-tools.github.io/animation-template/guide/vertical)
   targetRuntime: 90, // seconds. npm run status compares the runtime with this
   wpm: 140, // speaking rate used to estimate clips that are not recorded yet
 

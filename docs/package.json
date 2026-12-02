@@ -1,0 +1,14 @@
+{
+  "name": "animation-template-docs",
+  "private": true,
+  "type": "module",
+  "description": "The template's own documentation site (VitePress). Not needed to make animations: a project may delete docs/.",
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.4"
+  }
+}

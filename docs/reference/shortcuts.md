@@ -1,0 +1,38 @@
+# Keyboard shortcuts
+
+Keys are ignored while a dropdown or checkbox has focus: click the picture first.
+
+## Preview
+
+| Key | What it does |
+|---|---|
+| **Space** | Play or pause |
+| **← / →** | Back or forward 2 seconds (10 with **Shift**) |
+| **[ / ]** or **Page Up / Page Down** | Previous or next scene |
+| **Home** | Back to the start |
+| **L** | Loop the current scene |
+| **C** | Captions under the picture (no effect while **Burn CC** is on) |
+| **B** | Next brand |
+| **G** | Next background mode |
+| **F** | Next format, including each vertical layout (when there is more than one) |
+| **S** | Show the safe area (vertical) |
+| **M** | Music on or off |
+| **V** | Voice polish on or off |
+
+Click or drag the bar to jump. Saving a scene or the script reloads the preview and keeps your place.
+
+**In the address:** `?brand=paper`, `?bg=mixed`, `?format=portrait`, `?layout=centred`, `?captions=on`, `?music=<file>` or `?music=none`, and `?t=12` to start 12 seconds in.
+
+## Record page
+
+| Key | What it does |
+|---|---|
+| **R** | Start recording (after a countdown), or stop |
+| **Space** | Listen to the take |
+| **K** | Keep the take |
+| **Backspace** | Throw the take away and record again at once |
+| **Esc** | Discard the take |
+| **P** | Play the animation around this clip |
+| **E** | Edit the clip's wording. **Ctrl+Enter** saves, **Esc** cancels |
+| **↑ / ↓** | Previous or next clip |
+| **N** | Next clip that needs recording |

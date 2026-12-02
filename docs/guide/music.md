@@ -1,0 +1,50 @@
+# Music
+
+One music track can play under the whole animation.
+- **Length:** it loops if it is shorter than the animation, and fades in at the start and out at the end.
+- **Ducking:** it drops while you speak and rises in the pauses and gaps between scenes. The dips are worked out from the clip times, so they follow re-recordings, and the preview and the render match.
+- **Unrecorded clips:** it only dips under clips that have a recording. To hear the final mix earlier, tick **Duck unrecorded** in the preview, or pass `--duck-estimated` to the render.
+
+In the preview, **♪ Music** (or **M**) mutes it. Music is never written to `audio/`.
+
+## The sample track and its credit
+
+The template comes with one track, the default: "Spark Of Inspiration" by Shane Ivers, under CC BY 4.0. Unlike most stock music it may be shared as a file, so it's in the repository and plays out of the box.
+
+**It needs a credit wherever the video is published:**
+
+> "Spark Of Inspiration" by Shane Ivers (https://www.silvermansound.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Edited and mixed under the narration.
+
+The demo's closing scene shows it in the video, and `npm run site` adds it to the page. If you replace the closing scene, keep the credit in it. Wherever you post the video, put it in the description too. For a project of your own, you may prefer a track that needs no credit.
+
+## Choosing a track
+
+Every audio file in `assets/music/` can be picked:
+
+- **In the preview:** the music menu next to **♪ Music** lists them, plus "No music". The choice goes into the address as `?music=<file name>` (or `?music=none`), so a reload keeps it. A file added to the folder appears after a reload.
+- **In the tools:** `npm run render -- --music <file name>`, or `--music none`. `npm run frames` takes `--music` too. Give `npm run site` the same `--music`, so the page shows the right credit.
+
+## Adding a track
+
+1. Put the file in `assets/music/` (mp3, wav, ogg…).
+2. Record its licence in [assets/music/README.md](https://github.com/hsma-tools/animation-template/blob/main/assets/music/README.md). If the licence needs a credit, set `credit` for the track in `src/music.js` too: `status` and `render` print it, the closing scene shows it (as `ctx.music.credit`), and `npm run site` adds it to the page.
+3. To make it the default, set `file` in [src/music.js](https://github.com/hsma-tools/animation-template/blob/main/src/music.js), for example `'assets/music/bed.mp3'`. The levels, fade times and ducking speed are in the same file.
+
+Settings for one track (its loop points, level or credit) go in `tracks` in `src/music.js`, keyed by file name. Anything not set there comes from `music`.
+
+**Loop points.** So that a repeat doesn't play the track's own ending, `loop: { start, end, crossfade }` sets where it jumps back: it plays up to `end`, crossfading over the last `crossfade` seconds into the audio after `start`. Pick points where the music repeats itself. `null` repeats the whole file.
+
+## Licences
+
+Most stock music may not be shared as a file, only in a finished video. That's why everything in `assets/music/` except its README and the sample track is left out of git: each project downloads its own tracks.
+
+**Pixabay Music** is a good source: tracks are free to use, including commercially, and need no credit (see the [Pixabay Content License summary](https://pixabay.com/service/license-summary/)). The licence forbids passing the file on "on a standalone basis". Mixed into your video is fine; a raw MP3 in a repository that is or may become public is not.
+
+Other sources (always check the licence page of the track, since terms vary and change):
+
+- **YouTube Audio Library:** some tracks need a credit. Check that the terms cover use outside YouTube.
+- **Uppbeat:** the free tier needs a credit line and limits downloads each month.
+- **Kevin MacLeod** (incompetech.com): CC BY 4.0, so a credit line is needed.
+- **Free Music Archive:** licences vary by track. Prefer CC0 or CC BY, and avoid "ND" (no derivatives), because looping and ducking may count as adapting the track.
+
+**Tips:** a calm, steady track with no vocals sits best under speech. A track at least as long as the animation, or a WAV, avoids a small gap where an mp3 loops in the render.

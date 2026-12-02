@@ -1,6 +1,6 @@
 // Background music: one bed under the whole animation, looped if it is shorter than the runtime.
 // It ducks under the narration automatically (worked out from the clip times), so re-recording
-// a clip moves the ducking with it. See "Background music" in README.md.
+// a clip moves the ducking with it. See docs/guide/music.md.
 //
 // Every audio file in assets/music/ can be picked in the preview (the music menu, or ?music=<file name>)
 // and in the tools (--music <file name>, or --music none). `file` below is the default.

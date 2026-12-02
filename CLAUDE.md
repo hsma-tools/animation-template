@@ -6,7 +6,7 @@ Do not commit without asking or active approval.
 
 # How this project works
 
-This is a template for animations timed by the user's own recorded voice-over. Read README.md for the full workflow. In short:
+This is a template for animations timed by the user's own recorded voice-over. The full workflow is documented in `docs/` (if the project still has it): `docs/guide/` for each task, `docs/reference/` for every command, option, config key and helper. README.md is only the front page. In short:
 
 - `project.config.js` holds the project name, the default brand (`demo` or `paper`, built in, or a brand from the brand pack in `brands/`), the target runtime and the speaking rate.
 - `src/script/narration.js` holds the spoken script, split into clips. **One clip is one recorded take.**

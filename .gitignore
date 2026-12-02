@@ -8,7 +8,7 @@ site/
 __pycache__/
 
 # Source material that isn't ours to publish (brand toolkits, guidelines): keep it local, in reference/.
-reference/
+/reference/
 
 # Fonts: only the files in use are tracked.
 assets/fonts/Inclusive_Sans/static/
@@ -23,3 +23,8 @@ assets/music/*
 
 # Written by tools/brand-pack.mjs: it depends on whether the brand pack (brands/) is installed on this machine.
 src/brands/pack.generated.js
+
+# The documentation site (docs/): its own packages and build output.
+docs/node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
