@@ -1,7 +1,7 @@
 // Shared Node helpers for audio/manifest.json, takes and timings.
 //
 // audio/
-//   manifest.json                 { version, clips: { [clipId]: { active, takes: { [file]: { textHash, recordedAt, duration } } } } }
+//   manifest.json                 { version, clips: { [clipId]: { active, takes: { [file]: { textHash, recordedAt, duration, restampedFrom?, restampedAt? } } } } }
 //   takes/<clipId>/<file>.wav     every take ever kept (drop files in here from other software too)
 //   timings/<clipId>.json         word timings for the active take (written by align)
 

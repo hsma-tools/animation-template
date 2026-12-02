@@ -96,6 +96,8 @@ At each stop, Claude finishes its turn and waits for you to approve or change th
 
 You can also record in other software: drop a file (wav, mp3 and so on) into `audio/takes/<clip-id>/`.
 
+**Small fixes while recording.** If a line is awkward to say, press **E** (or **✎ Edit wording** on the teleprompter) on `/record.html`, change the words and press **Ctrl+Enter**. The clip is rewritten in both `narration.js` and `TRANSCRIPT.md`, and the page reloads on the same clip. You can move `[[cue]]` markers in the box, but not add, remove or rename them, because scenes use them by name; ask Claude for those changes. If you said a line differently and liked it, keep the take, fix the script to match, then press **Says the current words** on that take so it isn't marked stale. The Alignment panel shows any word the script and the take still disagree on.
+
 ## Making the visuals wait
 
 Each scene in [src/scenes/](src/scenes/) animates at `cue('name')`. The cue names come from the `[[name]]` markers in the script.

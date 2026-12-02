@@ -27,6 +27,15 @@
         <div id="prompter">
           <p id="ctx-prev"></p>
           <p id="current"></p>
+          <div id="editor" hidden>
+            <textarea id="edit-text" rows="4" spellcheck="true" aria-label="Clip wording"></textarea>
+            <div id="edit-bar">
+              <button id="edit-save" title="Save to narration.js and TRANSCRIPT.md (Ctrl+Enter)">✓ Save wording <kbd>Ctrl+Enter</kbd></button>
+              <button id="edit-cancel" title="Close without saving (Esc)">Cancel <kbd>Esc</kbd></button>
+              <span id="edit-hint">Move <code>[[markers]]</code> freely, but don’t add, remove or rename them. <code>*word*</code> is a reading hint.</span>
+            </div>
+          </div>
+          <button id="edit" title="Fix this clip's wording in the script (E)">✎ Edit wording <kbd>E</kbd></button>
           <p id="ctx-next"></p>
           <div id="countdown" hidden></div>
         </div>
@@ -53,7 +62,7 @@
           </div>
           <div id="mini-wrap"><svg id="mini-stage"></svg></div>
         </div>
-        <p id="keys">↑/↓ previous/next clip · N next clip needing recording · R record/stop · Backspace discard and record again · Space play take · K keep · P play in context · Esc discard · Kept takes are saved at once; it's safe to switch to the preview</p>
+        <p id="keys">↑/↓ previous/next clip · N next clip needing recording · R record/stop · Backspace discard and record again · Space play take · K keep · P play in context · Esc discard · E edit wording · Kept takes are saved at once; it's safe to switch to the preview</p>
       </section>
     </div>
     <script type="module" src="./src/record/main.js"></script>

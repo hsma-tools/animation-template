@@ -12,6 +12,10 @@ The guiding rule: **never destroy recorded work.** Every edit should leave as ma
 Run `npm run status` and note: the runtime, the target, and the clips listed under "To record".
 That's the baseline for the report.
 
+The user may also have fixed wording from the record page (**✎ Edit wording**), which rewrites one clip in
+both files, and may have marked a take with **Says the current words**, which re-stamps it in the
+manifest with `restampedFrom`. `git diff src/script/narration.js TRANSCRIPT.md` shows those edits.
+
 ## 2. Edit
 Follow CLAUDE.md "When asked to change the transcript or wording" exactly. In short:
 - Change **both** `TRANSCRIPT.md` and `src/script/narration.js`, and keep them in step.

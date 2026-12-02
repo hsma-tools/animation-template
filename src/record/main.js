@@ -15,6 +15,7 @@ let state = { clips: {}, timings: {} };
 let current = Number(sessionStorage.getItem('anim:recclip') || 0);
 let pending = null; // { buffer, samples, sr, report }
 let phase = 'idle'; // idle | countdown | recording | review | saving
+let editing = false; // the wording editor is open (only ever while phase is idle)
 
 // ---------------- Mini player for "play in context" ----------------
 const player = createPlayer({
@@ -72,6 +73,7 @@ function renderList() {
 
 function select(i) {
   if (phase === 'recording' || phase === 'countdown' || phase === 'saving') return;
+  closeEditor();
   discard();
   current = Math.max(0, Math.min(clips.length - 1, i));
   sessionStorage.setItem('anim:recclip', String(current));
@@ -119,6 +121,18 @@ function renderClip() {
     play.textContent = '▶';
     play.onclick = () => new Audio(t.url).play();
     row.appendChild(play);
+    if (t.textHash !== c.hash) {
+      const ok = document.createElement('button');
+      ok.textContent = 'Says the current words';
+      ok.title = 'This take already speaks the script as it is now (e.g. you fixed the script to match what you said)';
+      ok.onclick = async () => {
+        if (!confirm('Mark this take as matching the current script?\n\nCheck the Alignment panel afterwards for any differences between the script and what was heard.')) return;
+        const res = await fetch(`api/take-matches/${c.id}`, { method: 'POST', body: JSON.stringify({ file: t.file }) });
+        $('take-status').textContent = res.ok ? `✓ ${c.id}: take marked as matching the current wording. Re-aligning…` : `Could not mark the take: ${(await res.json()).error}`;
+        refresh();
+      };
+      row.appendChild(ok);
+    }
     if (t.file !== s.active) {
       const use = document.createElement('button');
       use.textContent = 'Use this take';
@@ -210,6 +224,7 @@ function setPhase(p) {
   const live = p === 'recording' || p === 'countdown';
   $('discard').disabled = !pending && !live;
   $('redo').disabled = !(live || p === 'review');
+  $('edit').disabled = p !== 'idle';
   const save = $('save-state');
   save.className = p;
   save.textContent = {
@@ -349,6 +364,69 @@ function recordAgain() {
   startRecording();
 }
 
+// ---------------- Edit wording ----------------
+// Saves to narration.js and TRANSCRIPT.md through the dev server. Changing narration.js reloads the page
+// (same clip, via sessionStorage), so the message about what happened is carried across the reload.
+function openEditor() {
+  if (phase !== 'idle' || editing) return;
+  editing = true;
+  $('prompter').classList.add('editing');
+  $('editor').hidden = false;
+  $('rec').disabled = true;
+  const ta = $('edit-text');
+  ta.value = clips[current].text;
+  ta.focus();
+}
+
+function closeEditor() {
+  if (!editing) return;
+  editing = false;
+  $('prompter').classList.remove('editing');
+  $('editor').hidden = true;
+  $('rec').disabled = false;
+  $('edit-save').disabled = false;
+}
+
+async function saveEditor() {
+  if (!editing) return;
+  const c = clips[current];
+  $('edit-save').disabled = true;
+  $('take-status').textContent = 'Saving the wording…';
+  let r;
+  try {
+    const res = await fetch(`api/clip-text/${c.id}`, { method: 'POST', body: JSON.stringify({ text: $('edit-text').value, base: c.text }) });
+    r = await res.json();
+    if (!res.ok) throw new Error(r.error);
+  } catch (e) {
+    $('take-status').textContent = `Not saved: ${e.message}`;
+    $('edit-save').disabled = false;
+    return;
+  }
+  if (r.unchanged) {
+    $('take-status').textContent = 'No change to the wording.';
+    return closeEditor();
+  }
+  const msg =
+    `✓ ${c.id} updated in narration.js` +
+    (r.transcript === 'updated' ? ' and TRANSCRIPT.md' : '. TRANSCRIPT.md has no line for this clip: update it by hand') +
+    (!state.clips[c.id] ? '.' : r.wordsChanged ? '. The words changed, so the clip needs re-recording (or use “Says the current words” on a take).' : '. Only punctuation, emphasis or cue positions changed: takes are still valid.');
+  sessionStorage.setItem('anim:recflash', JSON.stringify({ msg, at: Date.now() }));
+  $('take-status').textContent = msg + ' Reloading…';
+}
+
+$('edit').onclick = openEditor;
+$('edit-save').onclick = saveEditor;
+$('edit-cancel').onclick = closeEditor;
+$('edit-text').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    saveEditor();
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    closeEditor();
+  }
+});
+
 function playInContext() {
   const L = player.layout;
   if (!L) return;
@@ -388,9 +466,10 @@ $('context').onclick = playInContext;
 $('only-needed').onchange = renderList;
 
 window.addEventListener('keydown', (e) => {
-  if (e.target.closest('select, input') || e.repeat) return;
+  if (editing || e.target.closest('select, input, textarea') || e.repeat) return;
   const k = e.key.toLowerCase();
-  if (k === 'r') $('rec').onclick();
+  if (k === 'e') openEditor();
+  else if (k === 'r') $('rec').onclick();
   else if (k === ' ') playTake();
   else if (k === 'k') keep();
   else if (k === 'p') playInContext();
@@ -416,3 +495,10 @@ if (import.meta.hot)
   });
 setPhase('idle');
 refresh();
+
+// A message from just before the page reloaded (after saving new wording).
+try {
+  const flash = JSON.parse(sessionStorage.getItem('anim:recflash') || 'null');
+  sessionStorage.removeItem('anim:recflash');
+  if (flash && Date.now() - flash.at < 30000) $('take-status').textContent = flash.msg;
+} catch {}

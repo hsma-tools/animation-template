@@ -4,6 +4,8 @@
 //   POST /api/take/:clipId      body = WAV bytes; saves a new take and makes it active
 //   POST /api/active/:clipId    { file } switch the active take
 //   POST /api/align             { force? } (re)run alignment
+//   POST /api/clip-text/:clipId { text, base } fix a clip's wording in narration.js and TRANSCRIPT.md (tools/script-edit.mjs)
+//   POST /api/take-matches/:clipId { file } mark a take as already saying the clip's current wording
 //   GET  /fx/:clipId/:file      the voice-polished copy of a take (tools/voice-fx.mjs, settings in src/voice.js)
 //
 // The browser is told to refresh (custom HMR event 'anim:state') whenever any of that changes.
@@ -17,6 +19,7 @@ import { pathToFileURL } from 'node:url';
 import { ROOT, loadScript, syncManifest, readManifest, writeManifest, readTiming, takeFile, takeUrl, wavDuration } from './manifest.mjs';
 import { runAlign, pythonPath } from './align.mjs';
 import { loadVoiceSettings, ensureProcessed, fxUrl } from './voice-fx.mjs';
+import { editClipText, markTakeMatches, EditError } from './script-edit.mjs';
 
 const MAX_BODY = 200 * 1024 * 1024;
 const MUSIC_DIR = 'assets/music';
@@ -184,6 +187,27 @@ export function animPlugin() {
             return send(res, 200, { ok: true });
           }
 
+          // Saving narration.js reloads the pages and re-aligns through handleHotUpdate below.
+          const edit = url.pathname.match(/^\/api\/clip-text\/([\w-]+)$/);
+          if (req.method === 'POST' && edit) {
+            const { text, base } = JSON.parse((await readBody(req)).toString() || '{}');
+            const r = await editClipText({ clipId: edit[1], text, base });
+            if (!r.unchanged) log(`Wording of ${edit[1]} edited from the record page${r.wordsChanged ? ' (words changed: needs re-recording)' : ' (no spoken words changed)'}`);
+            return send(res, 200, { ok: true, ...r });
+          }
+
+          const matches = url.pathname.match(/^\/api\/take-matches\/([\w-]+)$/);
+          if (req.method === 'POST' && matches) {
+            const { file } = JSON.parse((await readBody(req)).toString() || '{}');
+            const r = await markTakeMatches({ clipId: matches[1], file });
+            if (!r.unchanged) {
+              log(`Take ${matches[1]}/${file} marked as matching the current wording`);
+              notify();
+              queueAlign([matches[1]]);
+            }
+            return send(res, 200, { ok: true, ...r });
+          }
+
           if (req.method === 'POST' && url.pathname === '/api/align') {
             const { force } = JSON.parse((await readBody(req)).toString() || '{}');
             if (force) {
@@ -194,6 +218,7 @@ export function animPlugin() {
 
           return send(res, 404, { error: 'Not found' });
         } catch (e) {
+          if (e instanceof EditError) return send(res, e.status, { error: e.message });
           server.config.logger.error(e.stack || e.message);
           return send(res, 500, { error: e.message });
         }
