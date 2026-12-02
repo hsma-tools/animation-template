@@ -27,6 +27,9 @@
 //                                         there; role: the incoming scene's background role; from / to: the two
 //                                         scenes' surface tokens. Return null to get the default (a diagonal sweep
 //                                         where the colour changes, nothing elsewhere).
+//   subtitle(parent, lines, { size, maxWidth })   one caption block for captions drawn into the picture (a vertical
+//                                         version), centred on the parent's origin; lines: its text, already wrapped.
+//                                         Return null to get the default (a rounded plate in theme.ink, text in theme.bg).
 
 import { brand } from '../themeState.js';
 
@@ -47,6 +50,8 @@ export const walk = call('walk');
 export const brandDefs = call('defs');
 /** The brand's own transition at a scene boundary, or null where it has none (the stage then does its default). */
 export const transition = (...args) => brand().devices.transition?.(...args) ?? null;
+/** The brand's own caption block for captions drawn into the picture, or null where it has none (the stage draws a plate). */
+export const subtitle = (...args) => brand().devices.subtitle?.(...args) ?? null;
 
 /** True when the active brand draws glows. Use to switch a glow filter on only where it belongs. */
 export const glows = () => brand().tokens.glow.on;

@@ -10,6 +10,8 @@
 export const BRAND_API_VERSION = 1;
 
 export { default as gsap } from 'gsap';
-export { el, group, text, W, H } from './engine/svg.js';
+// W and H are the active format's frame size (1920×1080, or 1080×1920 for a vertical version): read them when
+// drawing, not at module top. frame() gives the whole format: { name, w, h, safe, content, captions } (src/formats.js).
+export { el, group, text, W, H, frame } from './engine/svg.js';
 export { theme, brand } from './themeState.js';
 export { glowFilter, textWidth, person, bust, bustSquare, walkCycle } from './lib/shapes.js';

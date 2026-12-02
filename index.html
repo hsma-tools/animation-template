@@ -25,6 +25,10 @@
           <option value="dark">Vary: dark</option>
           <option value="mixed">Vary: dark + light</option>
         </select>
+        <span id="format-group" hidden>
+          <select id="format" title="Format (F): 16:9 or 9:16 vertical. The formats are set in project.config.js. S shows the safe area"></select>
+          <label title="Captions drawn into the picture, as rendered (on by default in the vertical version)"><input type="checkbox" id="burn" /> Burn CC</label>
+        </span>
         <select id="rate" title="Playback speed (audio mutes when not 1×)">
           <option value="0.5">0.5×</option>
           <option value="1" selected>1×</option>

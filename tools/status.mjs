@@ -51,6 +51,17 @@ const count = (st) => rows.filter((r) => r.s.status === st).length;
 console.log(`\nRecorded ${count('ok')}/${rows.length}` + (count('stale') ? color(33, ` · ${count('stale')} stale`) : '') + ` · ${count('missing')} missing`);
 console.log(`Runtime: ${fmtTime(layout.total)}${count('ok') + count('stale') < rows.length ? ` (missing clips estimated at ${project.wpm} wpm)` : ''} · all-estimated: ${fmtTime(estimateOnly.total)} · target ~${fmtTime(project.targetRuntime)}`);
 
+// Formats: only when the project ships a vertical version. Each scene needs a portrait build, or it is letterboxed.
+const { projectFormats, portraitEnabled } = await import(pathToFileURL(path.join(ROOT, 'src/formats.js')).href);
+if (portraitEnabled(project)) {
+  const letterboxed = scenes.filter((s) => !sceneModules[s.id]?.buildPortrait).map((s) => s.id);
+  const built = scenes.length - letterboxed.length;
+  console.log(
+    `Formats: ${projectFormats(project).join(', ')} · portrait builds ${built}/${scenes.length}` +
+      (letterboxed.length ? color(33, ` · letterboxed in portrait: ${letterboxed.join(', ')}`) : ''),
+  );
+}
+
 const def = trackSettings(music.file);
 if (!def) console.log('Music: none by default (set file in src/music.js)');
 else if (!fs.existsSync(path.resolve(ROOT, def.file))) console.log(color(33, `⚠ Default music file missing: ${def.file} (the audio files aren't in git: see assets/music/README.md)`));

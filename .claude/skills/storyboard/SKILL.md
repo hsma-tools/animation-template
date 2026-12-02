@@ -15,7 +15,14 @@ This skill does stage 2 only, then stops. The script must already be approved.
 `src/lib/devices.js` (card, rule, title, label, node, backdrop, terminal, nameCard, gradientDevice), `shapes.js`,
 `icons.js` (`npm run icon -- search <text>`) and `logos.js`.
 
-## 2. For each scene
+## 2. Vertical version? (ask once)
+Read `formats` in `project.config.js`. If it is only `['landscape']` (or missing) and the user hasn't said, ask
+once, in the stage's reply rather than by stopping: "Will this animation also need a vertical 9:16 version for
+social media? It costs a second layout per scene; adding it later is safe but means revisiting every scene."
+Don't change `formats` yourself unless the user says yes. If they say yes, add `'portrait'` to it. Then plan a
+portrait composition for each scene as well (step 3), following "Vertical version" in STYLE.md.
+
+## 3. For each scene
 1. **Picture.** One clear idea per scene, built up cue by cue. Prefer few elements, large text and
    the brand's devices over custom drawings. Each element arrives at a cue.
 2. **Background role**, chosen from the content, never for variety: `main` (most scenes), `section`
@@ -28,7 +35,9 @@ This skill does stage 2 only, then stops. The script must already be approved.
    `holds: { cueName: seconds }`.
 5. **TRANSCRIPT.md.** Under each clip, one `On screen:` line describing what appears, in cue order,
    naming the devices, icons and logos to use (for example "card per step with a Material icon; brand
-   logo at `logo`"). This is the brief for the build stage.
+   logo at `logo`"). This is the brief for the build stage. With a vertical version, add an
+   `On screen (vertical):` line saying how the picture rearranges in the tall frame (for example "the three
+   cards as stacked rows; the terminal replaces them at `terminal`"), with the same cues.
 6. **Placeholder module.** Create `src/scenes/sNN-<short-name>.js` and register it in
    `src/scenes/index.js` (replacing any placeholder or demo entry for that id):
 
@@ -48,8 +57,9 @@ This skill does stage 2 only, then stops. The script must already be approved.
 
    Every key in `notes` and `holds` must be a cue in that scene (or a clip id, for holds).
    A demo scene file that is no longer registered can stay on disk; tell the user it can be deleted.
+   The placeholder has a portrait layout of its own, so the animatic works in both formats.
 
-## 3. Check and stop
+## 4. Check and stop
 Run `npm run status` (it must pass) and note the new estimated runtime, since holds add time.
 Then reply with a short table, one row per scene: id, title, background role, what appears, and any
 hold. Tell the user how to review: `npm run dev` plays the animatic, with each note appearing at its

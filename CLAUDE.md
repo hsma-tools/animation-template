@@ -45,10 +45,16 @@ The staged workflow has a skill for each step, in `.claude/skills/`. Use the mat
    - Draw everything up front.
    - Set initial states with `gsap.set`.
    - Use only seekable tweens on the master timeline (`tl.to`, `tl.fromTo` with `immediateRender: false`, `tl.set`). Use no `tl.call`, timers or `Math.random()` (use `seeded()` from `src/lib/shapes.js`), so that `seek(t)` always gives the same frame.
-6. To check your work:
+6. **Vertical version.** Only if `formats` in `project.config.js` includes `'portrait'` (a 9:16, 1080×1920 version). Otherwise ignore this item: write no `buildPortrait`.
+   - Every scene has a second build function, `buildPortrait(ctx)`, next to `build(ctx)`. When you change how a scene looks or moves, change both builds.
+   - In `buildPortrait`, place everything from `ctx.frame.content` (`{ x, y, w, h, cx, cy }`), never from fixed coordinates. Keep text at 44 px or more, and keep everything out of the caption band below the content area.
+   - Keep content both builds share (strings, lists) and shared drawing or animation at module level, as plain data or functions that read `theme` only when called.
+   - Use the same cues in both builds. The format never changes timing: `holds`, `lead` and `tail` are shared.
+   - A scene with no `buildPortrait` is letterboxed in portrait, and `npm run status` lists it. That is a stop-gap, not a finished scene.
+7. To check your work:
    - Run `npm run status`. It fails on duplicate cues and shows the layout.
    - Unknown cues appear as warnings on the preview page's summary line.
-   - For a visual check, run `npm run frames -- --scene N` and look at each contact sheet it writes to `out/frames/`. It takes a still after each cue in every installed brand, in the project's background mode and in `mixed`; `--brand` and `--bg` narrow it. To see the motion, render a single scene with `npm run render -- --scene N` (add `--brand` and `--bg` as needed), or use `npm run dev`.
+   - For a visual check, run `npm run frames -- --scene N` and look at each contact sheet it writes to `out/frames/`. It takes a still after each cue in every installed brand, in the project's background mode and in `mixed`, and in each of the project's formats; `--brand`, `--bg` and `--format` narrow it. To see the motion, render a single scene with `npm run render -- --scene N` (add `--brand`, `--bg` and `--format` as needed), or use `npm run dev`.
 
 ## Brand rules (every scene must work in every installed brand: the two built-in demos, `demo` and `paper`, and each brand in the brand pack)
 
@@ -57,7 +63,7 @@ The staged workflow has a skill for each step, in `.claude/skills/`. Use the mat
 - Draw cards, rules, headings, labels, nodes and terminals with `src/lib/devices.js`, so each brand gets its own treatment. Use `glows()` to switch a glow on only where the brand has glows.
 - Logos come from `logo(parent, 'brand')` (the active brand's own) or a named logo in `src/lib/logos.js`. Icons come from `icon(parent, name)` in `src/lib/icons.js`.
 - Image and font paths must be written out in full: `new URL('./assets/logos/x.png', import.meta.url).href`. Never build the path from a variable or template string (`` `…${name}…` ``). Vite can't resolve those and silently turns the URL into `undefined`, which shows as a broken picture in the browser, while `npm run status` still passes.
-- Before finishing a scene, check it in **every** brand with `npm run frames -- --scene N` and look at each contact sheet. Pay particular attention to the stills taken after the scene's logo and image cues have fired, since earlier frames can look fine with the images missing.
+- Before finishing a scene, check it in **every** brand (and, with a vertical version, in both formats) with `npm run frames -- --scene N` and look at each contact sheet. Pay particular attention to the stills taken after the scene's logo and image cues have fired, since earlier frames can look fine with the images missing.
 - To change a brand's palette or fonts, edit its `theme.js` (`src/brands/demo/`, `src/brands/paper/`, or `brands/<name>/` for a brand in the pack). A brand's font files are listed in `fontFaces` in its `index.js`.
 - Brands are drawn by the brand's own code. Brand code imports from the engine only through `src/brand-api.js`; a scene never imports from a brand folder.
 - The brand pack (`brands/`) is a separate, private repository, added as a git submodule. The template must keep working without it: never import from `brands/` outside `tools/brand-pack.mjs`, and never name a pack brand, logo or icon set in `src/engine/`, `src/lib/` or `tools/`. A project's scenes may use a pack logo (`logo(parent, 'lambda')`) or icon (`'nihr:school'`), but that scene then needs the pack; prefer `logo(parent, 'brand')` and Material icons, which work everywhere.

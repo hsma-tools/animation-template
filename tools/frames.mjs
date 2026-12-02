@@ -1,15 +1,18 @@
 // npm run frames -- --scene 2                stills of scene 2 in every installed brand, in the project's background mode and in mixed
 // npm run frames -- --scene 2,3 --brand demo  some scenes, one brand
 // npm run frames -- --scene all --bg dark     every scene, one background mode
+// npm run frames -- --scene 2 --format portrait   the vertical version only
 // Options: --brand <name>[,<name>]|all (default all: every installed brand)  --bg single,dark,mixed (default: the project's mode + mixed)
+//          --format landscape,portrait (default: the formats in project.config.js)
 //          --music <file name in assets/music/>|none (default: the track in src/music.js; a scene that shows its credit follows it)
 //          --browser "C:\path\to\chrome.exe"
 //
 // For checking a scene without rendering a video: one still a little after each cue fires (once its
-// animation has settled), and one near the end of the scene. Writes, for each scene, brand and mode:
-//   out/frames/<scene>/<brand>-<bg>/<nn>-<cue>.png   full-size stills
-//   out/frames/<scene>/<brand>-<bg>.png              a labelled contact sheet of them
-// Uses the same render page as `npm run render`, so a still matches the rendered frame exactly.
+// animation has settled), and one near the end of the scene. Writes, for each scene, brand, mode and format:
+//   out/frames/<scene>/<brand>-<bg>[-portrait]/<nn>-<cue>.png   full-size stills
+//   out/frames/<scene>/<brand>-<bg>[-portrait].png              a labelled contact sheet of them
+// Uses the same render page as `npm run render`, so a still matches the rendered frame exactly. The portrait contact
+// sheet draws the safe area (pink) and the content area (blue) over each still; the stills themselves are clean.
 
 import './brand-pack.mjs'; // first: writes src/brands/pack.generated.js, which the brand registry imports
 import fs from 'node:fs';
@@ -24,6 +27,7 @@ const END_GAP = 0.8; // the closing still, this long before the scene ends
 const { project } = await import(pathToFileURL(path.join(ROOT, 'project.config.js')).href);
 const { brands, BG_MODES, unknownBrand } = await import(pathToFileURL(path.join(ROOT, 'src/brands/index.js')).href);
 const { fmtTime } = await import(pathToFileURL(path.join(ROOT, 'src/engine/layout.js')).href);
+const { FORMATS, FORMAT_NAMES, projectFormats } = await import(pathToFileURL(path.join(ROOT, 'src/formats.js')).href);
 
 const args = process.argv.slice(2);
 const opt = (name, def) => {
@@ -43,6 +47,16 @@ for (const b of brandList) if (!brands[b]) throw unknownBrand(b);
 const projectBg = project.background ?? 'single';
 const bgList = opt('bg') ? list(opt('bg')) : [...new Set([projectBg, 'mixed'])];
 for (const m of bgList) if (!BG_MODES.includes(m)) throw new Error(`Unknown background mode "${m}". Modes: ${BG_MODES.join(', ')}`);
+const formatList = opt('format') ? list(opt('format')) : projectFormats(project);
+for (const f of formatList) if (!FORMATS[f]) throw new Error(`Unknown format "${f}". Formats: ${FORMAT_NAMES.join(', ')}`);
+/** The variant's name in out/frames/: landscape keeps the plain <brand>-<bg>. */
+const variant = (brand, bg, format) => `${brand}-${bg}${format === 'landscape' ? '' : `-${format}`}`;
+
+/** Contact sheet layout per format: cell size and columns. */
+const SHEET = {
+  landscape: { cw: 640, ch: 360, cols: 3, guides: false },
+  portrait: { cw: 300, ch: 533, cols: 5, guides: true },
+};
 
 /** The stills for one scene: [{ label, t }] in time order. */
 function shotsFor(scene, cues) {
@@ -55,19 +69,30 @@ function shotsFor(scene, cues) {
   return shots;
 }
 
-function sheetHtml(title, shots) {
+/** A guide box over a still, in % of the frame. */
+function guideBox(b, f, cls) {
+  const pc = (v, of) => `${((v / of) * 100).toFixed(3)}%`;
+  return `<div class="${cls}" style="left:${pc(b.x, f.w)};top:${pc(b.y, f.h)};width:${pc(b.w, f.w)};height:${pc(b.h, f.h)}"></div>`;
+}
+
+function sheetHtml(title, shots, format) {
+  const { cw, ch, cols, guides } = SHEET[format];
+  const f = FORMATS[format];
+  const overlay = guides ? guideBox(f.captions.band, f, 'band') + guideBox(f.content, f, 'content') + guideBox(f.safe, f, 'safe') : '';
   const cells = shots
     .map(
-      (s, i) => `<figure><img src="data:image/png;base64,${s.png.toString('base64')}"><figcaption><b>${i + 1}. ${s.label}</b>` +
+      (s, i) => `<figure><div class="still"><img src="data:image/png;base64,${s.png.toString('base64')}">${overlay}</div><figcaption><b>${i + 1}. ${s.label}</b>` +
         `<span>${s.cue == null ? 'scene end' : `cue ${fmtTime(s.cue)}`} · still ${fmtTime(s.t)}</span></figcaption></figure>`,
     )
     .join('');
   return `<!DOCTYPE html><html><head><style>
-    body { margin: 0; padding: 24px; background: #222; color: #eee; font: 18px system-ui, sans-serif; width: ${3 * 640 + 2 * 16}px; }
+    body { margin: 0; padding: 24px; background: #222; color: #eee; font: ${format === 'landscape' ? 18 : 14}px system-ui, sans-serif; width: ${cols * cw + (cols - 1) * 16}px; }
     h1 { font-size: 24px; margin: 0 0 16px; }
-    .grid { display: grid; grid-template-columns: repeat(3, 640px); gap: 16px; }
-    figure { margin: 0; } img { width: 640px; height: 360px; display: block; outline: 1px solid #555; }
-    figcaption { display: flex; justify-content: space-between; padding: 6px 2px; } span { color: #aaa; }
+    .grid { display: grid; grid-template-columns: repeat(${cols}, ${cw}px); gap: 16px; }
+    figure { margin: 0; } .still { position: relative; } img { width: ${cw}px; height: ${ch}px; display: block; outline: 1px solid #555; }
+    .still div { position: absolute; box-sizing: border-box; pointer-events: none; }
+    .safe { border: 2px dashed #e0459bcc; } .content { border: 1px dashed #3d8bfdcc; } .band { background: #e0459b22; }
+    figcaption { display: flex; justify-content: space-between; gap: 6px; padding: 6px 2px; } span { color: #aaa; }
   </style></head><body><h1>${title}</h1><div class="grid">${cells}</div></body></html>`;
 }
 
@@ -75,8 +100,8 @@ const renderer = await startRenderer({ browserPath: opt('browser') });
 const sheets = [];
 try {
   for (const brand of brandList) {
-    for (const bg of bgList) {
-      const page = await openRenderPage(renderer, { brand, bg, music: opt('music') });
+    for (const bg of bgList) for (const format of formatList) {
+      const page = await openRenderPage(renderer, { brand, bg, music: opt('music'), format });
       const info = await page.evaluate(() => window.anim.info());
       const wanted =
         sceneArg === 'all'
@@ -87,10 +112,10 @@ try {
               if (!sc) throw new Error(`No scene ${a}. Scenes: ${info.scenes.map((s) => s.id).join(', ')}`);
               return sc;
             });
-      if (brand === brandList[0] && bg === bgList[0]) for (const w of info.warnings) console.log(`Warning: ${w}`);
+      if (brand === brandList[0] && bg === bgList[0]) for (const w of info.warnings) console.log(`Warning (${format}): ${w}`);
 
       for (const scene of wanted) {
-        const dir = path.join(ROOT, 'out/frames', scene.id, `${brand}-${bg}`);
+        const dir = path.join(ROOT, 'out/frames', scene.id, variant(brand, bg, format));
         fs.rmSync(dir, { recursive: true, force: true }); // out/ is generated; only this variant's old stills go
         fs.mkdirSync(dir, { recursive: true });
         const shots = shotsFor(scene, info.cues);
@@ -100,13 +125,15 @@ try {
           fs.writeFileSync(path.join(dir, `${String(i + 1).padStart(2, '0')}-${s.label}.png`), s.png);
         }
         const sheetPage = await renderer.browser.newPage();
-        await sheetPage.setViewport({ width: 3 * 640 + 2 * 16 + 48, height: 600 });
-        await sheetPage.setContent(sheetHtml(`${scene.id} ${scene.title} · ${brand} · bg ${bg}`, shots), { waitUntil: 'load' });
-        const sheet = path.join(ROOT, 'out/frames', scene.id, `${brand}-${bg}.png`);
+        const { cw, cols } = SHEET[format];
+        await sheetPage.setViewport({ width: cols * cw + (cols - 1) * 16 + 48, height: 600 });
+        const fmtLabel = format === 'landscape' ? '' : ` · ${FORMATS[format].label}`;
+        await sheetPage.setContent(sheetHtml(`${scene.id} ${scene.title} · ${brand} · bg ${bg}${fmtLabel}`, shots, format), { waitUntil: 'load' });
+        const sheet = path.join(ROOT, 'out/frames', scene.id, `${variant(brand, bg, format)}.png`);
         await sheetPage.screenshot({ path: sheet, fullPage: true });
         await sheetPage.close();
         sheets.push(path.relative(ROOT, sheet));
-        console.log(`${scene.id} ${brand} bg ${bg}: ${shots.length} stills -> ${path.relative(ROOT, sheet)}`);
+        console.log(`${scene.id} ${brand} bg ${bg}${format === 'landscape' ? '' : ` ${format}`}: ${shots.length} stills -> ${path.relative(ROOT, sheet)}`);
       }
       await page.close();
     }

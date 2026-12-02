@@ -10,11 +10,14 @@ argument-hint: "[scene numbers]"
 ```
 npm run frames -- --scene N
 ```
-(`--scene 2,3` or `all`; `--brand` and `--bg` narrow it.) By default it takes every installed brand, in the
-project's background mode and in `mixed`, so a scene that may land on a light surface is checked too.
+(`--scene 2,3` or `all`; `--brand`, `--bg` and `--format` narrow it.) By default it takes every installed brand, in the
+project's background mode and in `mixed`, so a scene that may land on a light surface is checked too, and
+in each format in `formats` in `project.config.js`.
 For each scene it writes one contact sheet per brand and mode, `out/frames/<scene>/<brand>-<bg>.png`
 (one still after each cue settles, plus one near the end), and the full-size stills in folders beside
-them. Note any "Warning:" lines (unknown cues).
+them. With a vertical version there is also `<brand>-<bg>-portrait.png` per brand and mode, with the safe
+area (pink) and content area (blue) drawn over each still. Note any "Warning:" lines (unknown cues, and
+"no portrait build (letterboxed)").
 
 ## 2. Look at every contact sheet
 Read each sheet image; open a full-size still when a detail matters. Check:
@@ -26,6 +29,9 @@ Read each sheet image; open a full-size still when a detail matters. Check:
   Dark text on a dark surface, or white on cream, means a fixed colour was used instead of a token.
 - **Brand look:** each brand gets its own treatment (glows only where the brand has them, its own
   heading case and people). See STYLE.md, and `brands/STYLE.md` when the brand pack is installed.
+- **Portrait sheets** (vertical version only): everything that matters inside the blue content box, nothing
+  under the captions or outside the pink safe box; text large enough to read on a phone (44 px or more);
+  the same things arrive at the same cues as in landscape.
 
 ## 3. Check the scene file
 Search `src/scenes/<file>` for things the CLAUDE.md rules forbid:
@@ -37,9 +43,12 @@ Search `src/scenes/<file>` for things the CLAUDE.md rules forbid:
 - `Math.random`, `tl.call`, `setTimeout`, `setInterval`, `requestAnimationFrame`, and `tl.fromTo`
   without `immediateRender: false` (a seek must always give the same frame);
 - `theme` read, or a helper called, outside `build()` (module level goes stale on a brand switch);
-- hard-coded seconds as tween positions instead of `cue('name', offset)`.
+- hard-coded seconds as tween positions instead of `cue('name', offset)`;
+- with a vertical version: a missing `buildPortrait`, fixed coordinates inside `buildPortrait` instead of
+  positions taken from `ctx.frame.content`, or cues used in one build and not the other;
+- in brand code: 1920 or 1080 written out instead of `W` and `H`.
 
 ## 4. Report
-Say what was checked (scenes × brands × modes) and either "no issues" or each issue with the
+Say what was checked (scenes × brands × modes, × formats with a vertical version) and either "no issues" or each issue with the
 still it shows in and the fix. When this runs inside build-scenes, fix the issues and check again
 before reporting.

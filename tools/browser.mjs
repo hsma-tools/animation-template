@@ -1,11 +1,14 @@
-// Shared by render.mjs and frames.mjs: start the Vite dev server and a headless Chrome/Edge
-// sized to the 1920×1080 stage, then open the preview in render mode.
+// Shared by render.mjs and frames.mjs: start the Vite dev server and a headless Chrome/Edge, then open the preview
+// in render mode, with the page sized to the format's frame (1920×1080, or 1080×1920 for a vertical version).
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createServer } from 'vite';
 import puppeteer from 'puppeteer-core';
 import { ROOT } from './manifest.mjs';
+
+const { FORMATS } = await import(pathToFileURL(path.join(ROOT, 'src/formats.js')).href);
 
 export function findBrowser(explicit) {
   const candidates = [
@@ -56,11 +59,24 @@ export async function startRenderer({ browserPath } = {}) {
 /**
  * Opens the preview in render mode for a brand and background mode, and waits until fonts and images are loaded.
  * music: the --music choice (a file name in assets/music/, or 'none'), so scenes show the right credit; omit for the default.
+ * format: a key of src/formats.js FORMATS (default landscape). captions: true or false to draw captions into the
+ * picture, or null for the format's default.
  */
-export async function openRenderPage(r, { brand, bg, music }) {
+export async function openRenderPage(r, { brand, bg, music, format = 'landscape', captions = null }) {
+  const f = FORMATS[format];
+  if (!f) throw new Error(`Unknown format "${format}". Formats: ${Object.keys(FORMATS).join(', ')}`);
   const page = await r.browser.newPage();
+  await page.setViewport({ width: f.w, height: f.h, deviceScaleFactor: 1 });
   page.on('console', (m) => (m.type() === 'warn' || m.type() === 'error' ? console.log(`  [page] ${m.text()}`) : null));
-  await page.goto(`${r.url}?render&brand=${brand}&bg=${bg}${music ? `&music=${encodeURIComponent(music)}` : ''}`, { waitUntil: 'load' });
+  const query = [
+    'render',
+    `brand=${brand}`,
+    `bg=${bg}`,
+    music ? `music=${encodeURIComponent(music)}` : '',
+    `format=${format}`,
+    captions == null ? '' : `captions=${captions ? 'on' : 'off'}`,
+  ].filter(Boolean);
+  await page.goto(`${r.url}?${query.join('&')}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.anim, { timeout: 30000 });
   await page.evaluate(() => window.anim.ready);
   return page;

@@ -2,6 +2,10 @@
 // npm run render -- --scene 7       one scene        -> out/<slug>-s07.mp4
 // npm run render -- --brand <name>  in another brand's style (adds -<name> to the file name)
 // npm run render -- --bg mixed      background mode: single | dark | mixed (adds -bg-mixed unless it is the project's)
+// npm run render -- --format portrait   the vertical 1080×1920 version (adds -portrait unless it is the project's first
+//                                   format). Without buildPortrait a scene is letterboxed
+// npm run render -- --captions on   draw the captions into the picture (on by default in portrait; adds -captions or
+//                                   -nocaptions when it differs from the format's default). The .srt is written either way
 // npm run render -- --music nastelbom-upbeat-upbeat-music-606726.mp3   another track from assets/music/ (or --music none)
 // npm run render -- --from 60 --to 90
 // npm run render -- --scene 7 --audio-only   sound only, in seconds -> out/<slug>-s07.wav
@@ -28,6 +32,7 @@ const { loadVoiceSettings, ensureProcessed, fxHash } = await import(pathToFileUR
 
 const { project } = await import(pathToFileURL(path.join(ROOT, 'project.config.js')).href);
 const { brands, BG_MODES, unknownBrand } = await import(pathToFileURL(path.join(ROOT, 'src/brands/index.js')).href);
+const { FORMATS, FORMAT_NAMES, projectFormats } = await import(pathToFileURL(path.join(ROOT, 'src/formats.js')).href);
 const args = process.argv.slice(2);
 const opt = (name, def) => {
   const i = args.indexOf(`--${name}`);
@@ -99,13 +104,24 @@ try {
   const bg = opt('bg', projectBg);
   if (!BG_MODES.includes(bg)) throw new Error(`Unknown background mode "${bg}". Modes: ${BG_MODES.join(', ')}`);
   console.log(`Background: ${bg}`);
-  const page = await openRenderPage(renderer, { brand, bg, music: opt('music') });
+  const projectFormat = projectFormats(project)[0];
+  const format = opt('format', projectFormat);
+  if (!FORMATS[format]) throw new Error(`Unknown format "${format}". Formats: ${FORMAT_NAMES.join(', ')}`);
+  const captionsArg = opt('captions');
+  if (captionsArg && !['on', 'off'].includes(captionsArg)) throw new Error('--captions takes on or off');
+  const captionsOn = captionsArg ? captionsArg === 'on' : FORMATS[format].captions.on;
+  console.log(`Format: ${FORMATS[format].label} (${FORMATS[format].w}×${FORMATS[format].h})${captionsOn ? ', captions in the picture' : ''}`);
+  const page = await openRenderPage(renderer, { brand, bg, music: opt('music'), format, captions: captionsArg ? captionsOn : null });
   const info = await page.evaluate(() => window.anim.info());
 
   // Range
   let from = 0;
   let to = info.total;
-  let suffix = (brand === project.brand ? '' : `-${brand}`) + (bg === projectBg ? '' : `-bg-${bg}`);
+  let suffix =
+    (brand === project.brand ? '' : `-${brand}`) +
+    (bg === projectBg ? '' : `-bg-${bg}`) +
+    (format === projectFormat ? '' : `-${format}`) +
+    (captionsOn === FORMATS[format].captions.on ? '' : captionsOn ? '-captions' : '-nocaptions');
   const sceneArg = opt('scene');
   if (sceneArg) {
     const id = /^\d+$/.test(sceneArg) ? `s${sceneArg.padStart(2, '0')}` : sceneArg;

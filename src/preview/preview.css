@@ -17,7 +17,9 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); 
 
 #app { display: grid; grid-template-rows: 1fr auto auto auto; height: 100vh; }
 #stage-wrap { position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 12px; }
-#stage { width: min(100%, calc((100vh - 200px) * 16 / 9)); aspect-ratio: 16 / 9; display: block; box-shadow: 0 4px 30px #0008; }
+/* --aspect (width / height), --w and --h are set from the format (src/preview/main.js). */
+#stage { width: min(100%, calc((100vh - 200px) * var(--aspect, 1.7778))); aspect-ratio: var(--aspect, 1.7778); display: block; box-shadow: 0 4px 30px #0008; }
+#format-group { display: inline-flex; align-items: center; gap: 12px; }
 #caption {
   position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%);
   max-width: 70%; padding: 6px 14px; border-radius: 6px;
@@ -47,8 +49,8 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); 
 #summary .stale { color: var(--stale); }
 #summary .warn { color: var(--accent); }
 
-/* Render mode: exactly 1920×1080, nothing else on the page. */
+/* Render mode: exactly the format's frame size (1920×1080 or 1080×1920), nothing else on the page. */
 body.render #app { display: block; }
 body.render #stage-wrap { padding: 0; }
-body.render #stage { position: fixed; inset: 0; width: 1920px; height: 1080px; box-shadow: none; }
+body.render #stage { position: fixed; inset: 0; width: var(--w, 1920px); height: var(--h, 1080px); box-shadow: none; }
 body.render #script-strip, body.render #controls, body.render #summary, body.render #caption { display: none; }

@@ -1,22 +1,38 @@
-// Builds caption chunks from the layout. Used for the preview overlay and the .srt export.
+// Builds caption chunks from the layout. Used for the preview overlay, the .srt export, and the captions drawn into
+// the picture (engine/captionLayer.js), which use shorter chunks in a vertical version.
 
 const MAX_WORDS = 13;
 
-export function buildCaptions(layout) {
+/**
+ * Caption chunks: { start, end, clipId, text }. Chunks break at sentence ends, at a comma once long enough, and at
+ * maxWords. balance: split a long phrase into even parts instead (9 words at 7 a chunk: 5 + 4, not 7 + 2), for the
+ * short chunks drawn into a vertical picture.
+ */
+export function buildCaptions(layout, { maxWords = MAX_WORDS, balance = false } = {}) {
   const out = [];
   for (const clip of layout.clips) {
     const chunks = [];
+    const push = (seg) => {
+      const k = balance ? Math.ceil(seg.length / maxWords) : 1;
+      const base = Math.floor(seg.length / k);
+      let at = 0;
+      for (let p = 0; p < k; p++) {
+        const n = base + (p < seg.length % k ? 1 : 0);
+        chunks.push(seg.slice(at, at + n));
+        at += n;
+      }
+    };
     let cur = [];
     clip.words.forEach((w, i) => {
       cur.push(i);
       const endSentence = /[.?!]["”’]?$/.test(w);
-      const softBreak = /[,;:]["”’]?$/.test(w) && cur.length >= 6;
-      if (endSentence || softBreak || cur.length >= MAX_WORDS) {
-        chunks.push(cur);
+      const softBreak = /[,;:]["”’]?$/.test(w) && cur.length >= Math.min(6, Math.ceil(maxWords / 2));
+      if (endSentence || softBreak || (!balance && cur.length >= maxWords)) {
+        push(cur);
         cur = [];
       }
     });
-    if (cur.length) chunks.push(cur);
+    if (cur.length) push(cur);
 
     chunks.forEach((idx, k) => {
       const start = clip.wordTime(idx[0]);

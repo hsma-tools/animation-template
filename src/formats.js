@@ -1,0 +1,53 @@
+// Output formats: the frame sizes one animation can be rendered at. Plain data with no imports, so the browser, the
+// Node tools and Vite can all read it.
+//
+// The format changes only the picture, never the timing: cues, holds and the audio are the same in every format, so
+// one set of recordings gives every version. A project lists the formats it ships in project.config.js (`formats`);
+// landscape alone is the default, and portrait is opt-in.
+//
+// Each format gives scenes (as ctx.frame) and brands (frame() in src/brand-api.js):
+//   w, h       the frame size in px (the SVG's user units)
+//   safe       the area clear of the platform's own buttons and labels: keep everything that matters inside it
+//   content    the safe area less the caption band: where a scene's pictures and text go
+//   captions   the caption band, and whether captions are drawn into the picture by default in this format
+// Rectangles are { x, y, w, h } with cx and cy (their centre) filled in below.
+
+const rect = (x, y, w, h) => ({ x, y, w, h, cx: x + w / 2, cy: y + h / 2 });
+
+export const FORMATS = {
+  landscape: {
+    name: 'landscape',
+    label: '16:9 landscape',
+    w: 1920,
+    h: 1080,
+    safe: rect(96, 54, 1728, 972), // 5% margin: title-safe for TV and players
+    content: rect(96, 54, 1728, 972), // landscape scenes don't leave room for drawn captions: they are off by default
+    captions: { on: false, band: rect(160, 900, 1600, 140), size: 40, maxWords: 13, maxChars: 64 },
+  },
+  portrait: {
+    name: 'portrait',
+    label: '9:16 vertical',
+    w: 1080,
+    h: 1920,
+    // TikTok, Instagram Reels and YouTube Shorts lay their own text and buttons over the top ~250 px, the bottom
+    // ~450 px and the right-hand edge. The safe area keeps clear of all three (symmetric, so centred things look centred).
+    safe: rect(90, 250, 900, 1220),
+    content: rect(90, 250, 900, 1040), // ends where the caption band starts
+    // Vertical video is mostly watched muted, so captions are drawn into the picture by default.
+    captions: { on: true, band: rect(90, 1300, 900, 170), size: 54, maxWords: 7, maxChars: 26 },
+  },
+};
+
+export const FORMAT_NAMES = Object.keys(FORMATS);
+
+/** The formats a project ships, in order (the first is its default), from project.config.js. Default: landscape only. */
+export function projectFormats(project) {
+  const list = project?.formats?.length ? project.formats : ['landscape'];
+  for (const f of list) if (!FORMATS[f]) throw new Error(`Unknown format "${f}" in project.config.js formats. Formats: ${FORMAT_NAMES.join(', ')}`);
+  return list;
+}
+
+/** True when the project ships a vertical version (portrait is in project.config.js formats). */
+export function portraitEnabled(project) {
+  return projectFormats(project).includes('portrait');
+}

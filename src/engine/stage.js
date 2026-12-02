@@ -7,17 +7,57 @@
 // scenes, the old scene fades out, the new colour sweeps in on a diagonal, then the new scene fades in.
 // A brand can draw its own scene change instead (devices.transition, see src/lib/devices.js): the stage calls it
 // at every boundary, and falls back to the sweep where it returns null.
+//
+// Formats (src/formats.js): the stage is built at the active format's frame size. In portrait a scene's
+// buildPortrait(ctx) draws it; a scene without one is letterboxed: its landscape build, scaled down into the middle
+// of the frame. The format never changes the timing. Captions can be drawn into the picture (engine/captionLayer.js),
+// above every scene; they are on by default in portrait.
 
 import gsap from 'gsap';
-import { el, group, text, W, H } from './svg.js';
+import { el, group, text, W, H, setFormat, frame } from './svg.js';
 import { theme, applySurface, surfaceFor, surfaceTokens, BG_ROLES } from '../theme.js';
 import { brandDefs, transition } from '../lib/devices.js';
+import { buildCaptions } from './captions.js';
+import { drawCaptions } from './captionLayer.js';
+
+let letterboxIds = 0;
+
+/** What a scene's build gets as ctx.frame: the active format, with its centre and orientation. */
+function frameInfo() {
+  const f = frame();
+  return { name: f.name, w: f.w, h: f.h, cx: f.w / 2, cy: f.h / 2, portrait: f.h > f.w, safe: f.safe, content: f.content };
+}
+
+/**
+ * Letterbox: run a scene's landscape build at 1920×1080, inside a group scaled to fit the content area of the active
+ * frame and clipped to its own 16:9 box. W and H read 1920×1080 while it builds, so its backdrop fits the box.
+ */
+function buildLetterboxed(mod, ctx, formatName) {
+  const box = ctx.frame.content;
+  const s = Math.min(box.w / 1920, box.h / 1080);
+  const id = `letterbox-${++letterboxIds}`;
+  const clip = el('clipPath', { id }, ctx.root);
+  el('rect', { x: 0, y: 0, width: 1920, height: 1080 }, clip);
+  const outer = group(ctx.root, { transform: `translate(${box.cx - 960 * s}, ${box.cy - 540 * s}) scale(${s})` });
+  const inner = group(outer, { 'clip-path': `url(#${id})` });
+  setFormat('landscape');
+  try {
+    mod.build({ ...ctx, root: inner, frame: frameInfo(), letterboxed: true });
+  } finally {
+    setFormat(formatName);
+  }
+}
 
 const SWEEP = { slant: 15, duration: 0.7, before: 0.3 }; // degrees from vertical; seconds; starts this long before the boundary
 const CHANGE_FADE_OUT = 0.4; // outgoing scene fades out over the last 0.4 s before the boundary
 const CHANGE_FADE_IN_DELAY = 0.3; // incoming scene starts fading in this long after the boundary
 
-export function buildStage(svg, layout, sceneModules, { music = null } = {}) {
+/**
+ * format: a key of src/formats.js FORMATS. captions: draw captions into the picture (null: the format's default).
+ * warnLetterbox: warn about scenes with no portrait build (when the project ships a vertical version).
+ */
+export function buildStage(svg, layout, sceneModules, { music = null, format = 'landscape', captions = null, warnLetterbox = false } = {}) {
+  const fmt = setFormat(format);
   svg.replaceChildren();
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   applySurface('main');
@@ -80,6 +120,11 @@ export function buildStage(svg, layout, sceneModules, { music = null } = {}) {
       /** This scene's background surface: its name and whether it is light (dark text). */
       surface: { name: surfaces[i], light: !!theme.light },
       /**
+       * The frame of the active format: { name, w, h, cx, cy, portrait, safe, content } (src/formats.js). A portrait
+       * build places everything from frame.content, the area clear of the platform's buttons and of the captions.
+       */
+      frame: frameInfo(),
+      /**
        * The chosen background track ({ file, credit }), or null for no music. When `credit` is set the licence needs
        * it shown: the closing scene draws it (see src/scenes/s03-close.js).
        */
@@ -98,13 +143,28 @@ export function buildStage(svg, layout, sceneModules, { music = null } = {}) {
     };
 
     try {
-      mod.build?.(ctx);
+      if (!ctx.frame.portrait) mod.build?.(ctx);
+      else if (mod.buildPortrait) mod.buildPortrait(ctx);
+      else if (mod.build) {
+        buildLetterboxed(mod, ctx, format);
+        if (warnLetterbox) warnings.push(`${scene.id}: no portrait build (letterboxed)`);
+      }
     } catch (err) {
       console.error(`Scene ${scene.id} failed to build`, err);
       warnings.push(`${scene.id}: ${err.message}`);
       text(root, `Scene ${scene.id} error:\n${err.message}`, { x: W / 2, y: H / 2, size: 36, fill: theme.alert, maxChars: 60 });
     }
   });
+
+  // Captions drawn into the picture, above every scene. Each block takes the colours of the scene it falls in.
+  if (captions ?? fmt.captions.on) {
+    const chunks = buildCaptions(layout, { maxWords: fmt.captions.maxWords, balance: true });
+    const layer = group(svg, { class: 'captions' });
+    drawCaptions(layer, tl, chunks, fmt.captions, (c) => {
+      const i = layout.scenes.findIndex((s) => c.start >= s.start && c.start < s.end);
+      applySurface(surfaces[Math.max(0, i)] ?? 'main');
+    });
+  }
 
   applySurface('main'); // the preview UI and captions read the brand's own colours
 

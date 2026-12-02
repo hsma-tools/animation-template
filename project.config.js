@@ -7,6 +7,9 @@ export const project = {
   brand: 'demo', // 'demo' (built in), or a brand from the brand pack in brands/. The preview also lets you switch live; render takes --brand
   background: 'single', // 'single' (one colour) | 'dark' (scenes vary among dark colours) | 'mixed' (dark and light).
   //   Scenes pick a role by content (`background: 'section'` ...); the preview switches live (G); render takes --bg
+  formats: ['landscape'], // the versions this project ships: 'landscape' (16:9, 1920×1080). Add 'portrait' for a vertical
+  //   (9:16, 1080×1920) social-media version: each scene then gets a second layout, buildPortrait. Same recordings,
+  //   same timing. See "Vertical version" in README.md
   targetRuntime: 90, // seconds. npm run status compares the runtime with this
   wpm: 140, // speaking rate used to estimate clips that are not recorded yet
 

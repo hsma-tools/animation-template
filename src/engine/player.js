@@ -12,6 +12,8 @@ import { setBrand, brand, setBackgroundMode, brandWarning } from '../theme.js';
 import { state as themeState } from '../themeState.js';
 import { brands } from '../brands/index.js';
 import { registerFonts } from '../brands/fonts.js';
+import { FORMATS, portraitEnabled } from '../formats.js';
+import { project } from '../../project.config.js';
 
 registerFonts(Object.values(brands));
 
@@ -26,8 +28,13 @@ export async function fetchState() {
  * turns it off so a new, unsaved take is heard alongside raw takes; the renderer processes its own.
  * music: which track to start with: a file name in assets/music/, 'none', or undefined for the default
  * (music.file in src/music.js). Change it later with setMusicTrack.
+ * format: the frame format, a key of src/formats.js FORMATS (default landscape). captions: draw captions into the
+ * picture, true or false; null (the default) follows the format. Change either later with setFormat / setCaptions.
  */
-export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loadAudio = true, loadMusic = loadAudio, voiceFx = true, music: musicChoice }) {
+export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loadAudio = true, loadMusic = loadAudio, voiceFx = true, music: musicChoice, format = 'landscape', captions = null }) {
+  if (!FORMATS[format]) throw new Error(`Unknown format "${format}"`);
+  let formatName = format;
+  let captionsChoice = captions;
   const audio = new AudioEngine();
   let state = { clips: {}, timings: {} };
   let buffers = {};
@@ -68,7 +75,12 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
       if (tm && !tm.error && tm.take === s.active && tm.textHash === c.hash) timings[c.id] = tm;
     }
     layout = computeLayout({ scenes, sceneModules, takes, timings });
-    ({ tl, warnings } = buildStage(svg, layout, sceneModules, { music: musicTrack }));
+    ({ tl, warnings } = buildStage(svg, layout, sceneModules, {
+      music: musicTrack,
+      format: formatName,
+      captions: captionsChoice,
+      warnLetterbox: portraitEnabled(project),
+    }));
     if (musicWarning) warnings = [...warnings, musicWarning];
     if (brandWarning) warnings = [...warnings, brandWarning];
     updateMusicEnv();
@@ -216,6 +228,28 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
     },
     get backgroundMode() {
       return themeState.bgMode;
+    },
+    /**
+     * Switch the frame format (a key of src/formats.js FORMATS) and rebuild the stage. Timing is unaffected. Captions
+     * in the picture go back to the new format's default.
+     */
+    setFormat(name) {
+      if (!FORMATS[name]) throw new Error(`Unknown format "${name}"`);
+      formatName = name;
+      captionsChoice = null;
+      if (layout) relayout();
+    },
+    get format() {
+      return formatName;
+    },
+    /** Captions drawn into the picture: true, false, or null to follow the format's default. Rebuilds the stage. */
+    setCaptions(on) {
+      captionsChoice = on;
+      if (layout) relayout();
+    },
+    /** Whether captions are drawn into the picture now. */
+    get captions() {
+      return captionsChoice ?? FORMATS[formatName].captions.on;
     },
     /** Background music on or off (preview toggle). */
     setMusic(on) {

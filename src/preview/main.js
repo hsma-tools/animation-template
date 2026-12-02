@@ -1,12 +1,17 @@
-// Preview page. Also the render target: ?render gives a bare 1920×1080 stage
-// driven by window.anim.seek(t) (see tools/render.mjs).
+// Preview page. Also the render target: ?render gives a bare stage at the format's frame size (1920×1080, or
+// 1080×1920 with ?format=portrait) driven by window.anim.seek(t) (see tools/render.mjs).
 
 import { createPlayer } from '../engine/player.js';
 import { fmtTime } from '../engine/layout.js';
 import { buildCaptions } from '../engine/captions.js';
+import { el, group } from '../engine/svg.js';
 import { createScrubber } from './scrubber.js';
 import { brands, allFontsToLoad, BG_MODES } from '../brands/index.js';
 import { theme } from '../theme.js';
+import { FORMATS, projectFormats } from '../formats.js';
+import { scenes } from '../script/narration.js';
+import { sceneModules } from '../scenes/index.js';
+import { project } from '../../project.config.js';
 
 const params = new URLSearchParams(location.search);
 const renderMode = params.has('render');
@@ -16,14 +21,44 @@ const svg = $('stage');
 let captions = [];
 let lastStripKey = '';
 
+// Format: ?format= (any format, for a quick look), else the project's first. ?captions=on|off overrides the format's
+// default for captions drawn into the picture.
+const formats = projectFormats(project);
+const startFormat = FORMATS[params.get('format')] ? params.get('format') : formats[0];
+const startCaptions = { on: true, off: false }[params.get('captions')] ?? null;
+function applyFormatCss(name) {
+  const f = FORMATS[name];
+  const s = document.documentElement.style;
+  s.setProperty('--aspect', String(f.w / f.h));
+  s.setProperty('--w', `${f.w}px`);
+  s.setProperty('--h', `${f.h}px`);
+}
+applyFormatCss(startFormat);
+
+// The safe-area guides (S): preview only, drawn over the stage after each rebuild. Never in render mode.
+let guidesOn = false;
+function drawGuides() {
+  svg.querySelector('.guides')?.remove();
+  if (!guidesOn || renderMode) return;
+  const f = FORMATS[player.format];
+  const g = group(svg, { class: 'guides', 'pointer-events': 'none' });
+  const box = (b, attrs) => el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: 'none', ...attrs }, g);
+  box(f.captions.band, { fill: '#e0459b', 'fill-opacity': 0.15 });
+  box(f.content, { stroke: '#3d8bfd', 'stroke-width': 3, 'stroke-dasharray': '8 8' });
+  box(f.safe, { stroke: '#e0459b', 'stroke-width': 4, 'stroke-dasharray': '24 12' });
+}
+
 const player = createPlayer({
   svg,
   loadMusic: !renderMode, // the renderer mixes the music with ffmpeg
   voiceFx: !renderMode, // and polishes the voice itself (tools/voice-fx.mjs)
   music: params.get('music') ?? undefined, // a file name in assets/music/, or 'none'; default from src/music.js
+  format: startFormat,
+  captions: startCaptions,
   onLayout(layout, { warnings }) {
     captions = buildCaptions(layout);
     if (renderMode) return;
+    drawGuides();
     scrubber.setLayout(layout);
     fillSceneSelect(layout);
     fillMusicSelect();
@@ -63,6 +98,8 @@ if (renderMode) {
     info() {
       const L = player.layout;
       return {
+        format: player.format,
+        frame: { w: FORMATS[player.format].w, h: FORMATS[player.format].h },
         total: L.total,
         scenes: L.scenes.map((s) => ({ id: s.id, title: s.title, start: s.start, end: s.end })),
         clips: L.clips.map((c) => ({ id: c.id, start: c.start, end: c.end, status: c.status, url: c.url, file: c.file })),
@@ -157,7 +194,7 @@ function updateStrip(t) {
 
 function updateCaption(t) {
   const el = $('caption');
-  if (!$('cc').checked) return (el.hidden = true);
+  if (!$('cc').checked || player.captions) return (el.hidden = true); // the stage draws them itself
   const c = captions.find((x) => t >= x.start && t < x.end);
   el.hidden = !c;
   if (c) {
@@ -215,6 +252,37 @@ if (!renderMode) {
     history.replaceState(null, '', u);
   };
   bgSel.onchange = (e) => setBgUi(e.target.value);
+
+  // Format: shown when the project ships more than one, when a scene in the script has a portrait build of its own
+  // (a placeholder's doesn't count), or when a format or caption setting was asked for in the URL.
+  const fmtSel = $('format');
+  const portraitBuilt = scenes.some((s) => sceneModules[s.id]?.buildPortrait && !sceneModules[s.id].placeholder);
+  const fmtChoices = [...new Set([...formats, ...(portraitBuilt ? ['portrait'] : []), startFormat])];
+  fmtSel.replaceChildren(...fmtChoices.map((f) => Object.assign(document.createElement('option'), { value: f, textContent: FORMATS[f].label })));
+  fmtSel.value = player.format;
+  $('format-group').hidden = fmtChoices.length < 2 && startCaptions == null;
+  $('burn').checked = player.captions;
+  const setUrlParam = (k, v) => {
+    const u = new URL(location.href);
+    if (v == null) u.searchParams.delete(k);
+    else u.searchParams.set(k, v);
+    history.replaceState(null, '', u);
+  };
+  const setFormatUi = (name) => {
+    applyFormatCss(name);
+    player.setFormat(name); // captions go back to the format's default
+    fmtSel.value = name;
+    $('burn').checked = player.captions;
+    setUrlParam('format', name);
+    setUrlParam('captions', null);
+    updateCaption(player.time);
+  };
+  fmtSel.onchange = (e) => setFormatUi(e.target.value);
+  $('burn').onchange = (e) => {
+    player.setCaptions(e.target.checked);
+    setUrlParam('captions', e.target.checked ? 'on' : 'off');
+    updateCaption(player.time);
+  };
   $('music-track').onchange = async (e) => {
     const choice = e.target.value; // a file name, or 'none'
     await player.setMusicTrack(choice === 'none' ? null : `assets/music/${choice}`);
@@ -254,6 +322,11 @@ if (!renderMode) {
       setBrandUi(names[(names.indexOf(player.brand) + 1) % names.length]);
     } else if (k === 'g' || k === 'G') {
       setBgUi(BG_MODES[(BG_MODES.indexOf(player.backgroundMode) + 1) % BG_MODES.length]);
+    } else if ((k === 'f' || k === 'F') && fmtChoices.length > 1) {
+      setFormatUi(fmtChoices[(fmtChoices.indexOf(player.format) + 1) % fmtChoices.length]);
+    } else if (k === 's' || k === 'S') {
+      guidesOn = !guidesOn;
+      drawGuides();
     } else if (k === 'v' || k === 'V') {
       $('voicefx').checked = !$('voicefx').checked;
       setVoiceFx($('voicefx').checked);

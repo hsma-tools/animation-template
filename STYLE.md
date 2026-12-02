@@ -26,6 +26,18 @@ Paper's main surface is light, so `single` mode is light throughout, and `dark` 
 - **Text** in `ink` and `inkSoft` meets WCAG 2.2 AA (4.5:1) on every surface it is used on. `inkFaint` is for outlines and incidental labels, at 3:1 or more. Accent and chart colours are at least 3:1 against the background, or are decoration only.
 - **Light surfaces** (`light: true`) take dark text, and their own accent and series where the dark ones fail; logos and brand icons switch to their dark versions, or show a labelled placeholder.
 - **Glows** only where the brand has them (`glows()`).
+- **Full-frame devices** (backdrops, transitions) read the frame size from `W` and `H` when they draw, never 1920 and 1080, so they fill a vertical frame too.
+
+## Vertical version (when `formats` includes `'portrait'`)
+
+The 9:16 frame is 1080×1920. The apps lay their own text and buttons over its edges, so:
+
+- **Safe area:** x 90–990, y 250–1470. Nothing that matters goes outside it. Backdrops and other decoration may run to the edges.
+- **Content area** (`ctx.frame.content`): x 90–990, y 250–1290. A scene's pictures and text go here.
+- **Caption band:** y 1300–1470, below the content area. Captions are drawn into the picture there by default, so keep it clear.
+- **Text:** 44 px or more; headings 80 px or more. Wrap headings to about 14–18 characters and body lines to about 26.
+- **One idea at a time.** Stack vertically, and where a landscape scene shows three things side by side, show them as rows, or one after another at their cues.
+- **The same cues and timing** as the landscape build, so both versions follow the same narration.
 
 ## Demo: Slate (`demo`)
 

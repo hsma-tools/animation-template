@@ -66,8 +66,8 @@ npm run setup:align     # local Whisper for word timing (Python venv in .venv/)
 | `npm run dev` | Preview at http://localhost:5173, and record mode at `/record.html` |
 | `npm run status` | Clips still to record or re-record, misreads, and the runtime |
 | `npm run align` | Re-run word timing by hand. It normally runs by itself |
-| `npm run render` | `out/<slug>.mp4` and `out/<slug>.srt`. Add `-- --scene 7` to render one scene, `-- --brand <name>` for another style (the file gets `-<name>` in its name), or `-- --audio-only` for just the sound (a `.wav`, in seconds) |
-| `npm run frames -- --scene 7` | Stills of one scene, a little after each cue, in every installed brand and in the project's and `mixed` background modes, with a labelled contact sheet for each in `out/frames/s07/`. Much quicker than a render for checking a scene (`--brand`, `--bg` and `--scene all` narrow or widen it) |
+| `npm run render` | `out/<slug>.mp4` and `out/<slug>.srt`. Add `-- --scene 7` to render one scene, `-- --brand <name>` for another style (the file gets `-<name>` in its name), `-- --format portrait` for the [vertical version](#vertical-version-optional), or `-- --audio-only` for just the sound (a `.wav`, in seconds) |
+| `npm run frames -- --scene 7` | Stills of one scene, a little after each cue, in every installed brand and in the project's and `mixed` background modes, with a labelled contact sheet for each in `out/frames/s07/`. Much quicker than a render for checking a scene (`--brand`, `--bg`, `--format` and `--scene all` narrow or widen it). With a vertical version, it covers both formats |
 | `npm run site` | Package the last full render as a web page in `site/`, ready for GitHub Pages (`-- --brand <name>` packages that brand's render). See [Publishing to GitHub Pages](#publishing-to-github-pages) |
 | `npm run site:preview` | Serve `site/` at http://localhost:4174 to check it |
 | `npm run brands` | Look for the brand pack in `brands/` again. Every other command does this by itself, so it's rarely needed |
@@ -105,6 +105,34 @@ Each scene in [src/scenes/](src/scenes/) animates at `cue('name')`. The cue name
 When a visual needs more time than the narration gives it, add a hold, for example `holds: { why: 2.0 }`. That keeps at least 2 seconds after the `why` cue before the next clip starts. The narration waits; the visual is never cut short. Scenes also take `lead`, `tail` and `minDuration`.
 
 [s01-title.js](src/scenes/s01-title.js) is the pattern the other scenes follow. The helpers are in [src/lib/](src/lib/): [devices.js](src/lib/devices.js) (brand-aware cards, rules, headings, terminals and people, each drawn in the brand's own way), [shapes.js](src/lib/shapes.js) (generic drawings), [icons.js](src/lib/icons.js), [logos.js](src/lib/logos.js), [anim.js](src/lib/anim.js) (short animation idioms) and [placeholder.js](src/lib/placeholder.js) for sketching a new scene at its cues.
+
+## Vertical version (optional)
+
+An animation can also come out as a vertical 9:16 video (1080×1920) for TikTok, Instagram Reels, YouTube Shorts and the like, from the same recordings. The format changes only the picture, never the timing, so both versions share their audio, their cues and their `.srt`.
+
+It is **off unless you ask for it**. A project that only needs the 16:9 video changes nothing and does no extra work.
+
+**What it costs.** A vertical frame needs its own layout: three cards side by side don't fit in a tall, narrow frame. So each scene gets a second build function, `buildPortrait(ctx)`, next to `build(ctx)`. Every later change to a scene's look is then made in both builds, and `npm run frames` takes twice as many stills. Decide early if you can (the `/storyboard` step asks), but adding it later is safe: no recording is affected.
+
+**Turning it on.** Add `'portrait'` to `formats` in [project.config.js](project.config.js): `formats: ['landscape', 'portrait']`. Then:
+
+- `npm run status` lists the scenes that have no portrait build yet. In the vertical video those are **letterboxed**: their 16:9 picture, scaled down into the middle of the frame. That is fine as a stop-gap, but too small to read on a phone, so give each scene a portrait build in turn.
+- The preview gets a **Format** dropdown (or **F**) and a **Burn CC** switch (captions drawn into the picture, as rendered). **S** shows the safe area: the pink box is clear of the apps' own buttons and labels, and the blue box is where a scene's pictures and text go (above the captions).
+- `npm run frames` takes stills in both formats. The portrait contact sheets are `out/frames/<scene>/<brand>-<bg>-portrait.png`, with the safe area drawn over each still.
+- `npm run render -- --format portrait` renders the vertical video, adding `-portrait` to the file name.
+
+**Captions.** Vertical video is mostly watched with the sound off, so in portrait the captions are drawn into the picture, in short chunks, in a band above the apps' buttons. `--captions off` (or `on`, for a 16:9 render with captions in the picture) changes that, and the file name says so (`-nocaptions`, `-captions`).
+
+**Swapping between them in the preview.** The **Format** dropdown (or **F**) appears whenever there is something to swap between: when `formats` lists both, or when any scene in the script has a portrait build of its own (the demo scenes do), even if the project hasn't opted in. F flips between 16:9 and 9:16 in place, keeping the playhead, brand and background.
+
+**A quick look without opting in.** `?format=portrait` in the preview's address, or `npm run render -- --format portrait`, works in any project: every scene is letterboxed. That's handy for one-off social clips, but not readable enough to publish widely.
+
+**Writing a portrait build.** See [s08-list.js](src/scenes/s08-list.js) for a simple one, and [s02-example.js](src/scenes/s02-example.js) for one that shares its animated parts with the landscape build. In short:
+
+- Keep the content (strings, step lists) and any drawing both builds share at the top of the scene file, as plain data or functions. Only the placement differs between the builds.
+- Place everything from `ctx.frame.content` (`{ x, y, w, h, cx, cy }`: about 900×1040 starting at y 250), not from fixed numbers.
+- Use the same cues as the landscape build. Timing, holds and the audio are shared.
+- `npm run site` still packages the 16:9 video.
 
 ## Background music
 

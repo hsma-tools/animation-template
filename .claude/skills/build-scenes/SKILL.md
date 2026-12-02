@@ -26,11 +26,17 @@ Which scenes: the ones named, otherwise every scene still made with `placeholder
    `audio/`**, and never change spoken words here (use the change-wording skill).
 4. The closing scene shows the music credit when the chosen track has one: `ctx.music?.credit`,
    small, in `theme.inkSoft`, kept above the bottom 110 px (see `src/scenes/s03-close.js`). No credit, no line.
-5. When a scene is done, run the **check-scene** skill on it and fix what it finds before moving on.
+5. **Vertical version**, only if `formats` in `project.config.js` includes `'portrait'`: also write
+   `buildPortrait(ctx)` from the `On screen (vertical):` line, following item 6 of "When asked to change the
+   animation" in CLAUDE.md and "Vertical version" in STYLE.md. Place everything from `ctx.frame.content`. Move
+   shared strings and shared drawing or animation out to module level first, so the two builds differ only in
+   placement (see `src/scenes/s02-example.js`). A later change to how a scene looks goes into both builds.
+   Without portrait in `formats`, write no `buildPortrait`.
+6. When a scene is done, run the **check-scene** skill on it and fix what it finds before moving on.
 
 ## 3. Report and stop
 Run `npm run status`. Then reply with, per scene: what it shows, any cues or holds added, the
-check-scene result (brands × modes checked, issues fixed), and the paths of the contact sheets
+check-scene result (brands × modes, and formats if there is a vertical version, checked; issues fixed), and the paths of the contact sheets
 in `out/frames/` for the user to look at too. Mention runtime changes from new holds.
 
 **Then end your turn** for review. Tweak requests that follow are handled with this skill again,
