@@ -12,7 +12,8 @@
       <select id="mic" title="Microphone"><option>Click “Enable microphone”</option></select>
       <button id="enable-mic">Enable microphone</button>
       <div id="meter" title="Input level (aim for the top of the green when speaking)"><div id="meter-fill"></div></div>
-      <a id="preview-link" href="./index.html" title="Open the preview page">▶ Preview ↗</a>
+      <span id="save-state" title="Takes are written to audio/takes/ the moment you keep them. Leaving or reloading this page only loses a take you haven't kept."></span>
+      <a id="preview-link" href="./index.html" title="Open the preview page (your kept takes are already saved)">▶ Preview</a>
     </header>
 
     <div id="layout">
@@ -52,7 +53,7 @@
           </div>
           <div id="mini-wrap"><svg id="mini-stage"></svg></div>
         </div>
-        <p id="keys">↑/↓ previous/next clip · N next clip needing recording · R record/stop · Backspace discard and record again · Space play take · K keep · P play in context · Esc discard</p>
+        <p id="keys">↑/↓ previous/next clip · N next clip needing recording · R record/stop · Backspace discard and record again · Space play take · K keep · P play in context · Esc discard · Kept takes are saved at once; it's safe to switch to the preview</p>
       </section>
     </div>
     <script type="module" src="./src/record/main.js"></script>

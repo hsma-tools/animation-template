@@ -92,7 +92,7 @@ At each stop, Claude finishes its turn and waits for you to approve or change th
 1. Edit [src/script/narration.js](src/script/narration.js). This is the copy the tools read: the clips, `[[cue]]` markers and timing all come from it. [TRANSCRIPT.md](TRANSCRIPT.md) is the version for people to read, with the on-screen notes and the fact-check list. Make the same wording change there too, so the two stay in step.
 2. Any clip whose words changed shows **⚠ stale** in the preview, the record page and `npm run status`. Moving a `[[cue]]` or changing punctuation does not.
 3. On `/record.html`, tick "Only clips needing recording". Use **R** to record, **Space** to listen, **P** to hear the take in context, and **K** to keep it. If a take goes wrong, press **Backspace** to throw it away and start again straight from the countdown.
-4. The take is saved to `audio/takes/<clip>/`, aligned, and the preview updates by itself. Older takes are kept, and you can switch back on the record page.
+4. The take is saved to `audio/takes/<clip>/`, aligned, and the preview updates by itself. Older takes are kept, and you can switch back on the record page. Each take is saved the moment you keep it, so you can go to the preview and come back at any time. Only a take you haven't kept yet is lost if you leave the page; the page warns you first.
 
 You can also record in other software: drop a file (wav, mp3 and so on) into `audio/takes/<clip-id>/`.
 

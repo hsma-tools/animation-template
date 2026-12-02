@@ -210,7 +210,34 @@ function setPhase(p) {
   const live = p === 'recording' || p === 'countdown';
   $('discard').disabled = !pending && !live;
   $('redo').disabled = !(live || p === 'review');
+  const save = $('save-state');
+  save.className = p;
+  save.textContent = {
+    idle: '✓ All kept takes saved',
+    countdown: '● Recording, not saved yet',
+    recording: '● Recording, not saved yet',
+    review: 'Unkept take: K to keep, Esc to discard',
+    saving: 'Saving…',
+  }[p];
 }
+
+// Kept takes are on disk already; only a take in progress or awaiting Keep lives in memory.
+const unsaved = () => phase !== 'idle';
+window.addEventListener('beforeunload', (e) => {
+  if (!unsaved()) return;
+  e.preventDefault();
+  e.returnValue = '';
+});
+$('preview-link').addEventListener('click', (e) => {
+  if (phase !== 'review') return; // other unsaved phases fall through to the beforeunload prompt
+  e.preventDefault();
+  $('take-status').textContent = 'Keep (K) or discard (Esc) this take before leaving.';
+  const save = $('save-state');
+  save.classList.remove('flash');
+  void save.offsetWidth; // restart the animation on repeated clicks
+  save.classList.add('flash');
+});
+$('save-state').addEventListener('animationend', (e) => e.currentTarget.classList.remove('flash'));
 
 // Each countdown gets a number; cancelling bumps it, so a cancelled countdown can't carry on
 // alongside a newer one.
@@ -292,7 +319,8 @@ async function keep() {
     $('take-status').textContent = `Save failed: ${(await res.json()).error}`;
     return setPhase('review');
   }
-  $('take-status').textContent = `✓ Saved ${c.id}. Aligning in the background…`;
+  const { file } = await res.json();
+  $('take-status').textContent = `✓ Saved to audio/takes/${c.id}/${file}. Aligning in the background…`;
   pending = null;
   player.setOverride(c.id, null);
   setPhase('idle');
