@@ -1,7 +1,8 @@
-// Brand registry: the open demo brand, plus the brands in the brand pack (brands/, see tools/brand-pack.mjs).
+// Brand registry: the two open demo brands (demo, paper), plus the brands in the brand pack (brands/, see tools/brand-pack.mjs).
 // Nothing here touches the DOM at import time, so the Node tools can import it.
 
 import demo from './demo/index.js';
+import paper from './paper/index.js';
 import * as pack from './pack.generated.js';
 import { BRAND_API_VERSION } from '../brand-api.js';
 
@@ -9,7 +10,7 @@ if (pack.installed && pack.requiresBrandApi !== BRAND_API_VERSION) {
   console.warn(`The brand pack in brands/ was written for brand API ${pack.requiresBrandApi}, but the engine is at ${BRAND_API_VERSION} (src/brand-api.js). Brands may not draw correctly.`);
 }
 
-export const brands = { ...pack.brands, demo };
+export const brands = { ...pack.brands, demo, paper };
 
 /** True when the brand pack (brands/) is installed. */
 export const packInstalled = pack.installed;

@@ -1,4 +1,4 @@
-// What a brand may use from the engine. Brand modules (src/brands/demo/ and the brand pack in brands/) import
+// What a brand may use from the engine. Brand modules (src/brands/demo/, src/brands/paper/ and the brand pack in brands/) import
 // from here and nowhere else in src/, so the engine can change its insides without breaking a pack.
 //
 // Bump BRAND_API_VERSION when something here changes in a way that breaks existing brands. A pack states the

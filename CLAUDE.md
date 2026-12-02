@@ -8,7 +8,7 @@ Do not commit without asking or active approval.
 
 This is a template for animations timed by the user's own recorded voice-over. Read README.md for the full workflow. In short:
 
-- `project.config.js` holds the project name, the default brand (`demo`, built in, or a brand from the brand pack in `brands/`), the target runtime and the speaking rate.
+- `project.config.js` holds the project name, the default brand (`demo` or `paper`, built in, or a brand from the brand pack in `brands/`), the target runtime and the speaking rate.
 - `src/script/narration.js` holds the spoken script, split into clips. **One clip is one recorded take.**
 - `[[cueName]]` markers in the clip text mark where visuals fire. Scenes in `src/scenes/` animate at `cue('cueName')`. They never use hard-coded seconds.
 - `audio/` holds the user's recordings and is irreplaceable: `takes/`, `manifest.json` and `timings/`.
@@ -50,7 +50,7 @@ The staged workflow has a skill for each step, in `.claude/skills/`. Use the mat
    - Unknown cues appear as warnings on the preview page's summary line.
    - For a visual check, run `npm run frames -- --scene N` and look at each contact sheet it writes to `out/frames/`. It takes a still after each cue in every installed brand, in the project's background mode and in `mixed`; `--brand` and `--bg` narrow it. To see the motion, render a single scene with `npm run render -- --scene N` (add `--brand` and `--bg` as needed), or use `npm run dev`.
 
-## Brand rules (every scene must work in every installed brand: the built-in demo, and each brand in the brand pack)
+## Brand rules (every scene must work in every installed brand: the two built-in demos, `demo` and `paper`, and each brand in the brand pack)
 
 - Take colours and fonts only from `theme` (`src/theme.js`): `theme.bg`, `theme.ink`, `theme.accent`, `theme.series[i]` and so on. **Never write a hex value or a font name in a scene.** The token list is in `src/brands/demo/theme.js` (every brand has the same keys).
 - Read `theme` and call helpers **inside `build()`**, never at the top of a module. `theme` is replaced when the brand changes, so module-level reads go stale in the preview's brand switch.
@@ -58,7 +58,7 @@ The staged workflow has a skill for each step, in `.claude/skills/`. Use the mat
 - Logos come from `logo(parent, 'brand')` (the active brand's own) or a named logo in `src/lib/logos.js`. Icons come from `icon(parent, name)` in `src/lib/icons.js`.
 - Image and font paths must be written out in full: `new URL('./assets/logos/x.png', import.meta.url).href`. Never build the path from a variable or template string (`` `…${name}…` ``). Vite can't resolve those and silently turns the URL into `undefined`, which shows as a broken picture in the browser, while `npm run status` still passes.
 - Before finishing a scene, check it in **every** brand with `npm run frames -- --scene N` and look at each contact sheet. Pay particular attention to the stills taken after the scene's logo and image cues have fired, since earlier frames can look fine with the images missing.
-- To change a brand's palette or fonts, edit its `theme.js` (`src/brands/demo/`, or `brands/<name>/` for a brand in the pack). A brand's font files are listed in `fontFaces` in its `index.js`.
+- To change a brand's palette or fonts, edit its `theme.js` (`src/brands/demo/`, `src/brands/paper/`, or `brands/<name>/` for a brand in the pack). A brand's font files are listed in `fontFaces` in its `index.js`.
 - Brands are drawn by the brand's own code. Brand code imports from the engine only through `src/brand-api.js`; a scene never imports from a brand folder.
 - The brand pack (`brands/`) is a separate, private repository, added as a git submodule. The template must keep working without it: never import from `brands/` outside `tools/brand-pack.mjs`, and never name a pack brand, logo or icon set in `src/engine/`, `src/lib/` or `tools/`. A project's scenes may use a pack logo (`logo(parent, 'lambda')`) or icon (`'nihr:school'`), but that scene then needs the pack; prefer `logo(parent, 'brand')` and Material icons, which work everywhere.
 

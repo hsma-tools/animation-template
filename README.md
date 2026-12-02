@@ -1,6 +1,6 @@
 # Animation template
 
-A template for explainer animations whose timing is set by the recorded voice-over. Re-record a line and everything after it moves to fit. Nothing is timed by hand in seconds. Each animation can be drawn in any of several brand styles, and the same scenes work in all of them. The template has an open demo style built in; organisations' own brands come from a separate, private [brand pack](#brand-pack).
+A template for explainer animations whose timing is set by the recorded voice-over. Re-record a line and everything after it moves to fit. Nothing is timed by hand in seconds. Each animation can be drawn in any of several brand styles, and the same scenes work in all of them. The template has two open demo styles built in; organisations' own brands come from a separate, private [brand pack](#brand-pack).
 
 ## Where the method comes from
 
@@ -200,15 +200,17 @@ You can publish `site/` from a `gh-pages` branch of this repo instead. Be aware 
 
 A project picks its brand in [project.config.js](project.config.js) (`brand`). In the preview, the **Brand** dropdown (or **B**) switches the style live, and `?brand=<name>` in the address picks it on load. `npm run render -- --brand <name>` renders another one. The rules every brand follows are in [STYLE.md](STYLE.md).
 
-- The template has one brand built in, `demo`: a neutral slate-and-amber look that belongs to no organisation, so the template runs as it is.
+- The template has two brands built in, which belong to no organisation, so the template runs as it is:
+  - `demo` (Demo: Slate): dark slate, amber accent, Lexend, rounded and flat. No logo file, so it shows the logo placeholder.
+  - `paper` (Demo: Paper): light-led, warm paper with charcoal text and a terracotta accent, Outfit with uppercase Bebas Neue headings, square corners, a faint dot-grid backdrop, and its own SVG wordmark in a dark and a light version.
 - Other brands come from the [brand pack](#brand-pack). If `project.config.js` names a brand that isn't installed, the preview and the render fall back to `demo` and say so.
-- Each brand is a folder: `theme.js` (colours, fonts and other tokens), `devices.js` (how cards, rules, headings, people and terminals are drawn) and `index.js` (its name, font files, logos and any icon set). [src/brands/demo/](src/brands/demo/) is a complete, commented example.
+- Each brand is a folder: `theme.js` (colours, fonts and other tokens), `devices.js` (how cards, rules, headings, people and terminals are drawn) and `index.js` (its name, font files, logos and any icon set). [src/brands/demo/](src/brands/demo/) is a complete, commented example; [src/brands/paper/](src/brands/paper/) shows a light main surface and a logo file.
 - Scenes use only token names (`theme.bg`, `theme.accent`, `theme.series[2]`...) and the helpers in [src/lib/devices.js](src/lib/devices.js), never hex values. That is what lets one scene work in every brand. The rules are in [CLAUDE.md](CLAUDE.md).
-- Logos: `logo(parent, 'brand')` draws the active brand's own logo, or a dashed placeholder where it has none (the demo has none). Icons: `icon(parent, 'school')` draws a Google Material Symbol in any brand (add more with `npm run icon -- add <name>`); a brand may also bring its own icon set, used as `icon(parent, '<set>:<name>')`.
+- Logos: `logo(parent, 'brand')` draws the active brand's own logo, or a dashed placeholder where it has none (`demo` has none; `paper` has one). Icons: `icon(parent, 'school')` draws a Google Material Symbol in any brand (add more with `npm run icon -- add <name>`); a brand may also bring its own icon set, used as `icon(parent, '<set>:<name>')`.
 
 ### Brand pack
 
-An organisation's brand (its logos, brand fonts, toolkit images and the values from its guidelines) usually can't be published. So brands other than the demo live in a separate, private repository, the **brand pack**, added to a project as a git submodule at `brands/`:
+An organisation's brand (its logos, brand fonts, toolkit images and the values from its guidelines) usually can't be published. So brands other than the two demos live in a separate, private repository, the **brand pack**, added to a project as a git submodule at `brands/`:
 
 ```
 git submodule add <brand-pack-url> brands      # add it to a project
@@ -216,7 +218,7 @@ git clone --recurse-submodules <project-url>    # clone a project together with 
 git submodule update --init brands             # fetch the pack in a clone made without it
 ```
 
-- The template finds `brands/index.js` by itself ([tools/brand-pack.mjs](tools/brand-pack.mjs), which every npm script runs), and adds its brands to the demo. Without access to the pack, `brands/` stays empty and everything works in the demo brand.
+- The template finds `brands/index.js` by itself ([tools/brand-pack.mjs](tools/brand-pack.mjs), which every npm script runs), and adds its brands to the two demos. Without access to the pack, `brands/` stays empty and everything works in the demo brands.
 - Each project records the exact pack commit it uses, so an old project keeps rendering the same after the pack changes. To take up a newer pack: `git -C brands pull`, check the scenes, and commit the changed `brands` entry.
 - The pack's own README explains its brands, and its `STYLE.md` and `CLAUDE.md` add their rules.
 - To make a pack of your own: a folder with an `index.js` that exports `brands` (name → brand) and `requiresBrandApi`, and one folder per brand shaped like [src/brands/demo/](src/brands/demo/). Brand code imports from the template only through [src/brand-api.js](src/brand-api.js). Don't give the pack a `package.json`.
@@ -253,7 +255,7 @@ The code and documentation are under the [MIT licence](LICENSE). Some files in t
 - `src/engine/`: layout (audio → times), stage (a single seekable GSAP timeline), player, captions
 - `src/scenes/`: one file per scene
 - `src/lib/`: shared drawing helpers (devices, shapes, icons, logos, animation idioms)
-- `src/brands/`: the brand registry, the built-in `demo` brand, font loading and the Material icons. `src/theme.js` is the live theme scenes read, and `src/brand-api.js` is what brands may use from the engine
+- `src/brands/`: the brand registry, the built-in `demo` and `paper` brands, font loading and the Material icons. `src/theme.js` is the live theme scenes read, and `src/brand-api.js` is what brands may use from the engine
 - `brands/`: the brand pack, if the project has one (a git submodule; see [Brand pack](#brand-pack))
 - `src/preview/` and `src/record/`: the two pages
 - `.claude/skills/`: the Claude Code workflow skills (see [Working with Claude](#working-with-claude))

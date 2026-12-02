@@ -6,7 +6,7 @@ import devices from './devices.js';
 
 export default {
   name: 'demo',
-  label: 'Demo',
+  label: 'Demo: Slate',
   tokens, // colours, fonts and other values scenes read through `theme`
   surfaces, // other background surfaces: token overrides
   backgrounds, // which surface each background role becomes, per background mode

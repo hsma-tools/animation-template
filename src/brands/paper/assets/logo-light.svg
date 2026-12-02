@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="160" viewBox="0 0 560 160">
+  <!-- "Paper" demo wordmark: a made-up logo for the open demo brand. Free to use with the template. -->
+  <path d="M16 12 H100 L140 52 V148 H16 Z" fill="#ffffff"/>
+  <path d="M100 12 V52 H140 Z" fill="#fb923c"/>
+  <rect x="40" y="78" width="72" height="10" fill="#222a33"/>
+  <rect x="40" y="102" width="52" height="10" fill="#222a33"/>
+  <text x="168" y="118" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="88" letter-spacing="8" fill="#ffffff">PAPER</text>
+</svg>

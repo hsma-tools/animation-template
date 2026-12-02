@@ -1,6 +1,6 @@
 ---
 name: check-scene
-description: Check one or more scenes in every installed brand (the built-in demo and any in the brand pack) and background mode, by taking stills after each cue and looking at them, and by checking the scene file against the brand and timing rules. Use after building or changing a scene, before saying a scene is finished, or when asked to check, test, screenshot or review how a scene looks.
+description: Check one or more scenes in every installed brand (the two built-in demos and any in the brand pack) and background mode, by taking stills after each cue and looking at them, and by checking the scene file against the brand and timing rules. Use after building or changing a scene, before saying a scene is finished, or when asked to check, test, screenshot or review how a scene looks.
 argument-hint: "[scene numbers]"
 ---
 
