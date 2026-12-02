@@ -68,7 +68,7 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
       if (tm && !tm.error && tm.take === s.active && tm.textHash === c.hash) timings[c.id] = tm;
     }
     layout = computeLayout({ scenes, sceneModules, takes, timings });
-    ({ tl, warnings } = buildStage(svg, layout, sceneModules));
+    ({ tl, warnings } = buildStage(svg, layout, sceneModules, { music: musicTrack }));
     if (musicWarning) warnings = [...warnings, musicWarning];
     if (brandWarning) warnings = [...warnings, brandWarning];
     updateMusicEnv();

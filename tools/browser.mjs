@@ -53,11 +53,14 @@ export async function startRenderer({ browserPath } = {}) {
   };
 }
 
-/** Opens the preview in render mode for a brand and background mode, and waits until fonts and images are loaded. */
-export async function openRenderPage(r, { brand, bg }) {
+/**
+ * Opens the preview in render mode for a brand and background mode, and waits until fonts and images are loaded.
+ * music: the --music choice (a file name in assets/music/, or 'none'), so scenes show the right credit; omit for the default.
+ */
+export async function openRenderPage(r, { brand, bg, music }) {
   const page = await r.browser.newPage();
   page.on('console', (m) => (m.type() === 'warn' || m.type() === 'error' ? console.log(`  [page] ${m.text()}`) : null));
-  await page.goto(`${r.url}?render&brand=${brand}&bg=${bg}`, { waitUntil: 'load' });
+  await page.goto(`${r.url}?render&brand=${brand}&bg=${bg}${music ? `&music=${encodeURIComponent(music)}` : ''}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.anim, { timeout: 30000 });
   await page.evaluate(() => window.anim.ready);
   return page;

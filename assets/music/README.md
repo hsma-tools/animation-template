@@ -20,7 +20,7 @@ Save a copy or screenshot of the licence page as well, because licence terms on 
 | Changes | Re-encoded from 320 kbps to 128 kbps for the repository. In a video it is also faded, ducked and possibly looped: CC BY 4.0 treats music synced to video as an adaptation, so the credit says it was edited. |
 | Restrictions | none beyond the credit. The file may be redistributed (that is why it can be in git), commercially too, as long as the credit and the licence link go with it. |
 
-The credit must go wherever a video using this track is published: `npm run site` puts it on the page, and anywhere else (a YouTube description, an end card, slides) needs it added by hand. To use another track, see "Template for a new track" below; the sample can then be deleted from the project.
+The credit must go wherever a video using this track is published: the demo's closing scene shows it in the video (from `credit` in `src/music.js`), `npm run site` puts it on the page, and anywhere else (a YouTube description, slides) needs it added by hand. To use another track, see "Template for a new track" below; the sample can then be deleted from the project.
 
 ## Calm Background
 

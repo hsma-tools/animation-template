@@ -99,7 +99,7 @@ try {
   const bg = opt('bg', projectBg);
   if (!BG_MODES.includes(bg)) throw new Error(`Unknown background mode "${bg}". Modes: ${BG_MODES.join(', ')}`);
   console.log(`Background: ${bg}`);
-  const page = await openRenderPage(renderer, { brand, bg });
+  const page = await openRenderPage(renderer, { brand, bg, music: opt('music') });
   const info = await page.evaluate(() => window.anim.info());
 
   // Range

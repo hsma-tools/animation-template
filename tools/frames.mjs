@@ -2,6 +2,7 @@
 // npm run frames -- --scene 2,3 --brand demo  some scenes, one brand
 // npm run frames -- --scene all --bg dark     every scene, one background mode
 // Options: --brand <name>[,<name>]|all (default all: every installed brand)  --bg single,dark,mixed (default: the project's mode + mixed)
+//          --music <file name in assets/music/>|none (default: the track in src/music.js; a scene that shows its credit follows it)
 //          --browser "C:\path\to\chrome.exe"
 //
 // For checking a scene without rendering a video: one still a little after each cue fires (once its
@@ -75,7 +76,7 @@ const sheets = [];
 try {
   for (const brand of brandList) {
     for (const bg of bgList) {
-      const page = await openRenderPage(renderer, { brand, bg });
+      const page = await openRenderPage(renderer, { brand, bg, music: opt('music') });
       const info = await page.evaluate(() => window.anim.info());
       const wanted =
         sceneArg === 'all'

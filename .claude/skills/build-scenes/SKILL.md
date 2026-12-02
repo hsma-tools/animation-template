@@ -24,7 +24,9 @@ Which scenes: the ones named, otherwise every scene still made with `placeholder
 3. Timing only from `cue('name', offset)`. Need a new timing point? Add a `[[marker]]` to the script
    (non-destructive). Need more time on screen? `holds`, `lead`, `tail` or `minDuration`. **Never touch
    `audio/`**, and never change spoken words here (use the change-wording skill).
-4. When a scene is done, run the **check-scene** skill on it and fix what it finds before moving on.
+4. The closing scene shows the music credit when the chosen track has one: `ctx.music?.credit`,
+   small, in `theme.inkSoft`, kept above the bottom 110 px (see `src/scenes/s03-close.js`). No credit, no line.
+5. When a scene is done, run the **check-scene** skill on it and fix what it finds before moving on.
 
 ## 3. Report and stop
 Run `npm run status`. Then reply with, per scene: what it shows, any cues or holds added, the

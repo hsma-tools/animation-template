@@ -17,7 +17,7 @@ const SWEEP = { slant: 15, duration: 0.7, before: 0.3 }; // degrees from vertica
 const CHANGE_FADE_OUT = 0.4; // outgoing scene fades out over the last 0.4 s before the boundary
 const CHANGE_FADE_IN_DELAY = 0.3; // incoming scene starts fading in this long after the boundary
 
-export function buildStage(svg, layout, sceneModules) {
+export function buildStage(svg, layout, sceneModules, { music = null } = {}) {
   svg.replaceChildren();
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   applySurface('main');
@@ -79,6 +79,11 @@ export function buildStage(svg, layout, sceneModules) {
       role: roles[i],
       /** This scene's background surface: its name and whether it is light (dark text). */
       surface: { name: surfaces[i], light: !!theme.light },
+      /**
+       * The chosen background track ({ file, credit }), or null for no music. When `credit` is set the licence needs
+       * it shown: the closing scene draws it (see src/scenes/s03-close.js).
+       */
+      music: music ? { file: music.file, credit: music.credit || '' } : null,
       /** Absolute time of a cue (from narration.js), plus an optional nudge in seconds. */
       cue(name, offset = 0) {
         if (!(name in layout.cues)) {

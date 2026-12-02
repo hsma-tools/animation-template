@@ -31,7 +31,16 @@ export default {
     });
     tl.to(items, { opacity: 1, duration: 0.5, stagger: 0.35, ease: 'power2.out' }, cue('start') + 0.8);
 
-    const mark = group(root, { transform: 'translate(960, 900)' });
-    popIn(tl, logo(mark, 'brand', { width: 520 }), cue('end'));
+    const mark = group(root, { transform: 'translate(960, 805)' });
+    popIn(tl, logo(mark, 'brand', { width: 460 }), cue('end'));
+
+    // The background track's credit, where its licence needs one (`credit` in src/music.js). Nothing for no music.
+    // Kept above the bottom 110 px, where some brands draw a band.
+    const credit = ctx.music?.credit;
+    if (credit) {
+      const small = group(root); // no transform of its own: fadeIn sets x and y, which would replace it
+      text(small, `Music: ${credit}`, { x: 960, y: 930, size: 22, maxChars: 120, fill: theme.inkSoft });
+      fadeIn(tl, small, cue('end', 0.3));
+    }
   },
 };
