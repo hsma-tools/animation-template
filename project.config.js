@@ -1,0 +1,17 @@
+// The one file to edit when you start a new animation from this template.
+// Plain ES module with no imports, so the browser, the Node tools and Vite can all read it.
+
+export const project = {
+  slug: 'animation', // output file names: out/<slug>.mp4, site/<slug>.mp4 ...
+  title: 'Animation title', // browser tab, preview page, record page, published page
+  brand: 'nihr', // 'nihr' | 'hsma'. The preview also lets you switch live; render takes --brand
+  targetRuntime: 60, // seconds. npm run status compares the runtime with this
+  wpm: 140, // speaking rate used to estimate clips that are not recorded yet
+
+  // Wording of the page made by `npm run site`
+  site: {
+    heading: 'Animation title',
+    description: 'A short animated explainer.',
+    footer: '',
+  },
+};

@@ -1,0 +1,58 @@
+Please refer to BACKGROUND.md for additional contextual information.
+
+Refer to STYLE.md for the NIHR and HSMA style rules.
+
+Do not commit without asking or active approval.
+
+# How this project works
+
+This is a template for animations timed by the user's own recorded voice-over. Read README.md for the full workflow. In short:
+
+- `project.config.js` holds the project name, the default brand (`nihr` or `hsma`), the target runtime and the speaking rate.
+- `src/script/narration.js` holds the spoken script, split into clips. **One clip is one recorded take.**
+- `[[cueName]]` markers in the clip text mark where visuals fire. Scenes in `src/scenes/` animate at `cue('cueName')`. They never use hard-coded seconds.
+- `audio/` holds the user's recordings and is irreplaceable: `takes/`, `manifest.json` and `timings/`.
+
+**The guiding rule:** never destroy recorded work. Each edit should leave as many existing takes valid as possible, and should say clearly which clips need re-recording.
+
+## When asked to change the transcript or wording
+
+1. Update **both** `TRANSCRIPT.md` (the human-facing document) and `src/script/narration.js`, and keep them in step.
+2. Change only the clips whose words actually change. Changing a clip's spoken words marks its take ⚠ stale. That is expected and fine, but don't touch clips that didn't need changing.
+   - Moving a `[[cue]]` marker, or changing punctuation or `*emphasis*`, does **not** make a take stale. Prefer these when they achieve the goal.
+3. **Never rename an existing clip ID.** IDs are folder names under `audio/takes/`.
+   - When adding text, add it to an existing clip or create a new ID (for example `s02-c3`). The new ID doesn't need to be in number order; clip order is the order in the array.
+   - When removing a clip, delete it from `narration.js` only. Its audio stays on disk.
+4. Keep cue names unique across the whole script. When a cue is renamed or removed, update every `cue('…')` that uses it in `src/scenes/`, and update the `holds` and placeholder `notes` keys too.
+5. Afterwards, run `npm run status` and tell the user exactly which clips now need re-recording, and how the runtime changed against the target in `project.config.js`.
+
+## When asked to change the animation
+
+1. Edit the scene file in `src/scenes/` (registered in `src/scenes/index.js`).
+2. Position visuals with `cue('name', offset)`. A new timing point needs a new `[[marker]]` in `narration.js`; adding one is non-destructive.
+3. To make a visual stay on screen longer, use the scene's `holds: { cueOrClipId: seconds }`, `lead`, `tail` or `minDuration`. Never shorten or edit audio to make a visual fit.
+4. Follow the pattern in `src/scenes/s01-title.js`:
+   - Draw everything up front.
+   - Set initial states with `gsap.set`.
+   - Use only seekable tweens on the master timeline (`tl.to`, `tl.fromTo` with `immediateRender: false`, `tl.set`). Use no `tl.call`, timers or `Math.random()` (use `seeded()` from `src/lib/shapes.js`), so that `seek(t)` always gives the same frame.
+5. To check your work:
+   - Run `npm run status`. It fails on duplicate cues and shows the layout.
+   - Unknown cues appear as warnings on the preview page's summary line.
+   - For a visual check, render a single scene with `npm run render -- --scene N` (add `--brand hsma` or `--brand nihr` for the other style), or use `npm run dev`.
+
+## Brand rules (every scene must work in both NIHR and HSMA style)
+
+- Take colours and fonts only from `theme` (`src/theme.js`): `theme.bg`, `theme.ink`, `theme.accent`, `theme.series[i]` and so on. **Never write a hex value or a font name in a scene.** The token list is in `src/brands/nihr/theme.js` (HSMA has the same keys).
+- Read `theme` and call helpers **inside `build()`**, never at the top of a module. `theme` is replaced when the brand changes, so module-level reads go stale in the preview's brand switch.
+- Draw cards, rules, headings, labels, nodes and terminals with `src/lib/devices.js`, so each brand gets its own treatment. Use `glows()` to switch a glow on only where the brand has glows.
+- Logos come from `logo(parent, 'brand')` (the active brand's own) or a named logo in `src/lib/logos.js`. Icons come from `icon(parent, name)` in `src/lib/icons.js`.
+- Before finishing a scene, render it in **both** brands and look at both frames.
+- To change a brand's palette or fonts, edit `src/brands/<name>/theme.js`. Fonts are declared in `src/brands/fonts.css`.
+
+## Never, unless the user explicitly asks
+
+- Delete, move, overwrite or edit anything in `audio/`. That includes hand-editing `manifest.json` or `timings/`; let the tools maintain them.
+- Run `npm run align -- --force`. Ordinary `npm run align` is safe.
+- Render the full video. It can take many minutes; render one scene instead.
+- Commit.
+- Edit anything under `reference/` or overwrite `src/brands/nihr/toolkit-names.js`.

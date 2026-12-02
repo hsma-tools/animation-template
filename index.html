@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Animation</title>
+    <link rel="stylesheet" href="./src/preview/preview.css" />
+  </head>
+  <body>
+    <main id="app">
+      <div id="stage-wrap">
+        <svg id="stage" role="img" aria-label="Animation"></svg>
+        <div id="caption" hidden></div>
+      </div>
+      <div id="script-strip" aria-live="off"></div>
+      <div id="controls">
+        <button id="play" title="Play / pause (Space)">▶</button>
+        <span id="time">0:00.0 / 0:00.0</span>
+        <canvas id="scrubber" title="Click or drag to seek"></canvas>
+        <select id="scene-select" title="Jump to scene ([ and ])"></select>
+        <label title="Loop the current scene (L)"><input type="checkbox" id="loop" /> Loop scene</label>
+        <select id="brand" title="Brand style (B). The default is set in project.config.js"></select>
+        <select id="rate" title="Playback speed (audio mutes when not 1×)">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+        </select>
+        <label title="Captions (C)"><input type="checkbox" id="cc" /> CC</label>
+        <label title="Background music (M). Set the file in src/music.js"><input type="checkbox" id="music" checked /> ♪ Music</label>
+        <label title="Voice polish: EQ, compression and level matching (V). Settings in src/voice.js"><input type="checkbox" id="voicefx" checked /> 🎙 Voice FX</label>
+        <a id="record-link" href="./record.html">Record ↗</a>
+      </div>
+      <div id="summary"></div>
+    </main>
+    <script type="module" src="./src/preview/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Record voice-over</title>
+    <link rel="stylesheet" href="./src/record/record.css" />
+  </head>
+  <body>
+    <header>
+      <strong>Record voice-over</strong>
+      <select id="mic" title="Microphone"><option>Click “Enable microphone”</option></select>
+      <button id="enable-mic">Enable microphone</button>
+      <div id="meter" title="Input level (aim for the top of the green when speaking)"><div id="meter-fill"></div></div>
+      <a href="./index.html">Preview ↗</a>
+    </header>
+
+    <div id="layout">
+      <aside>
+        <label><input type="checkbox" id="only-needed" /> Only clips needing recording</label>
+        <div id="clip-list"></div>
+      </aside>
+
+      <section id="main">
+        <div id="clip-title"></div>
+        <div id="prompter">
+          <p id="ctx-prev"></p>
+          <p id="current"></p>
+          <p id="ctx-next"></p>
+          <div id="countdown" hidden></div>
+        </div>
+
+        <div id="take-bar">
+          <button id="rec" title="Record / stop (R)">● Record <kbd>R</kbd></button>
+          <button id="play-take" title="Play the take (Space)" disabled>▶ Play <kbd>Space</kbd></button>
+          <button id="keep" title="Keep this take (K)" disabled>✓ Keep <kbd>K</kbd></button>
+          <button id="discard" title="Discard (Esc)" disabled>✕ Discard</button>
+          <button id="context" title="Play the animation around this clip (P)">⟲ Play in context <kbd>P</kbd></button>
+          <label><input type="checkbox" id="trim" checked /> Trim silence</label>
+          <label><input type="checkbox" id="level" checked /> Level-match</label>
+          <span id="take-status"></span>
+        </div>
+        <canvas id="wave"></canvas>
+
+        <div id="lower">
+          <div>
+            <h3>Takes for this clip</h3>
+            <div id="takes"></div>
+            <h3>Alignment</h3>
+            <div id="align-info"></div>
+          </div>
+          <div id="mini-wrap"><svg id="mini-stage"></svg></div>
+        </div>
+        <p id="keys">↑/↓ previous/next clip · N next clip needing recording · R record/stop · Space play take · K keep · P play in context · Esc discard</p>
+      </section>
+    </div>
+    <script type="module" src="./src/record/main.js"></script>
+  </body>
+</html>

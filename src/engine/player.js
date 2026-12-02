@@ -1,0 +1,235 @@
+// The player: loads state from the dev server, lays out the timeline, builds the stage,
+// and plays/seeks. Used by the preview page, the record page ("play in context") and the renderer.
+
+import { scenes } from '../script/narration.js';
+import { allClips } from '../script/text.js';
+import { sceneModules } from '../scenes/index.js';
+import { computeLayout } from './layout.js';
+import { buildStage } from './stage.js';
+import { AudioEngine } from './audio.js';
+import { musicEnvelope } from './music.js';
+import { music } from '../music.js';
+import { setBrand, brand } from '../theme.js';
+import '../brands/fonts.css';
+
+export async function fetchState() {
+  const r = await fetch('api/state.json', { cache: 'no-store' });
+  if (!r.ok) throw new Error(`Could not load state (${r.status})`);
+  return r.json();
+}
+
+/**
+ * voiceFx: play the voice-polished takes (src/voice.js) when the server offers them. The record page
+ * turns it off so a new, unsaved take is heard alongside raw takes; the renderer processes its own.
+ */
+export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loadAudio = true, loadMusic = loadAudio, voiceFx = true }) {
+  const audio = new AudioEngine();
+  let state = { clips: {}, timings: {} };
+  let buffers = {};
+  const overrides = {};
+  let layout = null;
+  let tl = null;
+  let warnings = [];
+  let t = 0;
+  let playing = false;
+  let rate = 1;
+  let range = null; // { from, to, loop }
+  let raf = 0;
+  let musicBuffer = null;
+  let musicEnv = [];
+  let musicOn = true;
+  let musicWarning = null;
+  let fxOn = voiceFx;
+  const clipUrl = (c) => (fxOn && c.fxUrl) || c.url;
+
+  function relayout() {
+    const clips = allClips(scenes);
+    const takes = {};
+    const timings = {};
+    for (const c of clips) {
+      const s = state.clips[c.id];
+      const ov = overrides[c.id];
+      if (ov) {
+        takes[c.id] = { duration: ov.duration, status: 'ok', file: '(unsaved take)' };
+        continue;
+      }
+      if (!s) continue;
+      const buf = buffers[c.id];
+      takes[c.id] = { duration: buf?.duration ?? s.duration ?? 0, status: s.textHash === c.hash ? 'ok' : 'stale', file: s.active, url: s.url };
+      const tm = state.timings[c.id];
+      if (tm && !tm.error && tm.take === s.active && tm.textHash === c.hash) timings[c.id] = tm;
+    }
+    layout = computeLayout({ scenes, sceneModules, takes, timings });
+    ({ tl, warnings } = buildStage(svg, layout, sceneModules));
+    if (musicWarning) warnings = [...warnings, musicWarning];
+    musicEnv = music.file ? musicEnvelope(layout, music) : [];
+    t = Math.min(t, layout.total);
+    tl.time(t, false);
+    onLayout(layout, { state, warnings });
+    onFrame(t);
+  }
+
+  async function loadClipBuffers() {
+    const next = {};
+    await Promise.all(
+      Object.entries(state.clips).map(async ([id, c]) => {
+        const url = clipUrl(c);
+        try {
+          next[id] = await audio.load(url);
+        } catch (e) {
+          console.warn(`Could not decode ${url}:`, e.message);
+          // A failed polished copy falls back to the raw take, so playback never goes silent.
+          if (url !== c.url) next[id] = await audio.load(c.url).catch(() => undefined);
+        }
+      }),
+    );
+    buffers = next;
+  }
+
+  async function load() {
+    const wasPlaying = playing;
+    if (wasPlaying) pause();
+    try {
+      state = await fetchState();
+    } catch (e) {
+      console.warn(e.message, '— previewing on estimated timing only');
+      state = { clips: {}, timings: {} };
+    }
+    buffers = {};
+    if (loadAudio) {
+      await loadClipBuffers();
+      musicWarning = null;
+      if (loadMusic && music.file && !musicBuffer) {
+        try {
+          musicBuffer = await audio.load(music.file);
+        } catch (e) {
+          musicWarning = `music file not found or unreadable: ${music.file}`;
+          console.warn(musicWarning, e.message);
+        }
+      }
+    }
+    relayout();
+    if (wasPlaying) play();
+  }
+
+  function scheduled() {
+    return layout.clips.map((c) => ({ start: c.start, end: c.end, buffer: overrides[c.id] || buffers[c.id] || null }));
+  }
+
+  function musicNow() {
+    return musicOn && musicBuffer ? { buffer: musicBuffer, env: musicEnv, startOffset: music.startOffset, loop: music.loop } : null;
+  }
+
+  function frame() {
+    if (!playing) return;
+    t = audio.now();
+    const stopAt = range ? range.to : layout.total;
+    if (t >= stopAt) {
+      if (range?.loop) {
+        t = range.from;
+        audio.start(t, scheduled(), rate, musicNow());
+      } else {
+        t = stopAt;
+        tl.time(t, false);
+        onFrame(t);
+        pause();
+        return;
+      }
+    }
+    tl.time(t, false);
+    onFrame(t);
+    raf = requestAnimationFrame(frame);
+  }
+
+  async function play() {
+    if (!layout) return;
+    if (t >= (range ? range.to : layout.total) - 0.05) t = range ? range.from : 0;
+    playing = true;
+    await audio.start(t, scheduled(), rate, musicNow());
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(frame);
+  }
+
+  function pause() {
+    playing = false;
+    cancelAnimationFrame(raf);
+    audio.stop();
+    onFrame(t);
+  }
+
+  function seek(time) {
+    t = Math.max(0, Math.min(time, layout ? layout.total : 0));
+    tl?.time(t, false);
+    if (playing) audio.start(t, scheduled(), rate, musicNow());
+    onFrame(t);
+  }
+
+  return {
+    load,
+    relayout,
+    play,
+    pause,
+    seek,
+    toggle: () => (playing ? pause() : play()),
+    /** Play [from, to] once, or loop it. Pass null to clear. */
+    setRange(r) {
+      range = r;
+    },
+    setRate(r) {
+      rate = r;
+      if (playing) audio.start(t, scheduled(), rate, musicNow());
+    },
+    /** Switch brand style ('nihr' | 'hsma') and rebuild the stage. Timing is unaffected. */
+    setBrand(name) {
+      setBrand(name);
+      if (layout) relayout();
+    },
+    get brand() {
+      return brand().name;
+    },
+    /** Background music on or off (preview toggle). */
+    setMusic(on) {
+      musicOn = on;
+      if (playing) audio.start(t, scheduled(), rate, musicNow());
+    },
+    get hasMusic() {
+      return !!musicBuffer;
+    },
+    /** Voice polish on or off (preview toggle). Same lengths either way, so no re-layout. */
+    async setVoiceFx(on) {
+      fxOn = on;
+      if (!loadAudio) return;
+      await loadClipBuffers();
+      if (playing) audio.start(t, scheduled(), rate, musicNow());
+    },
+    /** True when the server offers polished takes (voice.enabled in src/voice.js). */
+    get hasVoiceFx() {
+      return !!state.voiceFx;
+    },
+    /** Use an unsaved AudioBuffer for a clip (record page). null to clear. */
+    setOverride(clipId, buffer) {
+      if (buffer) overrides[clipId] = buffer;
+      else delete overrides[clipId];
+      relayout();
+    },
+    get time() {
+      return t;
+    },
+    get playing() {
+      return playing;
+    },
+    get layout() {
+      return layout;
+    },
+    get state() {
+      return state;
+    },
+    get warnings() {
+      return warnings;
+    },
+    get buffers() {
+      return buffers;
+    },
+    audio,
+  };
+}

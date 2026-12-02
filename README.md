@@ -1,0 +1,213 @@
+# Animation template
+
+A template for explainer animations whose timing is set by the recorded voice-over. Re-record a line and everything after it moves to fit. Nothing is timed by hand in seconds. Each animation can be drawn in **NIHR** or **HSMA** style, and the same scenes work in both.
+
+## Where the method comes from
+
+The approach comes from Hadley Wickham, in the section ["How can you avoid slop?"](https://substack.hadley.nz/i/221787545/how-can-you-avoid-slop) of his article ["What is slop?"](https://substack.hadley.nz/p/what-is-slop) (*AI for data science*, October 2026). Instead of giving the AI one broad prompt to produce the whole video, he works in stages, with a human review at each:
+
+1. The AI reads the source material and prepares a content overview, then stops for human review.
+2. After approval, it plans the storyboard and presents that for human review.
+3. The human chooses the visual style, rather than accepting the default AI look.
+4. The human records their own voice instead of using text-to-speech. Doing so forces engagement with the material, and a browser-based recording studio, built with Claude, makes re-recording quick.
+
+This template adapts that workflow, keeping the human review points and the human voice:
+
+1. **Script.** The transcript is either written entirely by a human, or drafted with AI help. Either way the AI stops here for human review and approval.
+2. **Animation.** The AI then goes straight to building the animation from the approved script. At this stage there is no audio, so the preview runs on estimated timing.
+3. **Review and tweak.** The work pauses so the human can adjust the visuals and the style.
+4. **Recording.** The human records the narration themselves, in `/record.html`. The recorded voice-over sets the timing. Hearing the words aloud often prompts further changes to the script, and changes continue while recording. A clip whose words change shows as stale and needs re-recording, while moving a cue doesn't. Recordings made in other software also work: drop the file into `audio/takes/<clip-id>/`.
+
+## Start a new animation
+
+1. On GitHub, use this repository as a template (**Use this template → Create a new repository**), then clone it.
+2. `npm install`, and `npm run setup:align` once for word timing.
+3. Edit [project.config.js](project.config.js): the title, file name (`slug`), default brand, target runtime.
+4. Replace the demo script in [src/script/narration.js](src/script/narration.js) and the demo scenes in [src/scenes/](src/scenes/) (register each in `src/scenes/index.js`). Keep [TRANSCRIPT.md](TRANSCRIPT.md) in step with the wording.
+5. Put the project's background in [BACKGROUND.md](BACKGROUND.md).
+6. For NIHR icons and graphic devices, copy `NIHR-brand-toolkit.pptx` into `reference/` and run `npm run extract:nihr` (see [Brand styles](#brand-styles)).
+
+`npm run dev` shows the demo straight away, with estimated timing and no recordings.
+
+## Setup (once)
+
+```
+npm install
+npm run setup:align     # local Whisper for word timing (Python venv in .venv/)
+```
+
+## Day to day
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Preview at http://localhost:5173, and record mode at `/record.html` |
+| `npm run status` | Clips still to record or re-record, misreads, and the runtime |
+| `npm run align` | Re-run word timing by hand. It normally runs by itself |
+| `npm run render` | `out/<slug>.mp4` and `out/<slug>.srt`. Add `-- --scene 7` to render one scene, `-- --brand hsma` for the other style (the file gets `-hsma` in its name), or `-- --audio-only` for just the sound (a `.wav`, in seconds) |
+| `npm run site` | Package the last full render as a web page in `site/`, ready for GitHub Pages (`-- --brand hsma` packages the HSMA render). See [Publishing to GitHub Pages](#publishing-to-github-pages) |
+| `npm run site:preview` | Serve `site/` at http://localhost:4174 to check it |
+| `npm run extract:nihr` | Pull the NIHR logos, icons and gradient devices out of the brand toolkit (see below) |
+| `npm run icon -- add school` | Add a Google Material icon (also `list`, `search <text>`) |
+
+## Changing the wording
+
+1. Edit [src/script/narration.js](src/script/narration.js). This is the copy the tools read: the clips, `[[cue]]` markers and timing all come from it. [TRANSCRIPT.md](TRANSCRIPT.md) is the version for people to read, with the on-screen notes and the fact-check list. Make the same wording change there too, so the two stay in step.
+2. Any clip whose words changed shows **⚠ stale** in the preview, the record page and `npm run status`. Moving a `[[cue]]` or changing punctuation does not.
+3. On `/record.html`, tick "Only clips needing recording". Use **R** to record, **Space** to listen, **P** to hear the take in context, and **K** to keep it.
+4. The take is saved to `audio/takes/<clip>/`, aligned, and the preview updates by itself. Older takes are kept, and you can switch back on the record page.
+
+You can also record in other software: drop a file (wav, mp3 and so on) into `audio/takes/<clip-id>/`.
+
+## Making the visuals wait
+
+Each scene in [src/scenes/](src/scenes/) animates at `cue('name')`. The cue names come from the `[[name]]` markers in the script.
+
+When a visual needs more time than the narration gives it, add a hold, for example `holds: { why: 2.0 }`. That keeps at least 2 seconds after the `why` cue before the next clip starts. The narration waits; the visual is never cut short. Scenes also take `lead`, `tail` and `minDuration`.
+
+[s01-title.js](src/scenes/s01-title.js) is the pattern the other scenes follow. The helpers are in [src/lib/](src/lib/): [devices.js](src/lib/devices.js) (brand-aware cards, rules, headings, terminals), [shapes.js](src/lib/shapes.js) (generic drawings), [icons.js](src/lib/icons.js), [logos.js](src/lib/logos.js), [anim.js](src/lib/anim.js) (short animation idioms) and [placeholder.js](src/lib/placeholder.js) for sketching a new scene at its cues.
+
+## Background music
+
+One music track can play under the whole animation. It loops if it is shorter than the runtime, and it fades in at the start and out at the end. It drops automatically while narration plays and rises in the pauses and gaps between scenes. The ducking is worked out from the clip times, so it follows re-recordings and the preview and the render match.
+
+1. Put the file in `assets/music/` (mp3, wav, ogg and so on).
+2. Set `file` in [src/music.js](src/music.js), e.g. `'assets/music/bed.mp3'`. The volume levels, fade times and ducking speed are set in the same file.
+3. Record the licence in [assets/music/README.md](assets/music/README.md). If the licence needs a credit, put it in `credit` too: `npm run status` and `npm run render` print it.
+
+So that a repeat doesn't play the track's own ending, `loop` in [src/music.js](src/music.js) sets where it jumps back: it plays up to `end`, crossfading over the last `crossfade` seconds into the audio that follows `start`. Pick points where the music repeats itself, and choose them again if you change the track (`null` repeats the whole file).
+
+In the preview, the **♪ Music** checkbox (or **M**) mutes the music. Music is never written to `audio/`.
+
+Where to find royalty-free music (always check the licence page of the specific track, since terms vary and change):
+
+- **Pixabay Music**: Pixabay Content License. No credit is needed, but the file can't be redistributed on its own.
+- **YouTube Audio Library**: some tracks need a credit, shown on each track. Check that the terms cover use outside YouTube.
+- **Uppbeat**: the free tier needs a credit line and limits downloads each month.
+- **Kevin MacLeod (incompetech.com)**: CC BY 4.0, so a credit line is needed.
+- **Free Music Archive**: licences vary by track. Prefer CC0 or CC BY, and avoid "ND" (no derivatives), because looping and ducking may count as adapting the track.
+
+Tips:
+
+- A calm, steady track with no vocals sits best under speech.
+- A track at least as long as the runtime, or a WAV, avoids a small gap where an mp3 loops in the render.
+
+## Voice polish
+
+The takes get a light clean-up before they play: a high-pass filter, a warm EQ (a little more body around 150 Hz, a little less boxiness around 350 Hz and slightly softer highs), level matching to -18 LUFS per take, a reducer that turns the room hiss down in pauses, and a peak limiter. The render adds a final limiter on the whole mix.
+
+It is kept light on purpose. Stronger settings (bigger treble boosts and compression) were tried and sounded hissy and flat: they lift the room hiss and breaths along with the voice. The takes are already even in level, so they don't need compressing. A de-esser and compression are still available in the settings, switched off.
+
+- The settings are in [src/voice.js](src/voice.js). Save the file and the preview reloads with the new sound. `enabled: false` turns it all off.
+- In the preview, the **🎙 Voice FX** checkbox (or **V**) switches between the polished and raw takes, for comparison. The record page always plays raw takes, so a new take sounds like its neighbours.
+- To compare whole sections quickly, run `npm run render -- --scene 5 --audio-only` and again with `--raw-voice --out out/demo-s05-raw.wav`. Each prints its loudness.
+- The processed copies are made by ffmpeg into `.cache/voice/`, which is not under version control and can be deleted at any time. Nothing is ever written to `audio/`.
+- Every filter keeps the take exactly the same length, so word timings and the layout don't change. Don't add a filter that delays the sound; ffmpeg's `afftdn` denoiser, for example, adds 25 ms. Reverb is left out on purpose: added room sound usually makes an untreated room sound worse.
+
+## Publishing to GitHub Pages
+
+Nothing is online yet. `npm run site` builds a self-contained page in `site/`, and you choose when and where to put it online.
+
+### Build and check
+
+```
+npm run render          # the full video: out/<slug>.mp4 + out/<slug>.srt
+npm run site            # package it into site/ (about a minute; it does not re-render)
+npm run site:preview    # check it at http://localhost:4174
+```
+
+`site/` holds:
+
+| File | What it is |
+|---|---|
+| `index.html` | The page: the video, download links and a transcript, made from [tools/site-template.html](tools/site-template.html) |
+| `<slug>.mp4` | The video. The page plays it with `<slug>.vtt` as captions, on by default, and viewers can turn them off |
+| `<slug>-captioned.mp4` | The same video with the captions burned in, for places with no caption support (social media, slides) |
+| `<slug>.srt`, `<slug>.vtt` | The captions as files. Browsers need `.vtt`; most other tools take `.srt` |
+| `poster.jpg`, `fonts/`, `.nojekyll` | The still shown before playing (the closing frame; `-- --poster 12` uses the frame at 12 s instead), the brand's body font with its licence, and a marker that stops GitHub reprocessing the files |
+
+- The page wording (title, description and an optional footer) is `title` and `site` in [project.config.js](project.config.js). The burned-in caption style is `BURN_STYLE` in [tools/site.mjs](tools/site.mjs). The page and the captions use the chosen brand's colours and body font.
+- The transcript comes from [src/script/narration.js](src/script/narration.js), and the music credit from [src/music.js](src/music.js).
+- `site/` is rebuilt from scratch each time and isn't under version control. Don't edit files in it; edit the template or `tools/site.mjs`.
+- `npm run site` warns if the script or the takes changed after the last render, and flags any file over GitHub's limits.
+- Don't open `site/index.html` straight from disk: browsers won't load the captions from a `file://` page. Use `npm run site:preview`.
+
+### Put it online (recommended: a separate public repo)
+
+This repo is private and holds the raw takes in `audio/`, so the simplest route is a small public repo that holds only the page.
+
+1. On GitHub, create a new **public**, empty repo, for example `my-video`.
+2. Copy the contents of `site/` into it and push:
+
+   ```
+   git clone https://github.com/<you>/my-video.git ../my-video
+   cp -r site/. ../my-video/
+   cd ../my-video
+   git add -A
+   git commit -m "Publish video"
+   git push
+   ```
+
+3. In that repo, go to **Settings → Pages → Build and deployment**. Choose **Deploy from a branch**, then branch `main`, folder `/ (root)`, and save.
+4. After a minute or two the page is live at `https://<you>.github.io/my-video/`.
+
+To update it, run `npm run render` and `npm run site`, then copy, commit and push again as in step 2. A file deleted from `site/` isn't removed from the clone by `cp`. Delete it there by hand, or empty the clone apart from `.git` before copying.
+
+### Alternative: Pages from this repo
+
+You can publish `site/` from a `gh-pages` branch of this repo instead. Be aware that:
+
+- GitHub Pages on a **private** repo needs a paid plan (GitHub Pro or above).
+- Making this repo public to get free Pages would also publish `audio/` (every raw take), the source and the reference material.
+
+### Things to know
+
+- A Pages site is **public to anyone with the link**, even when it comes from a private repo. That includes your voice recording.
+- GitHub limits files to 100 MB (it warns above 50 MB) and sites to 1 GB. The two videos are typically 10 to 30 MB each.
+- Each update adds both videos to that repo's history again. That's fine for occasional updates. If you update often, delete and recreate the repo now and then.
+
+## Brand styles
+
+Two styles, chosen per project in [project.config.js](project.config.js) (`brand: 'nihr' | 'hsma'`). In the preview, the **Brand** dropdown (or **B**) switches the style live, and `?brand=hsma` in the address picks it on load. `npm run render -- --brand hsma` renders the other one. The rules for each are in [STYLE.md](STYLE.md).
+
+| | NIHR | HSMA |
+|---|---|---|
+| Look | Navy, white text, coral accent, flat | Dark, neon accents with glow, terminal windows |
+| Body font | Inclusive Sans | Lexend |
+| Titles | Inclusive Sans bold (Archia isn't bundled) and HSMA Display for programme wordmarks | HSMA Display, Bebas Neue headings, VT323 labels |
+| Logo | NIHR (and ARC) | HSMA, HSMA-λ |
+
+How it works:
+
+- Each brand is a folder in [src/brands/](src/brands/): `theme.js` (colours, fonts and other tokens), `devices.js` (how cards, rules, headings, terminals and so on are drawn) and `index.js`. Fonts for both are declared in [src/brands/fonts.css](src/brands/fonts.css).
+- Scenes use only token names (`theme.bg`, `theme.accent`, `theme.series[2]`...) and the helpers in [src/lib/devices.js](src/lib/devices.js), never hex values. That is what lets one scene work in both brands. The rules are in [CLAUDE.md](CLAUDE.md).
+- To add a third brand, copy a brand folder, register it in [src/brands/index.js](src/brands/index.js) and add its fonts to `fonts.css`.
+
+### NIHR toolkit images
+
+`NIHR-brand-toolkit.pptx` is a Canva export, so everything in it is a transparent PNG (there is no vector artwork). `npm run extract:nihr` copies them out, so nothing needs extracting by hand:
+
+- `assets/brands/nihr/toolkit/`: 20 logos, 120 icons (40 icons in three colourways: `navy`, `navy-coral`, `coral-white`) and 16 gradient graphic devices.
+- `reference/toolkit-contact-sheet.html`: open it to see every image with its id.
+- `src/brands/nihr/toolkit-names.js`: give icons friendly names, e.g. `school: 'icon-17'`, then use `icon(parent, 'nihr:school')`. This file is never overwritten.
+- Gradients are large (0.7 to 1.8 MB each), so git ignores them. Track the ones a project uses with `git add -f assets/brands/nihr/toolkit/gradients/gradient-03.png`, and draw them with `gradientDevice(parent, 'gradient-03')`. The guidelines allow cropping, rotating and flipping them, not recreating them.
+- Vector icons: use `icon(parent, 'school')` for a Google Material Symbol (add more with `npm run icon -- add <name>`). The approved vector set, the Archia font and the illustrations are available from the NIHR brand team.
+- The brand toolkit and guidelines are NIHR's, so they stay in `reference/`, which git ignores.
+
+### Logos
+
+Files are in `assets/brands/<brand>/logos/` and registered, with their crop boxes, in [src/lib/logos.js](src/lib/logos.js). `logo(parent, 'brand')` draws the active brand's own logo. To swap one, change its entry there.
+
+## Files
+
+- `project.config.js`: the one file to edit when starting a new animation
+- `TRANSCRIPT.md`: the readable script, with on-screen notes, production notes and the fact-check list. Its spoken text mirrors `narration.js`.
+- `src/script/`: the narration, plus parsing and hashing
+- `src/engine/`: layout (audio → times), stage (a single seekable GSAP timeline), player, captions
+- `src/scenes/`: one file per scene
+- `src/lib/`: shared drawing helpers (devices, shapes, icons, logos, animation idioms)
+- `src/brands/`: the NIHR and HSMA styles. `src/theme.js` is the live theme scenes read
+- `src/preview/` and `src/record/`: the two pages
+- `tools/`: the dev-server API plugin, align (Node + Python), status, render, and site (with `site-template.html`, the published page)
+- `audio/`: `manifest.json`, `takes/` and `timings/`. This is source material, so keep it under version control.
+- `src/music.js` and `assets/music/`: the background music setting, the track, and its licence record
+- `src/voice.js` and `tools/voice-fx.mjs`: the voice polish settings, and the ffmpeg chain that makes the copies in `.cache/voice/`

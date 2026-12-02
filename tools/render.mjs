@@ -1,0 +1,278 @@
+// npm run render                    whole animation -> out/<slug>.mp4 + out/<slug>.srt
+// npm run render -- --scene 7       one scene        -> out/<slug>-s07.mp4
+// npm run render -- --brand hsma    in the other brand's style (adds -hsma to the file name)
+// npm run render -- --from 60 --to 90
+// npm run render -- --scene 7 --audio-only   sound only, in seconds -> out/<slug>-s07.wav
+// Options: --fps 30  --out path.mp4  --browser "C:\path\to\chrome.exe"
+//          --raw-voice   use the takes as recorded, without the voice polish in src/voice.js
+//
+// Frame-perfect: every frame is seek(t) + screenshot in headless Chrome/Edge, and the
+// audio is mixed by ffmpeg at the same layout times.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { pathToFileURL } from 'node:url';
+import { createServer } from 'vite';
+import puppeteer from 'puppeteer-core';
+import ffmpegPath from 'ffmpeg-static';
+import { ROOT } from './manifest.mjs';
+
+const { toSrt } = await import(pathToFileURL(path.join(ROOT, 'src/engine/captions.js')).href);
+const { fmtTime } = await import(pathToFileURL(path.join(ROOT, 'src/engine/layout.js')).href);
+const { musicEnvelope, gainAt, loopMusic, loopPosition } = await import(pathToFileURL(path.join(ROOT, 'src/engine/music.js')).href);
+const { music } = await import(pathToFileURL(path.join(ROOT, 'src/music.js')).href);
+const { loadVoiceSettings, ensureProcessed, fxHash } = await import(pathToFileURL(path.join(ROOT, 'tools/voice-fx.mjs')).href);
+
+const { project } = await import(pathToFileURL(path.join(ROOT, 'project.config.js')).href);
+const { brands } = await import(pathToFileURL(path.join(ROOT, 'src/brands/index.js')).href);
+const args = process.argv.slice(2);
+const opt = (name, def) => {
+  const i = args.indexOf(`--${name}`);
+  return i >= 0 ? args[i + 1] : def;
+};
+const fps = Number(opt('fps', 30));
+const audioOnly = args.includes('--audio-only');
+const rawVoice = args.includes('--raw-voice');
+const dbToLin = (db) => Math.pow(10, db / 20);
+
+function findBrowser() {
+  const candidates = [
+    opt('browser'),
+    process.env.ANIM_BROWSER,
+    'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+  ].filter(Boolean);
+  const found = candidates.find((p) => fs.existsSync(p));
+  if (!found) throw new Error('No Chrome/Edge found. Pass --browser "path\\to\\chrome.exe".');
+  return found;
+}
+
+/**
+ * Write the music bed for from–to as raw 48 kHz stereo float, looped the same way as the
+ * preview (loopMusic in src/engine/music.js).
+ */
+async function writeMusicBed(src, outPath, from, to) {
+  const rate = 48000;
+  const p = spawn(ffmpegPath, ['-hide_banner', '-nostdin', '-v', 'error', '-i', src, '-f', 'f32le', '-ar', String(rate), '-ac', '2', '-'], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const chunks = [];
+  p.stdout.on('data', (d) => chunks.push(d));
+  const [code] = await once(p, 'close');
+  if (code !== 0) throw new Error(`ffmpeg could not decode ${src}`);
+  const bytes = Buffer.concat(chunks);
+  const pcm = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
+  const channels = [0, 1].map((c) => Float32Array.from({ length: pcm.length / 2 }, (_, i) => pcm[i * 2 + c]));
+  const loop = loopMusic(channels, rate, music.loop);
+  const first = Math.round(Math.max(0, from + (music.startOffset || 0)) * rate);
+  const bed = new Float32Array((Math.ceil((to - from) * rate) + 1) * 2);
+  for (let i = 0; i < bed.length / 2; i++) {
+    const at = loopPosition(first + i, Math.round(loop.loopStart * rate), Math.round(loop.loopEnd * rate));
+    bed[i * 2] = loop.channels[0][at];
+    bed[i * 2 + 1] = loop.channels[1][at];
+  }
+  fs.writeFileSync(outPath, Buffer.from(bed.buffer));
+}
+
+/** Integrated loudness and true peak of a finished file, for the summary line. */
+async function measureLoudness(file) {
+  const p = spawn(ffmpegPath, ['-hide_banner', '-nostdin', '-i', file, '-vn', '-af', 'ebur128=peak=true:framelog=quiet', '-f', 'null', '-'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  let err = '';
+  p.stderr.on('data', (d) => (err += d));
+  await once(p, 'close');
+  const last = (re) => err.match(re)?.pop()?.match(/-?[\d.]+/)?.[0];
+  const i = last(/I:\s+-?[\d.]+ LUFS/g);
+  const pk = last(/Peak:\s+-?[\d.]+ dBFS/g);
+  return i ? `${i} LUFS, true peak ${pk} dBTP` : null;
+}
+
+function run(cmd, argv, { stdin = false } = {}) {
+  const p = spawn(cmd, argv, { stdio: [stdin ? 'pipe' : 'ignore', 'ignore', 'pipe'] });
+  let err = '';
+  p.stderr.on('data', (d) => (err = (err + d).slice(-4000)));
+  const done = new Promise((resolve, reject) => {
+    p.on('error', reject);
+    p.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`ffmpeg failed (${code}):\n${err}`))));
+  });
+  return { p, done };
+}
+
+process.env.ANIM_NO_AUTOALIGN = '1';
+const server = await createServer({ root: ROOT, configFile: path.join(ROOT, 'vite.config.js'), logLevel: 'error', server: { port: 5199, strictPort: false } });
+await server.listen();
+const url = server.resolvedUrls.local[0];
+
+const browser = await puppeteer.launch({
+  executablePath: findBrowser(),
+  headless: true,
+  defaultViewport: { width: 1920, height: 1080, deviceScaleFactor: 1 },
+  args: ['--hide-scrollbars', '--force-color-profile=srgb'],
+});
+
+try {
+  const page = await browser.newPage();
+  page.on('console', (m) => m.type() === 'warn' || m.type() === 'error' ? console.log(`  [page] ${m.text()}`) : null);
+  const brand = opt('brand', project.brand);
+  if (!brands[brand]) throw new Error(`Unknown brand "${brand}". Brands: ${Object.keys(brands).join(', ')}`);
+  console.log(`Brand: ${brand}`);
+  await page.goto(`${url}?render&brand=${brand}`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.anim, { timeout: 30000 });
+  await page.evaluate(() => window.anim.ready);
+  const info = await page.evaluate(() => window.anim.info());
+
+  // Range
+  let from = 0;
+  let to = info.total;
+  let suffix = brand === project.brand ? '' : `-${brand}`;
+  const sceneArg = opt('scene');
+  if (sceneArg) {
+    const id = /^\d+$/.test(sceneArg) ? `s${sceneArg.padStart(2, '0')}` : sceneArg;
+    const sc = info.scenes.find((s) => s.id === id);
+    if (!sc) throw new Error(`No scene ${sceneArg}. Scenes: ${info.scenes.map((s) => s.id).join(', ')}`);
+    ({ start: from, end: to } = sc);
+    suffix += `-${id}`;
+  }
+  if (opt('from')) from = Number(opt('from'));
+  if (opt('to')) to = Math.min(info.total, Number(opt('to')));
+  if (opt('from') || opt('to')) suffix += `-${from.toFixed(0)}-${to.toFixed(0)}s`;
+
+  const outFile = path.resolve(ROOT, opt('out', `out/${project.slug}${suffix}${audioOnly ? '.wav' : '.mp4'}`));
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  const videoTmp = outFile.replace(/\.\w+$/, '.video.mp4');
+
+  const inRange = info.clips.filter((c) => c.end > from && c.start < to);
+  const missing = inRange.filter((c) => c.status === 'missing').map((c) => c.id);
+  const stale = inRange.filter((c) => c.status === 'stale').map((c) => c.id);
+  if (missing.length) console.log(`Not recorded (silent, estimated timing): ${missing.join(', ')}`);
+  if (stale.length) console.log(`Stale takes (wording changed): ${stale.join(', ')}`);
+  for (const w of info.warnings) console.log(`Warning: ${w}`);
+  const musicFile = music.file ? path.resolve(ROOT, music.file) : null;
+  const useMusic = !!musicFile && fs.existsSync(musicFile);
+  if (musicFile && !useMusic) console.log(`Warning: music file not found: ${music.file} (rendering without music)`);
+  if (useMusic) console.log(`Music: ${music.file}${music.credit ? ` (${music.credit})` : ''}`);
+
+  // Voice: the polished copies from .cache/voice/ (made now if needed), or the raw takes.
+  const voice = await loadVoiceSettings();
+  const useFx = !!voice.enabled && !rawVoice;
+  const withAudio = inRange.filter((c) => c.url);
+  const voiceFiles = {};
+  if (useFx && withAudio.length) process.stdout.write(`Voice: polishing ${withAudio.length} take(s) (src/voice.js, ${fxHash(voice)})… `);
+  await Promise.all(
+    withAudio.map(async (c) => {
+      voiceFiles[c.id] = useFx ? await ensureProcessed(c.id, c.file, voice) : path.join(ROOT, decodeURIComponent(c.url));
+    }),
+  );
+  if (useFx && withAudio.length) process.stdout.write('done\n');
+  else if (withAudio.length) console.log(`Voice: raw takes${rawVoice ? ' (--raw-voice)' : ' (voice polish is off in src/voice.js)'}`);
+
+  // Audio mix: the voice clips at their layout times, plus the music bed multiplied by the same
+  // ducking curve the preview uses (written as a 1 kHz gain track), then a peak limiter.
+  // `first` is the index of the first audio input (after the video, if any).
+  const dur = (to - from).toFixed(3);
+  let envFile = null;
+  let bedFile = null;
+  if (useMusic) {
+    bedFile = outFile.replace(/\.\w+$/, '.music-bed.f32');
+    await writeMusicBed(musicFile, bedFile, from, to);
+  }
+  const cleanUp = () => [envFile, bedFile].forEach((f) => f && fs.rmSync(f, { force: true }));
+  function audioGraph(first) {
+    const inputs = [];
+    const filters = [];
+    const mixIn = [];
+    let n = first;
+    if (withAudio.length) {
+      withAudio.forEach((c, k) => {
+        inputs.push('-i', voiceFiles[c.id]);
+        const skip = Math.max(0, from - c.start);
+        const delayMs = Math.round(Math.max(0, c.start - from) * 1000);
+        filters.push(`[${n++}:a]aformat=sample_rates=48000:channel_layouts=mono,atrim=start=${skip.toFixed(3)},asetpts=PTS-STARTPTS,adelay=delays=${delayMs}:all=1[a${k}]`);
+      });
+      filters.push(`${withAudio.map((_, k) => `[a${k}]`).join('')}amix=inputs=${withAudio.length}:normalize=0:duration=longest,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[voice]`);
+      mixIn.push('[voice]');
+    }
+    if (useMusic) {
+      const env = musicEnvelope({ clips: info.clips, total: info.total }, music);
+      const rateHz = 1000;
+      const samples = Math.ceil((to - from) * rateHz) + 1;
+      const gains = new Float32Array(samples);
+      for (let i = 0; i < samples; i++) gains[i] = gainAt(env, from + i / rateHz);
+      envFile = outFile.replace(/\.\w+$/, '.music-gain.f32');
+      fs.writeFileSync(envFile, Buffer.from(gains.buffer));
+      inputs.push('-f', 'f32le', '-ar', '48000', '-ac', '2', '-i', bedFile);
+      const m = n++;
+      inputs.push('-f', 'f32le', '-ar', String(rateHz), '-ac', '1', '-i', envFile);
+      const e = n++;
+      filters.push(`[${m}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[mus]`);
+      filters.push(`[${e}:a]aresample=48000,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[gain]`);
+      filters.push(`[mus][gain]amultiply[music]`);
+      mixIn.push('[music]');
+    }
+    const mix = mixIn.length > 1 ? `amix=inputs=${mixIn.length}:normalize=0:duration=longest` : 'anull';
+    // Master limiter (latency-compensated, so sync is unchanged). Skipped with --raw-voice for a plain A/B.
+    const limit = useFx && voice.master?.limit < 0 ? `,alimiter=limit=${Math.max(0.0625, dbToLin(voice.master.limit))}:level=0:latency=1:attack=5:release=50` : '';
+    filters.push(`${mixIn.join('')}${mix}${limit},apad,atrim=0:${dur},aformat=channel_layouts=stereo[aout]`);
+    return { inputs, filter: filters.join(';') };
+  }
+  const hasAudio = withAudio.length > 0 || useMusic;
+
+  const t0 = Date.now();
+  if (audioOnly) {
+    if (!hasAudio) throw new Error('No recorded audio or music in range.');
+    console.log(`Mixing audio ${fmtTime(from)}–${fmtTime(to)} -> ${path.relative(ROOT, outFile)}`);
+    const { inputs, filter } = audioGraph(0);
+    try {
+      await run(ffmpegPath, ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', filter, '-map', '[aout]', '-c:a', 'pcm_s24le', '-t', dur, outFile]).done;
+    } finally {
+      cleanUp();
+    }
+    const loud = await measureLoudness(outFile);
+    console.log(`Done in ${((Date.now() - t0) / 1000).toFixed(0)}s: ${path.relative(ROOT, outFile)}${loud ? ` · ${loud}` : ''}`);
+  } else {
+    // Video frames
+    const frames = Math.max(1, Math.round((to - from) * fps));
+    console.log(`Rendering ${fmtTime(from)}–${fmtTime(to)} (${frames} frames at ${fps} fps) -> ${path.relative(ROOT, outFile)}`);
+    const vid = run(ffmpegPath, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(fps), videoTmp], { stdin: true });
+    for (let i = 0; i < frames; i++) {
+      await page.evaluate((t) => window.anim.seek(t), from + i / fps);
+      const buf = await page.screenshot({ type: 'jpeg', quality: 95, optimizeForSpeed: true });
+      if (!vid.p.stdin.write(buf)) await once(vid.p.stdin, 'drain');
+      if (i % fps === 0 || i === frames - 1) {
+        const pct = ((i + 1) / frames) * 100;
+        const eta = ((Date.now() - t0) / (i + 1)) * (frames - i - 1) / 1000;
+        process.stdout.write(`\r  ${pct.toFixed(0).padStart(3)}%  frame ${i + 1}/${frames}  ~${Math.ceil(eta)}s left   `);
+      }
+    }
+    vid.p.stdin.end();
+    await vid.done;
+    process.stdout.write('\n');
+
+    // Mux
+    if (hasAudio) {
+      const { inputs, filter } = audioGraph(1); // input 0 is the video
+      const mux = run(ffmpegPath, ['-y', '-loglevel', 'error', '-i', videoTmp, ...inputs, '-filter_complex', filter, '-map', '0:v', '-map', '[aout]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', dur, '-movflags', '+faststart', outFile]);
+      try {
+        await mux.done;
+      } finally {
+        cleanUp();
+      }
+      fs.rmSync(videoTmp);
+    } else {
+      console.log('No recorded audio or music in range: writing a silent video.');
+      fs.renameSync(videoTmp, outFile);
+    }
+
+    const srtFile = outFile.replace(/\.\w+$/, '.srt');
+    fs.writeFileSync(srtFile, toSrt(info.captions, from, to));
+    const loud = hasAudio ? await measureLoudness(outFile) : null;
+    console.log(`Done in ${((Date.now() - t0) / 1000).toFixed(0)}s: ${path.relative(ROOT, outFile)} + ${path.relative(ROOT, srtFile)}${loud ? ` · ${loud}` : ''}`);
+  }
+} finally {
+  await browser.close();
+  await server.close();
+}

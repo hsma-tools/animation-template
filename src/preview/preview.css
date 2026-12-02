@@ -1,0 +1,51 @@
+:root {
+  color-scheme: dark;
+  --bg: #070b12;
+  --panel: #111a27;
+  --line: #24324a;
+  --ink: #e8edf5;
+  --soft: #8d9bb0;
+  --ok: #35c48a;
+  --stale: #ffb347;
+  --missing: #56647a;
+  --accent: #ff5a5a;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+
+#app { display: grid; grid-template-rows: 1fr auto auto auto; height: 100vh; }
+#stage-wrap { position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 12px; }
+#stage { width: min(100%, calc((100vh - 200px) * 16 / 9)); aspect-ratio: 16 / 9; display: block; box-shadow: 0 4px 30px #0008; }
+#caption {
+  position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%);
+  max-width: 70%; padding: 6px 14px; border-radius: 6px;
+  background: #000c; color: #fff; font-size: clamp(14px, 1.8vw, 26px); text-align: center; line-height: 1.3;
+}
+
+#script-strip { padding: 6px 16px; min-height: 52px; font-size: 17px; line-height: 1.6; color: var(--soft); border-top: 1px solid var(--line); background: var(--panel); }
+#script-strip .meta { font-size: 12px; letter-spacing: 0.04em; margin-right: 10px; color: var(--soft); }
+#script-strip .w.past { color: var(--ink); }
+#script-strip .w.now { color: #fff; background: #3d8bfd55; border-radius: 3px; }
+#script-strip .cue { font: 11px Consolas, monospace; color: #fff; background: #e0459b; border-radius: 3px; padding: 0 4px; margin: 0 3px; vertical-align: 2px; opacity: 0.55; }
+#script-strip .cue.fired { opacity: 1; }
+
+#controls { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: var(--panel); border-top: 1px solid var(--line); }
+#controls button { width: 44px; height: 36px; font-size: 18px; border-radius: 8px; border: 1px solid var(--line); background: #1b273a; color: var(--ink); cursor: pointer; }
+#time { font: 14px Consolas, monospace; min-width: 150px; }
+#scrubber { flex: 1; height: 56px; min-width: 200px; cursor: pointer; border-radius: 6px; }
+#controls select, #controls label { font-size: 14px; }
+#controls select { background: #1b273a; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 4px; max-width: 220px; }
+#controls a { color: var(--soft); font-size: 14px; }
+
+#summary { padding: 4px 16px 8px; font-size: 13px; color: var(--soft); background: var(--panel); }
+#summary .ok { color: var(--ok); }
+#summary .stale { color: var(--stale); }
+#summary .warn { color: var(--accent); }
+
+/* Render mode: exactly 1920×1080, nothing else on the page. */
+body.render #app { display: block; }
+body.render #stage-wrap { padding: 0; }
+body.render #stage { position: fixed; inset: 0; width: 1920px; height: 1080px; box-shadow: none; }
+body.render #script-strip, body.render #controls, body.render #summary, body.render #caption { display: none; }

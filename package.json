@@ -1,0 +1,28 @@
+{
+  "name": "animation-template",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Template for animations timed by recorded voice-over, with switchable NIHR and HSMA styles",
+  "scripts": {
+    "dev": "vite",
+    "align": "node tools/align.mjs",
+    "status": "node tools/status.mjs",
+    "render": "node tools/render.mjs",
+    "setup:align": "node tools/setup-align.mjs",
+    "site": "node tools/site.mjs",
+    "site:preview": "vite site --port 4174",
+    "extract:nihr": "node tools/extract-nihr-toolkit.mjs",
+    "icon": "node tools/icons.mjs"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1"
+  },
+  "devDependencies": {
+    "@material-symbols/svg-400": "^0.31.0",
+    "ffmpeg-static": "^5.3.0",
+    "fflate": "^0.8.2",
+    "puppeteer-core": "^25.19.0",
+    "vite": "^8.4.0"
+  }
+}

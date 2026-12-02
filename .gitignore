@@ -1,0 +1,19 @@
+node_modules/
+.venv/
+out/
+dist/
+site/
+.cache/
+*.tmp
+__pycache__/
+
+# The NIHR brand toolkit and brand guidelines are NIHR's: keep them local, in reference/.
+reference/
+
+# Fonts: only the files in use are tracked.
+assets/fonts/Inclusive_Sans/static/
+assets/fonts/hsma-display/build/
+
+# Extracted NIHR gradient devices are 0.7-1.8 MB each. Track only the ones a project uses:
+#   git add -f assets/brands/nihr/toolkit/gradients/gradient-03.png
+assets/brands/nihr/toolkit/gradients/*
