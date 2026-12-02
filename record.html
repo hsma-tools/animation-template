@@ -32,9 +32,10 @@
 
         <div id="take-bar">
           <button id="rec" title="Record / stop (R)">● Record <kbd>R</kbd></button>
+          <button id="redo" title="Discard this take and record again (Backspace)" disabled>↻ Again <kbd>⌫</kbd></button>
           <button id="play-take" title="Play the take (Space)" disabled>▶ Play <kbd>Space</kbd></button>
           <button id="keep" title="Keep this take (K)" disabled>✓ Keep <kbd>K</kbd></button>
-          <button id="discard" title="Discard (Esc)" disabled>✕ Discard</button>
+          <button id="discard" title="Discard (Esc)" disabled>✕ Discard <kbd>Esc</kbd></button>
           <button id="context" title="Play the animation around this clip (P)">⟲ Play in context <kbd>P</kbd></button>
           <label><input type="checkbox" id="trim" checked /> Trim silence</label>
           <label><input type="checkbox" id="level" checked /> Level-match</label>
@@ -51,7 +52,7 @@
           </div>
           <div id="mini-wrap"><svg id="mini-stage"></svg></div>
         </div>
-        <p id="keys">↑/↓ previous/next clip · N next clip needing recording · R record/stop · Space play take · K keep · P play in context · Esc discard</p>
+        <p id="keys">↑/↓ previous/next clip · N next clip needing recording · R record/stop · Backspace discard and record again · Space play take · K keep · P play in context · Esc discard</p>
       </section>
     </div>
     <script type="module" src="./src/record/main.js"></script>

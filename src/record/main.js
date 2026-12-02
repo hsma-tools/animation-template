@@ -207,19 +207,26 @@ function setPhase(p) {
   $('prompter').classList.toggle('rec', p === 'recording');
   $('play-take').disabled = !pending;
   $('keep').disabled = !pending || p === 'saving';
-  $('discard').disabled = !pending;
+  const live = p === 'recording' || p === 'countdown';
+  $('discard').disabled = !pending && !live;
+  $('redo').disabled = !(live || p === 'review');
 }
+
+// Each countdown gets a number; cancelling bumps it, so a cancelled countdown can't carry on
+// alongside a newer one.
+let attempt = 0;
 
 async function startRecording() {
   if (!node) await enableMic(localStorage.getItem('anim:mic'));
   discard();
+  const mine = ++attempt;
   setPhase('countdown');
   const cd = $('countdown');
   cd.hidden = false;
   for (const n of [3, 2, 1]) {
     cd.textContent = n;
     await new Promise((r) => setTimeout(r, 700));
-    if (phase !== 'countdown') return (cd.hidden = true);
+    if (attempt !== mine || phase !== 'countdown') return;
   }
   cd.hidden = true;
   chunks = [];
@@ -293,12 +300,25 @@ async function keep() {
 }
 
 function discard() {
+  attempt++; // cancels any countdown in progress
+  $('countdown').hidden = true;
+  capturing = false; // stop collecting audio if a recording was under way
+  chunks = [];
   takeSource?.stop();
   takeSource = null;
   if (pending) player.setOverride(clips[current].id, null);
   pending = null;
   drawWave(null);
   setPhase('idle');
+}
+
+// Throw away the take being recorded (or just recorded) and go straight back into the countdown.
+// An unkept take only exists in memory, so nothing on disk is touched.
+function recordAgain() {
+  if (phase !== 'recording' && phase !== 'review' && phase !== 'countdown') return;
+  const secs = phase === 'review' ? pending?.buffer.duration : phase === 'recording' ? chunks.reduce((a, c) => a + c.length, 0) / ctx.sampleRate : null;
+  $('take-status').textContent = secs != null ? `Discarded ${secs.toFixed(1)}s take. Again…` : 'Restarting the countdown…';
+  startRecording();
 }
 
 function playInContext() {
@@ -331,7 +351,8 @@ function drawWave(samples) {
   }
 }
 
-$('rec').onclick = () => (phase === 'recording' ? stopRecording() : phase === 'countdown' ? setPhase('idle') : startRecording());
+$('rec').onclick = () => (phase === 'recording' ? stopRecording() : phase === 'countdown' ? discard() : startRecording());
+$('redo').onclick = recordAgain;
 $('play-take').onclick = playTake;
 $('keep').onclick = keep;
 $('discard').onclick = discard;
@@ -345,7 +366,8 @@ window.addEventListener('keydown', (e) => {
   else if (k === ' ') playTake();
   else if (k === 'k') keep();
   else if (k === 'p') playInContext();
-  else if (k === 'escape') phase === 'countdown' ? setPhase('idle') : discard();
+  else if (k === 'escape') discard();
+  else if (k === 'backspace') recordAgain();
   else if (k === 'arrowdown') select(current + 1);
   else if (k === 'arrowup') select(current - 1);
   else if (k === 'n') {
