@@ -39,7 +39,10 @@ export function musicEnvelope({ clips, total }, cfg) {
 
   // Narration intervals, with short gaps merged so the music doesn't pump between clips.
   const spans = [];
-  for (const c of [...clips].sort((a, b) => a.start - b.start)) {
+  // Clips with no recording play no voice, so by default the music doesn't duck under them
+  // (cfg.duckMissing = true ducks under their estimated timing, to preview the final mix).
+  const voiced = cfg.duckMissing ? clips : clips.filter((c) => c.status !== 'missing');
+  for (const c of [...voiced].sort((a, b) => a.start - b.start)) {
     const last = spans[spans.length - 1];
     if (last && c.start - last.end < gap) last.end = Math.max(last.end, c.end);
     else spans.push({ start: c.start, end: c.end });

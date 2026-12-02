@@ -42,6 +42,7 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
   let musicBuffer = null;
   let musicEnv = [];
   let musicOn = true;
+  let duckMissing = false; // duck the music under unrecorded clips too (estimated timing)
   let musicWarning = null;
   let fxOn = voiceFx;
   const clipUrl = (c) => (fxOn && c.fxUrl) || c.url;
@@ -66,11 +67,15 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
     layout = computeLayout({ scenes, sceneModules, takes, timings });
     ({ tl, warnings } = buildStage(svg, layout, sceneModules));
     if (musicWarning) warnings = [...warnings, musicWarning];
-    musicEnv = musicTrack ? musicEnvelope(layout, musicTrack) : [];
+    updateMusicEnv();
     t = Math.min(t, layout.total);
     tl.time(t, false);
     onLayout(layout, { state, warnings });
     onFrame(t);
+  }
+
+  function updateMusicEnv() {
+    musicEnv = musicTrack && layout ? musicEnvelope(layout, { ...musicTrack, duckMissing }) : [];
   }
 
   async function loadClipBuffers() {
@@ -211,6 +216,12 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
     /** Background music on or off (preview toggle). */
     setMusic(on) {
       musicOn = on;
+      if (playing) audio.start(t, scheduled(), rate, musicNow());
+    },
+    /** Duck the music under unrecorded clips as well (preview toggle). Default: only under recorded ones. */
+    setDuckEstimated(on) {
+      duckMissing = on;
+      updateMusicEnv();
       if (playing) audio.start(t, scheduled(), rate, musicNow());
     },
     get hasMusic() {

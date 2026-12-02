@@ -226,6 +226,7 @@ if (!renderMode) {
   $('rate').onchange = (e) => player.setRate(Number(e.target.value));
   $('cc').onchange = () => updateCaption(player.time);
   $('music').onchange = (e) => player.setMusic(e.target.checked);
+  $('duck-est').onchange = (e) => player.setDuckEstimated(e.target.checked);
   const setVoiceFx = (on) => player.setVoiceFx(on).then(() => player.layout && summarise(player.layout, player.warnings));
   $('voicefx').onchange = (e) => setVoiceFx(e.target.checked);
 

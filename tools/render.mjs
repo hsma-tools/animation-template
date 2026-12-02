@@ -173,7 +173,7 @@ try {
       mixIn.push('[voice]');
     }
     if (useMusic) {
-      const env = musicEnvelope({ clips: info.clips, total: info.total }, music);
+      const env = musicEnvelope({ clips: info.clips, total: info.total }, { ...music, duckMissing: process.argv.includes('--duck-estimated') });
       const rateHz = 1000;
       const samples = Math.ceil((to - from) * rateHz) + 1;
       const gains = new Float32Array(samples);
