@@ -19,9 +19,11 @@ This skill does stage 2 only, then stops. The script must already be approved.
 Read `formats` in `project.config.js`. If it is only `['landscape']` (or missing) and the user hasn't said, ask
 once, in the stage's reply rather than by stopping: "Will this animation also need a vertical 9:16 version for
 social media? It costs a second layout per scene; adding it later is safe but means revisiting every scene."
-Don't change `formats` yourself unless the user says yes. If they say yes, add `'portrait'` to it, and ask where
-it will be watched: on TikTok, Reels or Shorts (`portraitLayout` stays `'social'`, the default, leaving room for the
-app's text and buttons), or with nothing laid over it, such as a website or LinkedIn (`portraitLayout: 'centred'`).
+Don't change `formats` yourself unless the user says yes. If they say yes, add `'portrait'` to it, and ask
+where it will be watched, and set `portraitLayout` from the answer: on TikTok, Reels or Shorts, `'social'` (the
+default, leaving room for the app's text and buttons); with nothing laid over it, such as a website or LinkedIn,
+`'centred'`; both, `['social', 'centred']` (one vertical video of each; list first the one to preview and render by
+default). One `buildPortrait` per scene serves every layout.
 Then plan a portrait composition for each scene as well (step 3), following "Vertical version" in STYLE.md.
 
 ## 3. For each scene

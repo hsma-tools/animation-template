@@ -53,14 +53,15 @@ console.log(`Runtime: ${fmtTime(layout.total)}${count('ok') + count('stale') < r
 
 // Formats: only when the project ships something other than landscape alone. Each scene needs a build per format
 // (build for landscape, buildPortrait for portrait); without one it is shown scaled from its other build.
-const { FORMATS, projectFormats, missingBuilds, projectPortraitLayout } = await import(pathToFileURL(path.join(ROOT, 'src/formats.js')).href);
+const { FORMATS, projectFormats, missingBuilds, projectPortraitLayouts } = await import(pathToFileURL(path.join(ROOT, 'src/formats.js')).href);
 const formats = projectFormats(project);
 if (formats.length > 1 || formats[0] !== 'landscape') {
   const parts = formats.map((f) => {
     const missing = missingBuilds(scenes, sceneModules, f);
     return `${f} builds ${scenes.length - missing.length}/${scenes.length}` + (missing.length ? color(33, ` (${FORMATS[f].fallback}: ${missing.join(', ')})`) : '');
   });
-  const names = formats.map((f) => (f === 'portrait' ? `portrait (${projectPortraitLayout(project)} layout)` : f));
+  const layouts = projectPortraitLayouts(project);
+  const names = formats.map((f) => (f === 'portrait' ? `portrait (${layouts.join(' and ')} layout${layouts.length > 1 ? 's' : ''})` : f));
   console.log(`Formats: ${names.join(', ')} · ${parts.join(' · ')}`);
 }
 

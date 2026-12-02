@@ -26,7 +26,7 @@ let lastStripKey = '';
 const formats = projectFormats(project);
 const startFormat = FORMATS[params.get('format')] ? params.get('format') : formats[0];
 const startCaptions = { on: true, off: false }[params.get('captions')] ?? null;
-// Portrait layout: ?layout= (social or centred), else the project's portraitLayout.
+// Portrait layout: ?layout= (social or centred), else the first in the project's portraitLayout.
 const projectLayout = projectPortraitLayout(project);
 const startLayout = PORTRAIT_LAYOUTS[params.get('layout')] ? params.get('layout') : projectLayout;
 function applyFormatCss(name) {

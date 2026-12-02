@@ -45,7 +45,7 @@ export const FORMATS = {
   },
 };
 
-// How the vertical frame is used, chosen by portraitLayout in project.config.js. The content area is the same width in
+// How the vertical frame is used, chosen by portraitLayout in project.config.js (one, or a list to ship both). The content area is the same width in
 // both and taller in the centred layout, so a buildPortrait places things from ctx.frame.content and spreads them
 // down its height (stack() in src/lib/stack.js), never from fixed y values.
 //   label     how the preview's Format menu names it
@@ -92,11 +92,20 @@ export function setPortraitLayout(name) {
   return p;
 }
 
-/** The project's portrait layout, from project.config.js portraitLayout. Default: social. */
+/**
+ * The portrait layouts a project ships, in order (the first is its default), from project.config.js portraitLayout:
+ * one name, or a list such as ['social', 'centred'] for a version of each. Default: ['social'].
+ */
+export function projectPortraitLayouts(project) {
+  const v = project?.portraitLayout;
+  const list = Array.isArray(v) ? (v.length ? v : ['social']) : [v ?? 'social'];
+  for (const name of list) if (!PORTRAIT_LAYOUTS[name]) throw new Error(`Unknown portraitLayout "${name}" in project.config.js. Layouts: ${PORTRAIT_LAYOUT_NAMES.join(', ')}`);
+  return [...new Set(list)];
+}
+
+/** The project's default portrait layout: the first in project.config.js portraitLayout. Default: social. */
 export function projectPortraitLayout(project) {
-  const name = project?.portraitLayout ?? 'social';
-  if (!PORTRAIT_LAYOUTS[name]) throw new Error(`Unknown portraitLayout "${name}" in project.config.js. Layouts: ${PORTRAIT_LAYOUT_NAMES.join(', ')}`);
-  return name;
+  return projectPortraitLayouts(project)[0];
 }
 
 setPortraitLayout('social');

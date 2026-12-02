@@ -31,9 +31,11 @@ build-scenes writes both builds from the start.
    version"), item 6 of "When asked to change the animation" in CLAUDE.md, every scene in `src/scenes/` that
    `narration.js` uses, and the `On screen:` lines in TRANSCRIPT.md.
 3. **Turn it on.** Add the new format to `formats`, after the existing one. The first entry stays the project's
-   default for the preview and `npm run render`; change the order only if the user asks. For portrait, ask (in the
-   plan's reply, not by stopping) where it will be watched, unless `portraitLayout` is already set: TikTok, Reels or
-   Shorts keep the default `'social'`; with nothing laid over it (a website, LinkedIn), set `portraitLayout: 'centred'`.
+   default for the preview and `npm run render`; change the order only if the user asks. For portrait, unless
+   `portraitLayout` is already set, ask (in the plan's reply, not by stopping) where it will be watched, and set `portraitLayout` from the answer: on TikTok, Reels or Shorts, `'social'` (the
+   default, leaving room for the app's text and buttons); with nothing laid over it, such as a website or LinkedIn,
+   `'centred'`; both, `['social', 'centred']` (one vertical video of each; list first the one to preview and render by
+   default). One `buildPortrait` per scene serves every layout.
 4. **Baseline.** Take stills of the existing format and copy them aside, before editing any scene:
    ```
    npm run frames -- --scene all --format <existing>
@@ -86,7 +88,9 @@ how it rearranges, anything dropped or scaled, any cue to add.
    npm run frames -- --scene N --format <new> --brand demo --bg single
    npm run frames -- --scene N --format <new>
    ```
-   In portrait the contact sheets draw the safe area (pink) and the content area (blue) over each still. Fix
+   In portrait the contact sheets draw the safe area (pink) and the content area (blue) over each still, and
+   `npm run frames` takes every layout in `portraitLayout` (`<brand>-<bg>-portrait-centred.png` for any but the
+   first). Even with one layout listed, look at the other once with `--layout`: the build should fill both. Fix
    what you see before moving on to the next scene.
 
 ## 4. Check
@@ -98,14 +102,18 @@ how it rearranges, anything dropped or scaled, any cue to add.
    ```
    No output means identical. A difference means a refactor changed something: compare the two stills, find it
    (usually a reordered element, a changed `transform` string, or a default that moved) and fix it.
-2. **The check-scene skill** on each scene, in the new format, in every brand and both background modes.
+2. **The check-scene skill** on each scene, in the new format, in every brand and both background modes, and in
+   portrait in every layout the project lists.
 3. **`npm run status`:** no scene letterboxed or pillarboxed in a format the project ships.
-4. To see the motion, render one scene: `npm run render -- --scene N --format <new>`. Never the whole video.
+4. To see the motion, render one scene: `npm run render -- --scene N --format <new>`, and with two portrait
+   layouts once more with `--layout <the second>`. Never the whole video.
 
 ## 5. Report and stop
 Reply with, per scene: how it was rearranged, anything dropped, scaled or added (cues), and the check-scene
 result. Then: the existing format's stills are identical to before (how many), the paths of the new contact
-sheets, and how to compare the two versions: `npm run dev`, then **F** swaps format and **S** shows the safe area.
+sheets (each layout's, with two), and how to compare the versions: `npm run dev`, then **F** cycles the formats and
+portrait layouts and **S** shows the safe area. With two layouts, say that each video is a render of its own
+(`--layout`).
 Delete `out/frames-baseline/` once the comparison is done. Don't commit.
 
 **Then end your turn** for review. Later tweaks to a scene's look go into both builds (build-scenes skill).

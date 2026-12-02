@@ -4,14 +4,15 @@
 // npm run frames -- --scene 2 --format portrait   the vertical version only
 // Options: --brand <name>[,<name>]|all (default all: every installed brand)  --bg single,dark,mixed (default: the project's mode + mixed)
 //          --format landscape,portrait (default: the formats in project.config.js)
-//          --layout social|centred (portrait: default the project's portraitLayout; another adds -<layout> to the names)
+//          --layout social,centred (portrait: default every layout in the project's portraitLayout; any but the
+//          first adds -<layout> to the names)
 //          --music <file name in assets/music/>|none (default: the track in src/music.js; a scene that shows its credit follows it)
 //          --browser "C:\path\to\chrome.exe"
 //
 // For checking a scene without rendering a video: one still a little after each cue fires (once its
-// animation has settled), and one near the end of the scene. Writes, for each scene, brand, mode and format:
-//   out/frames/<scene>/<brand>-<bg>[-portrait]/<nn>-<cue>.png   full-size stills
-//   out/frames/<scene>/<brand>-<bg>[-portrait].png              a labelled contact sheet of them
+// animation has settled), and one near the end of the scene. Writes, for each scene, brand, mode, format and layout:
+//   out/frames/<scene>/<brand>-<bg>[-portrait[-<layout>]]/<nn>-<cue>.png   full-size stills
+//   out/frames/<scene>/<brand>-<bg>[-portrait[-<layout>]].png              a labelled contact sheet of them
 // Uses the same render page as `npm run render`, so a still matches the rendered frame exactly. The portrait contact
 // sheet draws the safe area (pink) and the content area (blue) over each still, and in the social layout shades what
 // the app lays over the picture; the stills themselves are clean.
@@ -29,7 +30,7 @@ const END_GAP = 0.8; // the closing still, this long before the scene ends
 const { project } = await import(pathToFileURL(path.join(ROOT, 'project.config.js')).href);
 const { brands, BG_MODES, unknownBrand } = await import(pathToFileURL(path.join(ROOT, 'src/brands/index.js')).href);
 const { fmtTime } = await import(pathToFileURL(path.join(ROOT, 'src/engine/layout.js')).href);
-const { FORMATS, FORMAT_NAMES, projectFormats, PORTRAIT_LAYOUTS, PORTRAIT_LAYOUT_NAMES, projectPortraitLayout, setPortraitLayout } = await import(pathToFileURL(path.join(ROOT, 'src/formats.js')).href);
+const { FORMATS, FORMAT_NAMES, projectFormats, PORTRAIT_LAYOUTS, PORTRAIT_LAYOUT_NAMES, projectPortraitLayouts, setPortraitLayout } = await import(pathToFileURL(path.join(ROOT, 'src/formats.js')).href);
 
 const args = process.argv.slice(2);
 const opt = (name, def) => {
@@ -51,13 +52,14 @@ const bgList = opt('bg') ? list(opt('bg')) : [...new Set([projectBg, 'mixed'])];
 for (const m of bgList) if (!BG_MODES.includes(m)) throw new Error(`Unknown background mode "${m}". Modes: ${BG_MODES.join(', ')}`);
 const formatList = opt('format') ? list(opt('format')) : projectFormats(project);
 for (const f of formatList) if (!FORMATS[f]) throw new Error(`Unknown format "${f}". Formats: ${FORMAT_NAMES.join(', ')}`);
-const projectLayout = projectPortraitLayout(project);
-const portraitLayout = opt('layout', projectLayout);
-if (!PORTRAIT_LAYOUTS[portraitLayout]) throw new Error(`Unknown layout "${portraitLayout}". Layouts: ${PORTRAIT_LAYOUT_NAMES.join(', ')}`);
-setPortraitLayout(portraitLayout); // for the guides drawn on the contact sheets
-/** The variant's name in out/frames/: landscape keeps the plain <brand>-<bg>; a portrait layout other than the project's adds its name. */
-const variant = (brand, bg, format) =>
-  `${brand}-${bg}${format === 'landscape' ? '' : `-${format}`}${format === 'portrait' && portraitLayout !== projectLayout ? `-${portraitLayout}` : ''}`;
+const projectLayout = projectPortraitLayouts(project)[0];
+const layoutList = opt('layout') ? list(opt('layout')) : projectPortraitLayouts(project);
+for (const l of layoutList) if (!PORTRAIT_LAYOUTS[l]) throw new Error(`Unknown layout "${l}". Layouts: ${PORTRAIT_LAYOUT_NAMES.join(', ')}`);
+/** Each format to take, with its layout: portrait once per layout. */
+const versions = formatList.flatMap((format) => (format === 'portrait' ? layoutList.map((layout) => ({ format, layout })) : [{ format, layout: null }]));
+/** The variant's name in out/frames/: landscape keeps the plain <brand>-<bg>; a portrait layout other than the project's first adds its name. */
+const variant = (brand, bg, format, layout) =>
+  `${brand}-${bg}${format === 'landscape' ? '' : `-${format}`}${layout && layout !== projectLayout ? `-${layout}` : ''}`;
 
 /** Contact sheet layout per format: cell size and columns. */
 const SHEET = {
@@ -109,8 +111,9 @@ const renderer = await startRenderer({ browserPath: opt('browser') });
 const sheets = [];
 try {
   for (const brand of brandList) {
-    for (const bg of bgList) for (const format of formatList) {
-      const page = await openRenderPage(renderer, { brand, bg, music: opt('music'), format, portraitLayout: format === 'portrait' ? portraitLayout : null });
+    for (const bg of bgList) for (const { format, layout } of versions) {
+      if (layout) setPortraitLayout(layout); // for the guides drawn on the contact sheets
+      const page = await openRenderPage(renderer, { brand, bg, music: opt('music'), format, portraitLayout: layout });
       const info = await page.evaluate(() => window.anim.info());
       const wanted =
         sceneArg === 'all'
@@ -121,10 +124,10 @@ try {
               if (!sc) throw new Error(`No scene ${a}. Scenes: ${info.scenes.map((s) => s.id).join(', ')}`);
               return sc;
             });
-      if (brand === brandList[0] && bg === bgList[0]) for (const w of info.warnings) console.log(`Warning (${format}): ${w}`);
+      if (brand === brandList[0] && bg === bgList[0] && (!layout || layout === layoutList[0])) for (const w of info.warnings) console.log(`Warning (${format}): ${w}`);
 
       for (const scene of wanted) {
-        const dir = path.join(ROOT, 'out/frames', scene.id, variant(brand, bg, format));
+        const dir = path.join(ROOT, 'out/frames', scene.id, variant(brand, bg, format, layout));
         fs.rmSync(dir, { recursive: true, force: true }); // out/ is generated; only this variant's old stills go
         fs.mkdirSync(dir, { recursive: true });
         const shots = shotsFor(scene, info.cues);
@@ -136,13 +139,13 @@ try {
         const sheetPage = await renderer.browser.newPage();
         const { cw, cols } = SHEET[format];
         await sheetPage.setViewport({ width: cols * cw + (cols - 1) * 16 + 48, height: 600 });
-        const fmtLabel = format === 'landscape' ? '' : ` · ${FORMATS[format].label}${format === 'portrait' ? ` · ${PORTRAIT_LAYOUTS[portraitLayout].label}` : ''}`;
+        const fmtLabel = format === 'landscape' ? '' : ` · ${FORMATS[format].label}${layout ? ` · ${PORTRAIT_LAYOUTS[layout].label}` : ''}`;
         await sheetPage.setContent(sheetHtml(`${scene.id} ${scene.title} · ${brand} · bg ${bg}${fmtLabel}`, shots, format), { waitUntil: 'load' });
-        const sheet = path.join(ROOT, 'out/frames', scene.id, `${variant(brand, bg, format)}.png`);
+        const sheet = path.join(ROOT, 'out/frames', scene.id, `${variant(brand, bg, format, layout)}.png`);
         await sheetPage.screenshot({ path: sheet, fullPage: true });
         await sheetPage.close();
         sheets.push(path.relative(ROOT, sheet));
-        console.log(`${scene.id} ${brand} bg ${bg}${format === 'landscape' ? '' : ` ${format}`}: ${shots.length} stills -> ${path.relative(ROOT, sheet)}`);
+        console.log(`${scene.id} ${brand} bg ${bg}${format === 'landscape' ? '' : ` ${format}`}${layout ? ` ${layout}` : ''}: ${shots.length} stills -> ${path.relative(ROOT, sheet)}`);
       }
       await page.close();
     }

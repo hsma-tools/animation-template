@@ -17,7 +17,8 @@ For each scene it writes one contact sheet per brand and mode, `out/frames/<scen
 (one still after each cue settles, plus one near the end), and the full-size stills in folders beside
 them. With a vertical version there is also `<brand>-<bg>-portrait.png` per brand and mode, with the safe
 area (pink) and content area (blue) drawn over each still, and in the `social` layout the parts the app covers
-shaded. Note any "Warning:" lines (unknown cues, and
+shaded. When `portraitLayout` lists two layouts, each is taken: the second's sheets end `-portrait-<layout>.png`
+(`--layout` narrows it). Note any "Warning:" lines (unknown cues, and
 "no portrait build (letterboxed)" or "no landscape build (pillarboxed)").
 
 ## 2. Look at every contact sheet
@@ -51,6 +52,6 @@ Search `src/scenes/<file>` for things the CLAUDE.md rules forbid:
 - in brand code: 1920 or 1080 written out instead of `W` and `H`.
 
 ## 4. Report
-Say what was checked (scenes × brands × modes, × formats with a vertical version) and either "no issues" or each issue with the
+Say what was checked (scenes × brands × modes, × formats and portrait layouts with a vertical version) and either "no issues" or each issue with the
 still it shows in and the fix. When this runs inside build-scenes, fix the issues and check again
 before reporting.

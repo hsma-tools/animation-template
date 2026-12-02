@@ -37,7 +37,7 @@ Which scenes: the ones named, otherwise every scene still made with `placeholder
 
 ## 3. Report and stop
 Run `npm run status`. Then reply with, per scene: what it shows, any cues or holds added, the
-check-scene result (brands × modes, and formats if there is a vertical version, checked; issues fixed), and the paths of the contact sheets
+check-scene result (brands × modes, and formats and portrait layouts if there is a vertical version, checked; issues fixed), and the paths of the contact sheets
 in `out/frames/` for the user to look at too. Mention runtime changes from new holds.
 
 **Then end your turn** for review. Tweak requests that follow are handled with this skill again,
