@@ -15,8 +15,11 @@ assets/fonts/Inclusive_Sans/static/
 
 # Music tracks are not committed: stock-music licences (Pixabay's included) forbid passing the file on
 # as it is, and a repo may be made public. Each project downloads its own; see assets/music/README.md.
+# The one exception is the sample track, which is CC BY 4.0 (redistribution allowed with the credit in
+# assets/music/README.md), so the template and a Codespace have music out of the box.
 assets/music/*
 !assets/music/README.md
+!assets/music/shane-ivers-spark-of-inspiration.mp3
 
 # Written by tools/brand-pack.mjs: it depends on whether the brand pack (brands/) is installed on this machine.
 src/brands/pack.generated.js

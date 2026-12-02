@@ -1,11 +1,28 @@
 # Background music: licence record
 
-The audio files in this folder are **not in git** (see `.gitignore`). Stock-music licences, Pixabay's included, forbid passing a track on as it is, and this repository may be made public. Download the tracks yourself; the links are below. Tracks used by an earlier project can also be copied from that project's `assets/music/`.
+The audio files in this folder are **not in git** (see `.gitignore`), apart from the sample track below. Stock-music licences, Pixabay's included, forbid passing a track on as it is, and this repository may be made public. Download the tracks yourself; the links are below. Tracks used by an earlier project can also be copied from that project's `assets/music/`.
 
 Keep a note here of every track the animation uses, so the credit and licence can be checked later.
 Save a copy or screenshot of the licence page as well, because licence terms on stock sites change.
 
-## Calm Background (the default)
+## Spark Of Inspiration (the sample track, and the default; in git)
+
+| | |
+|---|---|
+| File | `assets/music/shane-ivers-spark-of-inspiration.mp3` |
+| Track title | Spark Of Inspiration (2:46) |
+| Artist | Shane Ivers, https://www.silvermansound.com |
+| Source URL | https://www.chosic.com/free-music/all/ (Chosic hosts it for the artist) |
+| Licence | Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ |
+| Downloaded on | 2026-12-02 |
+| Credit required? | yes |
+| Credit line (exact wording) | as given by the artist: "Music: Spark Of Inspiration by Shane Ivers - https://www.silvermansound.com. Licensed under Creative Commons Attribution 4.0 International License, https://creativecommons.org/licenses/by/4.0/". Chosic also asks for "Music promoted by https://www.chosic.com/free-music/all/", which is a courtesy, not a licence term. Set as `credit` in `src/music.js`. |
+| Changes | Re-encoded from 320 kbps to 128 kbps for the repository. In a video it is also faded, ducked and possibly looped: CC BY 4.0 treats music synced to video as an adaptation, so the credit says it was edited. |
+| Restrictions | none beyond the credit. The file may be redistributed (that is why it can be in git), commercially too, as long as the credit and the licence link go with it. |
+
+The credit must go wherever a video using this track is published: `npm run site` puts it on the page, and anywhere else (a YouTube description, an end card, slides) needs it added by hand. To use another track, see "Template for a new track" below; the sample can then be deleted from the project.
+
+## Calm Background
 
 | | |
 |---|---|

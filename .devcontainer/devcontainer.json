@@ -1,0 +1,33 @@
+// GitHub Codespaces / Dev Containers: everything the template needs, with nothing installed locally.
+// Debian (bookworm) on purpose: its chromium package is a real binary at /usr/bin/chromium, which
+// tools/browser.mjs finds by itself. On Ubuntu, Chromium is a snap and won't run in a container.
+{
+  "name": "Animation template",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22-bookworm",
+  "features": {
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+  },
+  // Chromium (for npm run frames / render), Python venv support (for npm run setup:align), then the
+  // npm packages (including the Linux ffmpeg) and the local Whisper for word timing.
+  "onCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends chromium python3-venv && npm ci && npm run setup:align",
+  // Start the preview every time the Codespace is opened; port 5173 then opens in a browser tab.
+  "postAttachCommand": "npm run dev",
+  "containerEnv": {
+    // Chromium's sandbox can't start inside the container. Read by tools/browser.mjs.
+    "ANIM_BROWSER_NO_SANDBOX": "1"
+  },
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    // A real browser tab rather than VS Code's Simple Browser, so /record.html can use the microphone.
+    "5173": { "label": "Preview", "onAutoForward": "openBrowser" },
+    "4174": { "label": "Site preview", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["anthropic.claude-code"]
+    },
+    "codespaces": {
+      "openFiles": ["README.md"]
+    }
+  }
+}

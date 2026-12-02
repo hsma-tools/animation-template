@@ -19,6 +19,20 @@ This template adapts that workflow, keeping the human review points and the huma
 4. **Review and tweak.** The work pauses so the human can adjust the visuals and the style.
 5. **Recording.** The human records the narration themselves, in `/record.html`. The recorded voice-over sets the timing. Hearing the words aloud often prompts further changes to the script, and changes continue while recording. A clip whose words change shows as stale and needs re-recording, while moving a cue doesn't. Recordings made in other software also work: drop the file into `audio/takes/<clip-id>/`.
 
+## Try it in your browser
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/hsma-tools/animation-template?quickstart=1)
+
+A GitHub Codespace runs the whole template in the cloud, so there's nothing to install. All you need is a GitHub account.
+
+- The first start takes a few minutes while Chromium, the npm packages and the word-timing tool install. After that the preview opens in a new browser tab, and the record page is at `/record.html` on the same address. Allow the microphone when the browser asks.
+- Claude Code is installed. Run `claude` in the terminal, or use the Claude panel, and sign in with your own account. Then try `/script`.
+- Only the two demo brands are available. If you can read the brand pack, `git submodule update --init brands` adds it.
+- The sample music track plays under the preview. Its credit is in [assets/music/README.md](assets/music/README.md).
+- `npm run frames` runs at a normal speed. `npm run render` is slow on the default 2-core machine.
+- A Codespace uses your personal free monthly allowance of Codespaces hours, so stop it when you're not using it (it also stops by itself after a while) and delete it when you're done.
+- Your work exists only inside the Codespace until you push it. To keep a project, start from **Use this template → Open in a codespace**, which lets you publish it to a repository of your own later. Or create your repository first and open a Codespace on it.
+
 ## Start a new animation
 
 1. On GitHub, use this repository as a template (**Use this template → Create a new repository**), then clone it.
@@ -31,6 +45,8 @@ This template adapts that workflow, keeping the human review points and the huma
 `npm run dev` shows the demo straight away, with estimated timing and no recordings. The demo has eight scenes, including people, a queue, a call, a quote and a list.
 
 ## Setup (once)
+
+A Codespace (see [Try it in your browser](#try-it-in-your-browser)) runs these for you.
 
 ```
 npm install
@@ -90,7 +106,7 @@ One music track can play under the whole animation. It loops if it is shorter th
 2. Record the licence in [assets/music/README.md](assets/music/README.md). If the licence needs a credit, put it in `credit` too: `npm run status` and `npm run render` print it, and `npm run site` adds it to the page.
 3. To make it the default, set `file` in [src/music.js](src/music.js), e.g. `'assets/music/bed.mp3'`. The volume levels, fade times and ducking speed are set in the same file.
 
-The template expects two Pixabay tracks, recorded in [assets/music/README.md](assets/music/README.md) with their download links: "Calm Background" (the default) and "Upbeat - Upbeat Music".
+The template comes with one sample track, the default: "Spark Of Inspiration" by Shane Ivers, under CC BY 4.0. Unlike most stock music it may be redistributed, so it is in git, and the template (and a Codespace) has music out of the box. **It needs a credit wherever the video is published.** `npm run site` adds it to the page, but a video posted anywhere else needs the credit added by hand (it is in [assets/music/README.md](assets/music/README.md)). For a project of your own, you may prefer a track that needs no credit. [assets/music/README.md](assets/music/README.md) also records two Pixabay tracks with their download links: "Calm Background" and "Upbeat - Upbeat Music".
 
 **Choosing a track.** Every audio file in `assets/music/` can be picked:
 
@@ -107,7 +123,7 @@ In the preview, the **♪ Music** checkbox (or **M**) mutes the music. Music is 
 
 [Pixabay Music](https://pixabay.com/music/) is a good source: tracks are free to use, including commercially, and no credit is required (see the [Pixabay Content License summary](https://pixabay.com/service/license-summary/)). The licence does forbid distributing a track "on a standalone basis", that is, "in substantially the same form" as it is on Pixabay. Mixed into the finished video is fine. A raw MP3 in a public repository, or one that may become public, is not.
 
-That is why everything in `assets/music/` except its README is gitignored. Each project downloads its tracks itself and records them in [assets/music/README.md](assets/music/README.md). Treat tracks from other sites the same way: check their terms before committing a file.
+That is why everything in `assets/music/` except its README and the CC BY sample track is gitignored. Each project downloads its tracks itself and records them in [assets/music/README.md](assets/music/README.md). Treat tracks from other sites the same way: check their terms before committing a file.
 
 Where to find royalty-free music (always check the licence page of the specific track, since terms vary and change):
 
@@ -245,7 +261,7 @@ The code and documentation are under the [MIT licence](LICENSE). Some files in t
 - **Fonts** in `assets/fonts/` (Inclusive Sans, Lexend, Outfit, Bebas Neue, VT323) are under the SIL Open Font License; each folder holds its `OFL.txt`.
 - **Material Symbols** icons (`src/brands/icons/material.js`) are Google's, under the Apache License 2.0.
 - **A brand pack** in `brands/`, if a project has one, is not part of this repository and keeps its own terms.
-- **Music** is never in the repository; each track keeps its own licence (see [Background music](#background-music)).
+- **Music**: the sample track, `assets/music/shane-ivers-spark-of-inspiration.mp3` ("Spark Of Inspiration" by Shane Ivers, https://www.silvermansound.com), is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and needs its credit wherever it is used. No other music is in the repository; each track keeps its own licence (see [Background music](#background-music)).
 
 ## Files
 

@@ -36,7 +36,8 @@ export async function startRenderer({ browserPath } = {}) {
       executablePath: findBrowser(browserPath),
       headless: true,
       defaultViewport: { width: 1920, height: 1080, deviceScaleFactor: 1 },
-      args: ['--hide-scrollbars', '--force-color-profile=srgb'],
+      // ANIM_BROWSER_NO_SANDBOX: for containers (such as Codespaces), where Chromium's sandbox can't start.
+      args: ['--hide-scrollbars', '--force-color-profile=srgb', ...(process.env.ANIM_BROWSER_NO_SANDBOX ? ['--no-sandbox'] : [])],
     });
   } catch (e) {
     await server.close();

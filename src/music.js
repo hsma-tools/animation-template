@@ -7,11 +7,11 @@
 // Settings that differ per track (loop points, level, credit…) go in `tracks`, keyed by file name;
 // anything not set there comes from `music`.
 //
-// The audio files are not committed (see .gitignore): record each one's licence and credit in
-// assets/music/README.md.
+// The audio files are not committed (see .gitignore), apart from the CC BY sample track: record each
+// one's licence and credit in assets/music/README.md.
 
 export const music = {
-  file: 'assets/music/atlasaudio-calm-background-625753.mp3', // the default track. null = no music
+  file: 'assets/music/shane-ivers-spark-of-inspiration.mp3', // the default track. null = no music
   level: -10, // dB, in pauses and scene gaps (was -14 before the voice polish raised the voice ~4 dB)
   underVoice: -20, // dB, while narration plays (was -24)
   attack: 0.4, // s, the dip finishes as a clip starts
@@ -30,6 +30,12 @@ export const music = {
 
 /** Per-track settings, keyed by file name in assets/music/. Any key of `music` can be overridden. */
 export const tracks = {
+  // The sample track, in git. CC BY 4.0: the credit must go with every video that uses it, and it must say
+  // the track was changed (the licence counts music synced to video as an adaptation).
+  'shane-ivers-spark-of-inspiration.mp3': {
+    credit:
+      '"Spark Of Inspiration" by Shane Ivers (https://www.silvermansound.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Edited and mixed under the narration.',
+  },
   // "Calm Background" by AtlasAudio (Pixabay). Repeats exactly every 80 s at these points.
   'atlasaudio-calm-background-625753.mp3': { loop: { start: 26.5, end: 110.5, crossfade: 4 } },
   // "Upbeat - Upbeat Music" by NastelBom (Pixabay). Loop points not chosen yet: repeats the whole file.
