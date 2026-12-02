@@ -29,7 +29,7 @@ export const scenes = [
     clips: [
       {
         id: 's02-c1',
-        text: `[[write]]Write the script, and mark where the pictures should appear. [[record]]Record each clip in your own voice. [[play]]The animation then follows what you recorded.`,
+        text: `[[write]]Write the script, and [[mark]]mark where the pictures should appear. [[record]]Record each clip in your own voice. [[play]]The animation then follows what you recorded.`,
       },
       {
         id: 's02-c2',

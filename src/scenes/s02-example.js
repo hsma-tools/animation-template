@@ -1,12 +1,17 @@
 // Scene 2: How it works. Three cards (series colours), a terminal and a row of colour dots.
 // Shows cards, rules, nodes, labels and the terminal device, all brand-aware.
+// Each card acts out its step while it is spoken: lines of script are typed and a cue marker drops in; a record
+// light pulses while a waveform builds; a progress bar plays through.
 
 import gsap from 'gsap';
-import { group, text, centre } from '../engine/svg.js';
+import { el, group, text, centre } from '../engine/svg.js';
 import { theme } from '../theme.js';
 import { card, label, node, terminal, rule } from '../lib/devices.js';
-import { fadeIn, popIn } from '../lib/anim.js';
+import { fadeIn, popIn, fadeOut } from '../lib/anim.js';
 import { icon } from '../lib/icons.js';
+import { waveform } from '../lib/shapes.js';
+
+const STRIP_Y = 115; // the animated strip under each card's label
 
 export default {
   background: 'calm', // a reading moment: cards, a terminal, a row of dots
@@ -14,22 +19,100 @@ export default {
   holds: { brands: 2.0 },
   tail: 0.6,
 
-  build({ root, tl, cue }) {
+  build({ root, tl, cue, clip }) {
     const steps = [
       { cue: 'write', word: 'Write', note: 'the script', icon: 'description' },
       { cue: 'record', word: 'Record', note: 'your voice', icon: 'mic' },
       { cue: 'play', word: 'Play', note: 'the result', icon: 'check_circle' },
     ];
-    steps.forEach((s, i) => {
-      const pos = group(root, { transform: `translate(${480 + i * 480}, 330)` });
+    const cards = steps.map((s, i) => {
+      const pos = group(root, { transform: `translate(${480 + i * 480}, 320)` });
       const g = group(pos);
-      card(g, { w: 400, h: 280, accent: theme.series[i] });
-      const ic = group(g, { transform: 'translate(0, -50)' });
+      card(g, { w: 400, h: 340, accent: theme.series[i] });
+      const ic = group(g, { transform: 'translate(0, -90)' });
       icon(ic, s.icon, { size: 96, color: theme.series[i] });
-      text(g, s.word, { y: 40, size: 48, fill: theme.ink, 'font-weight': 700 });
-      label(g, s.note, { y: 100, size: 30 });
+      text(g, s.word, { y: 5, size: 48, fill: theme.ink, 'font-weight': 700 });
+      label(g, s.note, { y: 58, size: 30 });
       popIn(tl, g, cue(s.cue), { from: 0.85 });
+      return g;
     });
+
+    const tW = cue('write');
+    const tM = cue('mark');
+    const tR = cue('record');
+    const tP = cue('play');
+    const tEnd = clip('s02-c1')?.end ?? tP + 2;
+    const span = (a, b) => Math.max(0.3, b - a);
+
+    // Write: three lines of script typed out behind a caret; line 1 ends on "mark", where a cue marker drops in.
+    {
+      const strip = group(cards[0], { transform: `translate(0, ${STRIP_Y})` });
+      const x0 = -150;
+      const widths = [220, 290, 170];
+      const lines = widths.map((w, k) => el('rect', { x: x0, y: -22 + k * 20 - 4, width: w, height: 8, rx: 4, fill: theme.inkFaint }, strip));
+      gsap.set(lines, { scaleX: 0, transformOrigin: '0% 50%' });
+      const caret = el('rect', { x: x0 - 2, y: -22 - 12, width: 4, height: 24, rx: 2, fill: theme.ink }, strip);
+      const markerPos = group(strip, { transform: `translate(${x0 + widths[0] + 22}, -22)` });
+      const marker = el('rect', { x: -9, y: -9, width: 18, height: 18, rx: 3, fill: theme.series[0], transform: 'rotate(45)' }, markerPos);
+      popIn(tl, marker, tM, { from: 0.2 });
+
+      // Line 1 from just after "Write" to "mark"; lines 2 and 3 share the rest of the phrase, up to "Record".
+      const t1 = tW + 0.4;
+      const d1 = span(t1, tM);
+      const dRest = span(tM + 0.1, tR - 0.2) / 2;
+      const times = [[t1, d1], [tM + 0.1, dRest], [tM + 0.1 + dRest, dRest]];
+      lines.forEach((ln, k) => {
+        const [t, d] = times[k];
+        tl.set(caret, { y: k * 20 }, t);
+        tl.to(ln, { scaleX: 1, duration: d, ease: 'none' }, t);
+        tl.fromTo(caret, { x: 0 }, { x: widths[k], duration: d, ease: 'none', immediateRender: false }, t);
+      });
+      fadeOut(tl, caret, tR, { dur: 0.3 });
+    }
+
+    // Record: a pulsing record light while a waveform builds up, bar by bar, as the line is spoken.
+    {
+      const strip = group(cards[1], { transform: `translate(0, ${STRIP_Y})` });
+      const dot = el('circle', { cx: -150, cy: 0, r: 11, fill: theme.alert }, strip);
+      const wavePos = group(strip, { transform: 'translate(20, 0)' });
+      const wave = waveform(wavePos, { n: 22, w: 260, h: 56, color: theme.series[1], seed: 11 });
+      gsap.set(wave.bars, { scaleY: 0.08 });
+      const t0 = tR + 0.3;
+      const d = span(t0, tP - 0.2);
+      tl.to(wave.bars, { scaleY: 1, duration: 0.3, stagger: Math.max(0, d - 0.3) / wave.bars.length, ease: 'back.out(2)' }, t0);
+
+      const period = 0.45;
+      const pulses = Math.max(1, Math.floor((tP - tR) / period));
+      tl.fromTo(dot, { opacity: 1 }, { opacity: 0.2, duration: period, repeat: pulses - 1, yoyo: true, ease: 'sine.inOut', immediateRender: false }, tR);
+      tl.set(dot, { opacity: 0.3 }, tR + pulses * period);
+    }
+
+    // Play: the button turns to pause while a progress bar plays through to the end of the clip, then back to play.
+    {
+      const strip = group(cards[2], { transform: `translate(0, ${STRIP_Y})` });
+      const c = theme.series[2];
+      const playIcon = el('path', { d: 'M-160 -14 L-136 0 L-160 14 Z', fill: c }, strip);
+      const pauseIcon = group(strip);
+      el('rect', { x: -161, y: -13, width: 8, height: 26, rx: 2, fill: c }, pauseIcon);
+      el('rect', { x: -146, y: -13, width: 8, height: 26, rx: 2, fill: c }, pauseIcon);
+      gsap.set(pauseIcon, { autoAlpha: 0 });
+
+      const x0 = -110;
+      const w = 260;
+      el('rect', { x: x0, y: -5, width: w, height: 10, rx: 5, fill: theme.inkFaint, opacity: 0.4 }, strip);
+      const fill = el('rect', { x: x0, y: -5, width: w, height: 10, rx: 5, fill: c }, strip);
+      gsap.set(fill, { scaleX: 0, transformOrigin: '0% 50%' });
+      const knob = el('circle', { cx: x0, cy: 0, r: 12, fill: c }, strip);
+
+      const t0 = tP + 0.3;
+      const d = span(t0, tEnd);
+      tl.set(playIcon, { autoAlpha: 0 }, t0);
+      tl.set(pauseIcon, { autoAlpha: 1 }, t0);
+      tl.to(fill, { scaleX: 1, duration: d, ease: 'none' }, t0);
+      tl.to(knob, { x: w, duration: d, ease: 'none' }, t0);
+      tl.set(pauseIcon, { autoAlpha: 0 }, t0 + d);
+      tl.set(playIcon, { autoAlpha: 1 }, t0 + d);
+    }
 
     const pos = group(root, { transform: 'translate(960, 810)' });
     const term = terminal(pos, { w: 1000, h: 300, title: 'template: ~', lines: ['~ $ npm run dev', 'preview ready on localhost:5173', 'press B to switch brand'] });
