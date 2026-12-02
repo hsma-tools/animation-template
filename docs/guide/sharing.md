@@ -1,5 +1,9 @@
 # Sharing the video
 
+::: tip Ask Claude
+"Render the video", "render a vertical version with captions", "make the web page for it". Claude runs the commands on this page and tells you where the files are. In a Codespace, [download them](../start/with-claude#_9-download-it) yourself.
+:::
+
 ## The simple way: upload the video
 
 `npm run render` (or asking Claude to render) makes:

@@ -1,5 +1,11 @@
 # Set up and write a scene
 
+::: tip Read Make a video with Claude first
+Most of the time, the quickest way to make a video, even for a programmer, is to describe what you want to Claude and review what it does. Its skills already know the scene rules, check every brand and keep your recordings valid. So start with [Make a video with Claude](./with-claude) for the workflow, then come back here.
+
+This page is the extra context: running the template on your own computer, how the timing works underneath, and writing a scene by hand. That helps you review Claude's changes, make small fixes yourself, or work without Claude.
+:::
+
 This guide is for you if you can program but haven't used Node. You'll install the template on your own computer, see how the timing works, and write a scene by hand. Expect about an hour.
 
 If you'd rather not install anything, the same project runs in a GitHub Codespace: see [Make a video with Claude](./with-claude#_1-open-your-own-copy), then come back to [the tutorial](#write-your-first-scene).
@@ -70,6 +76,10 @@ So the picture must be a pure function of time. [How timing works](../explain/ho
 
 You'll add a scene with two cues: a heading, then a reason that pops in.
 
+::: tip Ask Claude · /build-scenes
+With Claude, `/build-scenes` does all five steps, and `/change-wording` the script part. Doing it once by hand shows you what it does, so you can review its changes.
+:::
+
 ### 1. Add it to the script
 
 In `src/script/narration.js`, add an entry to the `scenes` array, say at the top so it plays first. Scenes play in array order; the ids are names, not positions.
@@ -139,6 +149,10 @@ export const sceneModules = { /* the others, */ s09 };
 A scene that isn't registered is blank. Also add the new line to `TRANSCRIPT.md`, the readable copy of the script.
 
 ### 4. Check it
+
+::: tip Ask Claude · /check-scene
+"Check scene s09": `/check-scene` runs these, looks at the stills and checks the file against the rules.
+:::
 
 ```sh
 npm run status                              # the script parses, cues are unique, and the runtime

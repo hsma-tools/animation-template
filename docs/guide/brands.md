@@ -2,6 +2,10 @@
 
 A **brand** is a set of colours, fonts, a logo, and a way of drawing cards, headings, people and backdrops. Every scene works in every brand, because scenes only ask for things by name.
 
+::: tip Ask Claude
+"Use the paper brand." "Make a brand from our logo, colours and fonts" (see [Make a brand](../start/design#make-a-brand) for what to give it). "Add the brand pack" (you need access to it). After any change, `/check-scene` checks the scenes in every installed brand.
+:::
+
 ## Choosing one
 
 Set `brand` in [project.config.js](../reference/config). In the preview, the **Brand** dropdown (or **B**) switches live, and `?brand=<name>` in the address picks one on load. `npm run render -- --brand <name>` renders another, adding `-<name>` to the file name.

@@ -4,10 +4,14 @@ The template makes short explainer animations. You write a script, record it in 
 
 Pick the guide that sounds most like you. They share the same project, so you can switch later.
 
+::: info You need a GitHub account
+Every route starts from the template on GitHub, and trying it in your browser (a GitHub Codespace) runs on your GitHub account. A free account is enough.
+:::
+
 | If you... | Start with | You'll need |
 |---|---|---|
 | don't write code, and want to make a video by asking for what you want | [Make a video with Claude](./with-claude) | A GitHub account and a Claude account that includes Claude Code. Nothing to install |
-| can program (say in Python or Java), but haven't used Node | [Set up and write a scene](./on-your-computer) | Your own computer, with Node, Python, git and Chrome or Edge |
+| can program (say in Python or Java), but haven't used Node | [Make a video with Claude](./with-claude) first: it is usually the quickest way to work. Then [Set up and write a scene](./on-your-computer), for what happens underneath | For the second, your own computer, with Node, Python, git and Chrome or Edge |
 | design how things look and move | [Make it look like yours](./design) | Either of the above. Some comfort with editing code helps |
 
 New words, such as *clip*, *take* and *cue*, are in [Words used here](../reference/glossary).

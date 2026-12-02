@@ -1,0 +1,82 @@
+/* Icons: Material Symbols (Apache 2.0) and the GitHub mark from Simple Icons (CC0), in ./icons. Each is drawn as a
+   mask filled with the text colour, so it follows the light and dark themes. */
+.VPHero .actions .VPButton::before,
+.home-icon {
+  content: '';
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: 0.4em;
+  vertical-align: -0.22em;
+  background-color: currentColor;
+  -webkit-mask: var(--btn-icon) no-repeat center / contain;
+  mask: var(--btn-icon) no-repeat center / contain;
+}
+
+/* The home page's buttons: Choose where to start, Try it in your browser, View on GitHub. A little narrower than
+   VitePress's, so the three fit on one row beside the video. */
+.VPHero .actions .VPButton.medium { padding: 0 15px; }
+.VPHero .actions .VPButton[href$='/start/'] { --btn-icon: url('./icons/explore.svg'); }
+.VPHero .actions .VPButton[href*='codespaces.new'] { --btn-icon: url('./icons/open_in_browser.svg'); }
+.VPHero .actions .VPButton[href^='https://github.com/'] { --btn-icon: url('./icons/github.svg'); }
+
+/* Home, in the top bar and at the top of the sidebar (a span in the link's text, set in config.mjs). */
+.home-icon { --btn-icon: url('./icons/home.svg'); }
+
+.hero-note {
+  margin-top: 16px;
+  max-width: 560px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
+}
+.hero-note a {
+  color: var(--vp-c-brand-1);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* The vertical demo video, in the hero's picture slot: beside the text on a wide screen, below it on a narrow one. */
+.VPHero.has-image .image-container {
+  width: auto;
+  height: auto;
+}
+.hero-video {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+.hero-video video {
+  display: block;
+  height: 560px;
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+  background: #000;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+.hero-video figcaption {
+  max-width: 320px;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--vp-c-text-2);
+}
+@media (max-width: 959px) {
+  .VPHero.has-image .image {
+    order: 2;
+    margin: 40px 0 0;
+  }
+  .hero-video video {
+    height: 440px;
+  }
+}
+
+/* The credit under the home page's picture. */
+.home-credit {
+  margin-top: 24px;
+  font-size: 15px;
+  color: var(--vp-c-text-2);
+}

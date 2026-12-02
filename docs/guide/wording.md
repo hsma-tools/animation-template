@@ -10,7 +10,9 @@ The guiding rule: **never destroy recorded work.** Change only the clips whose w
 | Adding a new clip | Only the new clip needs recording |
 | Removing a clip | No. Its recordings stay on disk |
 
-**With Claude:** ask for the change ("reword the line about waiting lists"). The `/change-wording` skill makes it, then tells you exactly which clips need recording again and how the running time moved.
+::: tip Ask Claude · /change-wording
+Ask for the change in plain words: "reword the line about waiting lists", "cut the second sentence of scene 3". The `/change-wording` skill changes both files, keeps as many takes valid as it can (moving a cue rather than rewording, where that does the job), then tells you exactly which clips need recording again and how the running time moved.
+:::
 
 **While recording:** press **E** on the record page. See [Recording](./recording#fixing-the-words-while-you-record).
 

@@ -1,12 +1,14 @@
 # Animation template
 
-A template for explainer animations whose timing is set by the recorded voice-over. Write a script, record it in your own voice, and the animation follows. Re-record a line and everything after it moves to fit. Nothing is timed by hand in seconds. The same scenes work in any brand: two open demo styles are built in, and organisations' own brands come from a separate, private brand pack.
+A template for explainer animations whose timing is set by the recorded voice-over. Write a script, record it in your own voice, and the animation follows. Re-record a line and everything after it moves to fit. Nothing is timed by hand in seconds. The same scenes work in any brand: two open demo styles are built in, and organisations' own brands come from a separate, private brand pack. Each animation can come out as a widescreen 16:9 video, a vertical 9:16 one for TikTok, Reels and Shorts, or both, from the same recordings.
 
 ![The preview playing the demo animation, switching live between the Slate and Paper brands and between background modes, with the narration's words highlighted below as they are spoken](https://github.com/user-attachments/assets/83605e88-8044-4679-8471-dec5a7ca2169)
 
+*The preview, where you work on an animation (not the finished video): as it plays, the brand and the background colours are switched live, every scene redraws in the new look, and the script's words light up as they are spoken.*
+
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/hsma-tools/animation-template?quickstart=1)
 
-The button opens the template in your browser, with nothing to install. To keep a project, use **Use this template** and **make the repository private**: your voice recordings are saved in it.
+The button opens the template in your browser, with nothing to install. **You need a GitHub account** (a free one is enough), and it uses your Codespaces allowance. To keep a project, use **Use this template** and **make the repository private**: your voice recordings are saved in it.
 
 ## Documentation
 
@@ -15,7 +17,7 @@ The full documentation is at **https://hsma-tools.github.io/animation-template/*
 | If you... | Start with |
 |---|---|
 | don't write code, and want to make a video by asking Claude for what you want | [Make a video with Claude](https://hsma-tools.github.io/animation-template/start/with-claude) |
-| can program, but are new to Node | [Set up on your computer and write a scene](https://hsma-tools.github.io/animation-template/start/on-your-computer) |
+| can program, but are new to Node | [Make a video with Claude](https://hsma-tools.github.io/animation-template/start/with-claude) first (usually the quickest way to work), then [Set up on your computer and write a scene](https://hsma-tools.github.io/animation-template/start/on-your-computer) |
 | design how things look and move | [Make it look like yours](https://hsma-tools.github.io/animation-template/start/design) |
 
 The same pages are in [docs/](docs/) as plain Markdown, so a copy of the template carries them too.

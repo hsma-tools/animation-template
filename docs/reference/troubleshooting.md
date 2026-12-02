@@ -1,5 +1,9 @@
 # Troubleshooting
 
+::: tip Ask Claude
+Paste the error, or describe what you see, to Claude. It can read the terminal, run the checks and fix most of these for you.
+:::
+
 ## Getting started
 
 | Problem | What to do |

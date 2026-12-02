@@ -56,7 +56,9 @@ A brand is a folder with three files:
 
 Scenes only ever ask for things by name: "a card", "the accent colour". So a new brand restyles every scene without touching them.
 
-**With Claude:** give it your logo files, colours (with their names and where each is used), fonts and any brand guidelines, and ask it to make a brand. Ask to see stills in every background mode.
+::: tip Ask Claude
+Give it your logo files, colours (with their names and where each is used), fonts and any brand guidelines, and ask it to make a brand. Ask to see stills in every background mode, and in the vertical version if you have one. The steps below are what it does, for doing it yourself or checking its work.
+:::
 
 **By hand:**
 
@@ -96,6 +98,10 @@ For brands shared between projects, or that can't be published, see [the brand p
 Place an SVG or PNG whole, or put an SVG's contents into a scene so its parts can move. [Your own artwork](../guide/artwork) has both, with the rules that keep it working in every brand.
 
 ## Motion beyond the fades
+
+::: tip Ask Claude · /build-scenes
+Describe the motion: "slide the cards in from the left, one after another", "have the arrow draw itself to the target". `/build-scenes` writes the tweens under the rules below, and `/check-scene` checks the stills.
+:::
 
 The motion helpers (`fadeIn`, `popIn`, `drawIn`, `arrowIn` and others: see [helpers](../reference/helpers#motion)) cover most needs. For anything else, write GSAP tweens yourself:
 

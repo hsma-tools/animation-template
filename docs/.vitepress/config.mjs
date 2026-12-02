@@ -3,6 +3,8 @@
 import { defineConfig } from 'vitepress';
 
 const REPO = 'https://github.com/hsma-tools/animation-template';
+// The link back to the home page, with its icon (styled in theme/custom.css).
+const HOME = '<span class="home-icon" aria-hidden="true"></span>Home';
 
 export default defineConfig({
   title: 'Animation template',
@@ -21,12 +23,15 @@ export default defineConfig({
     socialLinks: [{ icon: 'github', link: REPO }],
     outline: { level: [2, 3], label: 'On this page' },
     nav: [
+      { text: HOME, link: '/' },
       { text: 'Get started', link: '/start/' },
       { text: 'Guides', link: '/guide/recording' },
       { text: 'Reference', link: '/reference/commands' },
       { text: 'How it works', link: '/explain/how-it-works' },
+      { text: 'Credits', link: '/credits' },
     ],
     sidebar: [
+      { text: HOME, link: '/' },
       {
         text: 'Get started',
         items: [
@@ -74,6 +79,7 @@ export default defineConfig({
           { text: 'Where the method comes from', link: '/explain/method' },
           { text: 'How timing works', link: '/explain/how-it-works' },
           { text: 'Why the rules', link: '/explain/rules' },
+          { text: 'Credits', link: '/credits' },
         ],
       },
     ],

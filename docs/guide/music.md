@@ -7,6 +7,10 @@ One music track can play under the whole animation.
 
 In the preview, **♪ Music** (or **M**) mutes it. Music is never written to `audio/`.
 
+::: tip Ask Claude
+"Use the calm track instead", "turn the music down", "set loop points so it doesn't replay its ending", "record this track's licence". Claude edits `src/music.js` and the licence record. Two things are yours: download the track and accept its licence yourself, and listen to the result, because Claude can't hear it.
+:::
+
 ## The sample track and its credit
 
 The template comes with one track, the default: "Spark Of Inspiration" by Shane Ivers, under CC BY 4.0. Unlike most stock music it may be shared as a file, so it's in the repository and plays out of the box.
@@ -29,6 +33,14 @@ Every audio file in `assets/music/` can be picked:
 1. Put the file in `assets/music/` (mp3, wav, ogg…).
 2. Record its licence in [assets/music/README.md](https://github.com/hsma-tools/animation-template/blob/main/assets/music/README.md). If the licence needs a credit, set `credit` for the track in `src/music.js` too: `status` and `render` print it, the closing scene shows it (as `ctx.music.credit`), and `npm run site` adds it to the page.
 3. To make it the default, set `file` in [src/music.js](https://github.com/hsma-tools/animation-template/blob/main/src/music.js), for example `'assets/music/bed.mp3'`. The levels, fade times and ducking speed are in the same file.
+
+::: warning A track you add isn't saved with your project
+The project's `.gitignore` leaves every file in `assets/music/` out of git, except its README and the sample track ([why](#licences)). So when you save (commit and push) your project, your music file stays behind:
+- **In a Codespace,** the file exists only in that Codespace. Deleting the Codespace deletes it.
+- **A fresh copy,** such as another Codespace, a teammate's clone or your own computer, has your settings in `src/music.js` but not the file. `npm run status` warns "Default music file missing", and `npm run render` makes the video **without music**, with only a warning.
+
+Keep the track somewhere of your own, such as the folder you downloaded it to, and put it back in `assets/music/` in each new copy. The licence record in `assets/music/README.md` is saved, so note where it came from there. Don't force the file into git (`git add -f`): most licences forbid passing it on.
+:::
 
 Settings for one track (its loop points, level or credit) go in `tracks` in `src/music.js`, keyed by file name. Anything not set there comes from `music`.
 

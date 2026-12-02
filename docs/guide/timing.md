@@ -2,6 +2,10 @@
 
 Each scene animates at `cue('name')`, the moment the word after `[[name]]` is spoken. Sometimes a picture needs longer on screen than the words give it. Then **the narration waits**: the visual is never cut short, and the audio is never edited.
 
+::: tip Ask Claude · /build-scenes
+You don't need to set these numbers yourself. Say what you want: "hold the chart for two more seconds", "let the title sit a moment before scene 3 starts", "make the crowd appear on the word *queue*". `/build-scenes` adds the hold, margin or new cue, and never edits a recording. This page explains what it changes.
+:::
+
 ## Holds
 
 In the scene module:

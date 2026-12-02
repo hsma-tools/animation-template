@@ -4,7 +4,9 @@ An animation can also come out as a vertical 9:16 video (1080×1920) for TikTok,
 
 It is **off unless you ask for it**. A project that only needs 16:9 does no extra work.
 
-**With Claude:** ask it to "make a vertical version". It turns the format on, plans each scene's vertical layout for you to approve, then writes them one by one and proves the 16:9 version hasn't changed (the `/add-format` skill). For a new animation, `/storyboard` asks whether you need one.
+::: tip Ask Claude · /add-format
+Say "make a vertical version", and whether it's for the apps, for elsewhere, or both. The `/add-format` skill turns the format on, plans each scene's vertical layout for you to approve, then writes them one by one and proves the 16:9 version hasn't changed. For a new animation, `/storyboard` asks whether you need one. The rest of this page is the detail.
+:::
 
 ## What it costs
 
@@ -43,6 +45,10 @@ So the vertical picture comes in two layouts, set by `portraitLayout` in [projec
 
 Neither layout suits both places, so each video uses one. **To ship both**, list them: `portraitLayout: ['social', 'centred']` (the first is the default). The same scenes serve both, `npm run frames` and `npm run status` cover both, and each video is its own render: `npm run render -- --format portrait` for the first and `npm run render -- --format portrait --layout centred` for the second (its file name gets `-centred`).
 
+::: tip Ask Claude
+"Ship the vertical video in both layouts", or "use the centred layout". Claude changes `portraitLayout`, checks every scene in each layout, and renders each video when you ask.
+:::
+
 To compare them, the **Format** dropdown (and **F**) offers 9:16 in both layouts whatever the setting. `?layout=centred` in the preview's address, or `--layout centred` for `npm run render` and `npm run frames`, tries a layout the project doesn't list. The exact areas are in [Formats and safe areas](../reference/formats).
 
 ![The preview in 9:16, with the safe area shown: the title and logo inside the pink box, a caption in the band below, and the parts the app covers shaded](/shots/preview-vertical.png)
@@ -57,6 +63,10 @@ To compare them, the **Format** dropdown (and **F**) offers 9:16 in both layouts
 Vertical video is mostly watched with the sound off, so in portrait the captions are drawn into the picture, in short chunks, in a band above the apps' buttons. `--captions off` turns that off, and `--captions on` draws them into a 16:9 render too. The file name says so (`-nocaptions`, `-captions`). A brand can restyle them (its `subtitle` device).
 
 ## Writing a portrait layout
+
+::: tip Ask Claude · /add-format
+You rarely need to write one by hand. `/add-format` writes a portrait layout for every scene from its 16:9 one, and for one scene you can ask "give scene 4 a portrait layout". After that, when you ask for a change to a scene, `/build-scenes` changes both layouts and `/check-scene` checks both. The notes below help you review its work, or write a layout yourself.
+:::
 
 See [s08-list.js](https://github.com/hsma-tools/animation-template/blob/main/src/scenes/s08-list.js) for a simple one, and [s02-example.js](https://github.com/hsma-tools/animation-template/blob/main/src/scenes/s02-example.js) for one that shares its animated parts with the 16:9 layout.
 

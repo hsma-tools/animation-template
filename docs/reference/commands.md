@@ -2,6 +2,10 @@
 
 Run these in a terminal, in the project folder. Options go after a lone `--`: `npm run render -- --scene 7`. Without it, npm keeps the options for itself and they're ignored.
 
+::: tip Ask Claude
+Claude can run any of these: "render scene 3 in the paper brand", "how long is it now?", "take stills of scene 2".
+:::
+
 | Command | What it does |
 |---|---|
 | `npm run dev` | The preview at http://localhost:5173 and the record page at `/record.html`. Keeps running until **Ctrl+C**. Times new takes by itself |
@@ -44,6 +48,10 @@ npm run render -- --from 60 --to 90  # a range, in seconds
 A suffix is only added when the setting differs from the project's own, in `project.config.js`.
 
 ## frames
+
+::: tip Ask Claude · /check-scene
+`/check-scene` runs this, looks at every contact sheet, and checks the scene file against the rules.
+:::
 
 ```sh
 npm run frames -- --scene 2                  # every brand, the project's mode and mixed

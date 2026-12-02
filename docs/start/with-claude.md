@@ -133,6 +133,10 @@ Or do it yourself: click the **Source Control** icon on the left (three dots joi
 
 Check that the repository says **Private** on GitHub. It holds your voice recordings.
 
+::: warning Music you added isn't saved
+The sample track is saved with your project, but a music file you added yourself is not, because most music licences forbid sharing the file. Keep your own copy of it. [More in Music](../guide/music#adding-a-track).
+:::
+
 When you've finished, stop the Codespace (on [github.com/codespaces](https://github.com/codespaces), click **…** then **Stop codespace**) so it doesn't use up your allowance. Delete it only once your work is saved and the video downloaded.
 
 ## Good things to say to Claude

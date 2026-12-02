@@ -2,6 +2,10 @@
 
 A scene is an entry in `src/script/narration.js` and a module in `src/scenes/`, registered under the same id in `src/scenes/index.js`. [Write your first scene](../start/on-your-computer#write-your-first-scene) walks through one.
 
+::: tip Ask Claude · /build-scenes
+Usually you describe a scene and `/build-scenes` writes it, under the rules on this page. `/storyboard` makes placeholder scenes first. This page is for writing scenes yourself and reviewing Claude's.
+:::
+
 ## In the script
 
 ```js
@@ -86,6 +90,10 @@ What `build(ctx)` gets:
 [Why the rules](../explain/rules) explains the thinking behind them.
 
 ## Checking a scene
+
+::: tip Ask Claude · /check-scene
+"Check scene 4." `/check-scene` takes the stills, looks at every brand and background mode (and the vertical version), and checks the file against the rules.
+:::
 
 - `npm run status` checks the script and timing, but doesn't run `build()`.
 - A scene that throws shows "Scene sNN error" in the picture and a warning on the preview's bottom line.

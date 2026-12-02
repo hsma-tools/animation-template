@@ -1,5 +1,9 @@
 # Your own artwork
 
+::: tip Ask Claude · /build-scenes
+Put the file in the project (drag it into the file list, under `assets/images/`), then say where and when it should appear: "put map.svg in scene 3, fading in when I say *region*", or "make the spokes of wheel.svg turn". `/build-scenes` places it, and `/check-scene` looks at the stills after it appears, in every brand. The rest of this page is how it's done.
+:::
+
 ## Placed whole
 
 An SVG or PNG file, drawn as one image:

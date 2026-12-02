@@ -45,6 +45,10 @@ If a line is awkward to say, press **E** (or **✎ Edit wording**), change the w
 
 **You said it differently and liked it?** Keep the take, fix the script to match what you said, then press **Says the current words** on that take, so it isn't marked stale. The **Alignment** panel shows any word the script and the take still disagree on.
 
+::: tip Ask Claude · /change-wording
+For anything the box can't do (adding, removing or renaming a cue, splitting a clip, a bigger rewrite), ask Claude. `/change-wording` keeps as many takes valid as it can and lists what to record again.
+:::
+
 ## Recording in other software
 
 Put the file in `audio/takes/<clip-id>/` (for example `audio/takes/s02-c1/take1.wav`), then reload the page and run `npm run align`. Files added by hand aren't noticed by themselves.

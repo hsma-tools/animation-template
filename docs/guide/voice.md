@@ -1,5 +1,9 @@
 # Voice polish
 
+::: tip Ask Claude
+"The voice sounds too bright", "there's hiss between sentences", or "turn voice polish off". Claude changes `src/voice.js`. You judge the result by ear: **V** in the preview switches between the polished and the raw takes.
+:::
+
 The takes get a light clean-up before they play:
 - a high-pass filter;
 - a warm EQ (a little more body around 150 Hz, a little less boxiness around 350 Hz, slightly softer highs);

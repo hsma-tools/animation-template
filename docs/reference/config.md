@@ -2,6 +2,10 @@
 
 The one file to edit when you start a new animation. It is plain JavaScript with no imports, because the browser, the tools and Vite all read it.
 
+::: tip Ask Claude
+"Set the target to two minutes", "call the video *Waiting well*", "make the paper brand the default". Claude edits this file for you.
+:::
+
 ```js
 export const project = {
   slug: 'animation',
