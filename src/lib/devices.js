@@ -1,21 +1,21 @@
 // Brand-aware drawing devices. Scenes call these instead of drawing brand-specific decoration themselves, so the
-// same scene looks right in NIHR, HSMA and Exeter style. Each call is sent to the active brand (src/brands/<name>/devices.js).
+// same scene looks right in every brand. Each call is sent to the active brand's devices.js (src/brands/demo/, or
+// brands/<name>/ for a brand in the brand pack), which decides the look: flat or glowing, round or pixel-art.
 //
-//   card(parent, { w, h, accent })        panel (NIHR: flat rounded; HSMA: glowing neon top edge; Exeter: flat, small corners)
-//   rule(parent, { w })                   underline / divider (NIHR: coral bar; HSMA: gradient bar; Exeter: square green bar)
+//   card(parent, { w, h, accent })        panel, optionally with an accent edge
+//   rule(parent, { w })                   underline / divider
 //   title(parent, str, { size })          heading with its rule. Returns { g, text, line }
 //   label(parent, str, { size })          small label
 //   node(parent, { r, color })            map / timeline dot
-//   backdrop(parent)                      optional full-frame decoration (HSMA vignette), or null
+//   backdrop(parent)                      optional full-frame decoration (a vignette, say), or null
 //   terminal(parent, { title, lines })    window whose lines reveal one by one: .reveal(tl, at)
-//   gradientDevice(parent, name, opts)    NIHR toolkit graphic device (null in HSMA and Exeter)
+//   gradientDevice(parent, name, opts)    a brand's own image-based graphic device, or null where it has none
 //   person(parent, { color, scale })      standing person, origin at the feet, ~300 tall. Returns { g, frames }
-//                                         (NIHR: smooth and round; Exeter: smooth, crisp corners; HSMA: 8-bit pixel sprite)
 //   bust(parent, { color, scale })        head and shoulders, origin at bottom centre, ~160 wide. Returns g
-//   walk(tl, p, { at, dur, x0, y0, x1, y1 })   walk a person() between two points: smooth in NIHR and Exeter,
-//                                         stepped frame by frame in HSMA. Seekable.
+//   walk(tl, p, { at, dur, x0, y0, x1, y1 })   walk a person() between two points, smoothly or stepped frame by
+//                                         frame, as the brand draws it. Seekable.
 //
-// The filters #glow, #glow-soft and (HSMA) #bloom and #hsma-gradient exist on every stage (see engine/stage.js).
+// The filters #glow and #glow-soft exist on every stage, plus any a brand adds in its defs() (see engine/stage.js).
 
 import { brand } from '../themeState.js';
 

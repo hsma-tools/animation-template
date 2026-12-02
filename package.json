@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Template for animations timed by recorded voice-over, with switchable NIHR, HSMA and University of Exeter styles",
+  "description": "Template for animations timed by recorded voice-over, with switchable brand styles",
   "license": "MIT",
   "scripts": {
     "dev": "vite",
@@ -14,7 +14,6 @@
     "setup:align": "node tools/setup-align.mjs",
     "site": "node tools/site.mjs",
     "site:preview": "vite site --port 4174",
-    "extract:nihr": "node tools/extract-nihr-toolkit.mjs",
     "icon": "node tools/icons.mjs",
     "brands": "node tools/brand-pack.mjs",
     "postinstall": "node tools/brand-pack.mjs"

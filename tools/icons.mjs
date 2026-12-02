@@ -4,7 +4,6 @@
 //
 // Icons are copied in as path data (not read from node_modules at run time), so they work in the browser, in the
 // render and in Node (`npm run status` imports scenes without a DOM). Material Symbols is Apache-2.0.
-// The NIHR guidelines (p.65) say their icons are based on Material icons with a coral accent.
 
 import fs from 'node:fs';
 import path from 'node:path';

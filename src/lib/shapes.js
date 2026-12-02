@@ -27,7 +27,7 @@ export function bust(parent, { color = theme.series[0], scale = 1 } = {}) {
   return g;
 }
 
-/** Same bust with a squarer body (Exeter's crisp, small-corner style). */
+/** Same bust with a squarer body, for a crisp, small-corner style. */
 export function bustSquare(parent, { color = theme.series[0], scale = 1, r = 6 } = {}) {
   const g = group(parent);
   const inner = group(g, { transform: `scale(${scale})` });
@@ -58,7 +58,7 @@ export function person(parent, { color = theme.series[0], scale = 1, r = 16 } = 
 
 /**
  * Walk a person (from person()) from (x0,y0) to (x1,y1), swapping the leg frames as it goes. Seekable: only
- * tl.fromTo (immediateRender false) and tl.set. `stepped` moves in jumps instead of smoothly (HSMA's retro look).
+ * tl.fromTo (immediateRender false) and tl.set. `stepped` moves in jumps instead of smoothly (a retro, sprite-like look).
  */
 export function walkCycle(tl, p, { at, dur = 1.5, x0 = 0, y0 = 0, x1 = 0, y1 = 0, interval = 0.3, stepped = false }) {
   const n = Math.max(1, Math.round(dur / interval));

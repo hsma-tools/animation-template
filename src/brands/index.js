@@ -1,9 +1,6 @@
-// Brand registry: the built-in brands, plus any in the brand pack (brands/, see tools/brand-pack.mjs).
+// Brand registry: the open demo brand, plus the brands in the brand pack (brands/, see tools/brand-pack.mjs).
 // Nothing here touches the DOM at import time, so the Node tools can import it.
 
-import nihr from './nihr/index.js';
-import hsma from './hsma/index.js';
-import exeter from './exeter/index.js';
 import demo from './demo/index.js';
 import * as pack from './pack.generated.js';
 import { BRAND_API_VERSION } from '../brand-api.js';
@@ -12,7 +9,7 @@ if (pack.installed && pack.requiresBrandApi !== BRAND_API_VERSION) {
   console.warn(`The brand pack in brands/ was written for brand API ${pack.requiresBrandApi}, but the engine is at ${BRAND_API_VERSION} (src/brand-api.js). Brands may not draw correctly.`);
 }
 
-export const brands = { ...pack.brands, nihr, hsma, exeter, demo };
+export const brands = { ...pack.brands, demo };
 
 /** True when the brand pack (brands/) is installed. */
 export const packInstalled = pack.installed;

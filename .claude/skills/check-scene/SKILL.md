@@ -1,6 +1,6 @@
 ---
 name: check-scene
-description: Check one or more scenes in every brand (NIHR, HSMA, University of Exeter) and background mode, by taking stills after each cue and looking at them, and by checking the scene file against the brand and timing rules. Use after building or changing a scene, before saying a scene is finished, or when asked to check, test, screenshot or review how a scene looks.
+description: Check one or more scenes in every installed brand (the built-in demo and any in the brand pack) and background mode, by taking stills after each cue and looking at them, and by checking the scene file against the brand and timing rules. Use after building or changing a scene, before saying a scene is finished, or when asked to check, test, screenshot or review how a scene looks.
 argument-hint: "[scene numbers]"
 ---
 
@@ -10,7 +10,7 @@ argument-hint: "[scene numbers]"
 ```
 npm run frames -- --scene N
 ```
-(`--scene 2,3` or `all`; `--brand` and `--bg` narrow it.) By default it takes every brand, in the
+(`--scene 2,3` or `all`; `--brand` and `--bg` narrow it.) By default it takes every installed brand, in the
 project's background mode and in `mixed`, so a scene that may land on a light surface is checked too.
 For each scene it writes one contact sheet per brand and mode, `out/frames/<scene>/<brand>-<bg>.png`
 (one still after each cue settles, plus one near the end), and the full-size stills in folders beside
@@ -24,8 +24,8 @@ Read each sheet image; open a full-size still when a detail matters. Check:
   element arrives at the cue the storyboard says.
 - **Contrast:** text and icons stay readable on every surface, light ones in `mixed` especially.
   Dark text on a dark surface, or white on cream, means a fixed colour was used instead of a token.
-- **Brand look:** each brand gets its own treatment (glows only in HSMA; NIHR flat; Exeter flat,
-  with uppercase headings). See STYLE.md.
+- **Brand look:** each brand gets its own treatment (glows only where the brand has them, its own
+  heading case and people). See STYLE.md, and `brands/STYLE.md` when the brand pack is installed.
 
 ## 3. Check the scene file
 Search `src/scenes/<file>` for things the CLAUDE.md rules forbid:

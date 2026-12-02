@@ -1,6 +1,6 @@
 # Animation template
 
-A template for explainer animations whose timing is set by the recorded voice-over. Re-record a line and everything after it moves to fit. Nothing is timed by hand in seconds. Each animation can be drawn in **NIHR**, **HSMA** or **University of Exeter** style, and the same scenes work in all three.
+A template for explainer animations whose timing is set by the recorded voice-over. Re-record a line and everything after it moves to fit. Nothing is timed by hand in seconds. Each animation can be drawn in any of several brand styles, and the same scenes work in all of them. The template has an open demo style built in; organisations' own brands come from a separate, private [brand pack](#brand-pack).
 
 ## Where the method comes from
 
@@ -26,7 +26,7 @@ This template adapts that workflow, keeping the human review points and the huma
 3. Edit [project.config.js](project.config.js): the title, file name (`slug`), default brand, target runtime.
 4. Replace the demo script in [src/script/narration.js](src/script/narration.js) and the demo scenes in [src/scenes/](src/scenes/) (register each in `src/scenes/index.js`). Keep [TRANSCRIPT.md](TRANSCRIPT.md) in step with the wording.
 5. Put the project's background in [BACKGROUND.md](BACKGROUND.md).
-6. For NIHR icons and graphic devices, copy `NIHR-brand-toolkit.pptx` into `reference/` and run `npm run extract:nihr` (see [Brand styles](#brand-styles)).
+6. If you have access to a brand pack, add it at `brands/` (see [Brand pack](#brand-pack)), and set `brand` in `project.config.js` to one of its brands.
 
 `npm run dev` shows the demo straight away, with estimated timing and no recordings. The demo has eight scenes, including people, a queue, a call, a quote and a list.
 
@@ -44,11 +44,11 @@ npm run setup:align     # local Whisper for word timing (Python venv in .venv/)
 | `npm run dev` | Preview at http://localhost:5173, and record mode at `/record.html` |
 | `npm run status` | Clips still to record or re-record, misreads, and the runtime |
 | `npm run align` | Re-run word timing by hand. It normally runs by itself |
-| `npm run render` | `out/<slug>.mp4` and `out/<slug>.srt`. Add `-- --scene 7` to render one scene, `-- --brand hsma` for another style (the file gets `-hsma` in its name), or `-- --audio-only` for just the sound (a `.wav`, in seconds) |
-| `npm run frames -- --scene 7` | Stills of one scene, a little after each cue, in every brand and in the project's and `mixed` background modes, with a labelled contact sheet for each in `out/frames/s07/`. Much quicker than a render for checking a scene (`--brand`, `--bg` and `--scene all` narrow or widen it) |
-| `npm run site` | Package the last full render as a web page in `site/`, ready for GitHub Pages (`-- --brand hsma` packages the HSMA render). See [Publishing to GitHub Pages](#publishing-to-github-pages) |
+| `npm run render` | `out/<slug>.mp4` and `out/<slug>.srt`. Add `-- --scene 7` to render one scene, `-- --brand <name>` for another style (the file gets `-<name>` in its name), or `-- --audio-only` for just the sound (a `.wav`, in seconds) |
+| `npm run frames -- --scene 7` | Stills of one scene, a little after each cue, in every installed brand and in the project's and `mixed` background modes, with a labelled contact sheet for each in `out/frames/s07/`. Much quicker than a render for checking a scene (`--brand`, `--bg` and `--scene all` narrow or widen it) |
+| `npm run site` | Package the last full render as a web page in `site/`, ready for GitHub Pages (`-- --brand <name>` packages that brand's render). See [Publishing to GitHub Pages](#publishing-to-github-pages) |
 | `npm run site:preview` | Serve `site/` at http://localhost:4174 to check it |
-| `npm run extract:nihr` | Pull the NIHR logos, icons and gradient devices out of the brand toolkit (see below) |
+| `npm run brands` | Look for the brand pack in `brands/` again. Every other command does this by itself, so it's rarely needed |
 | `npm run icon -- add school` | Add a Google Material icon (also `list`, `search <text>`) |
 
 ## Working with Claude
@@ -80,7 +80,7 @@ Each scene in [src/scenes/](src/scenes/) animates at `cue('name')`. The cue name
 
 When a visual needs more time than the narration gives it, add a hold, for example `holds: { why: 2.0 }`. That keeps at least 2 seconds after the `why` cue before the next clip starts. The narration waits; the visual is never cut short. Scenes also take `lead`, `tail` and `minDuration`.
 
-[s01-title.js](src/scenes/s01-title.js) is the pattern the other scenes follow. The helpers are in [src/lib/](src/lib/): [devices.js](src/lib/devices.js) (brand-aware cards, rules, headings, terminals and people: smooth in NIHR and Exeter, 8-bit pixel sprites in HSMA), [shapes.js](src/lib/shapes.js) (generic drawings), [icons.js](src/lib/icons.js), [logos.js](src/lib/logos.js), [anim.js](src/lib/anim.js) (short animation idioms) and [placeholder.js](src/lib/placeholder.js) for sketching a new scene at its cues.
+[s01-title.js](src/scenes/s01-title.js) is the pattern the other scenes follow. The helpers are in [src/lib/](src/lib/): [devices.js](src/lib/devices.js) (brand-aware cards, rules, headings, terminals and people, each drawn in the brand's own way), [shapes.js](src/lib/shapes.js) (generic drawings), [icons.js](src/lib/icons.js), [logos.js](src/lib/logos.js), [anim.js](src/lib/anim.js) (short animation idioms) and [placeholder.js](src/lib/placeholder.js) for sketching a new scene at its cues.
 
 ## Background music
 
@@ -198,20 +198,28 @@ You can publish `site/` from a `gh-pages` branch of this repo instead. Be aware 
 
 ## Brand styles
 
-Three styles, chosen per project in [project.config.js](project.config.js) (`brand: 'nihr' | 'hsma' | 'exeter'`). In the preview, the **Brand** dropdown (or **B**) switches the style live, and `?brand=hsma` in the address picks it on load. `npm run render -- --brand hsma` renders another one. The rules for each are in [STYLE.md](STYLE.md).
+A project picks its brand in [project.config.js](project.config.js) (`brand`). In the preview, the **Brand** dropdown (or **B**) switches the style live, and `?brand=<name>` in the address picks it on load. `npm run render -- --brand <name>` renders another one. The rules every brand follows are in [STYLE.md](STYLE.md).
 
-| | NIHR | HSMA | University of Exeter |
-|---|---|---|---|
-| Look | Navy, white text, coral accent, flat | Dark, neon accents with glow, terminal windows | Exeter Dark Green, white text, Highlight Green accent, flat |
-| Body font | Inclusive Sans | Lexend | Outfit |
-| Titles | Inclusive Sans bold (Archia isn't bundled) and HSMA Display for programme wordmarks | HSMA Display, Bebas Neue headings, VT323 labels | Outfit, uppercase headings |
-| Logo | NIHR (and ARC) | HSMA, HSMA-λ | Placeholder until the official file is added |
-
-How it works:
-
-- Each brand is a folder in [src/brands/](src/brands/): `theme.js` (colours, fonts and other tokens), `devices.js` (how cards, rules, headings, terminals and so on are drawn) and `index.js`. Each brand lists its font files in `fontFaces` in its `index.js`. [src/brands/demo/](src/brands/demo/) is a complete, commented example that belongs to no organisation.
+- The template has one brand built in, `demo`: a neutral slate-and-amber look that belongs to no organisation, so the template runs as it is.
+- Other brands come from the [brand pack](#brand-pack). If `project.config.js` names a brand that isn't installed, the preview and the render fall back to `demo` and say so.
+- Each brand is a folder: `theme.js` (colours, fonts and other tokens), `devices.js` (how cards, rules, headings, people and terminals are drawn) and `index.js` (its name, font files, logos and any icon set). [src/brands/demo/](src/brands/demo/) is a complete, commented example.
 - Scenes use only token names (`theme.bg`, `theme.accent`, `theme.series[2]`...) and the helpers in [src/lib/devices.js](src/lib/devices.js), never hex values. That is what lets one scene work in every brand. The rules are in [CLAUDE.md](CLAUDE.md).
-- To add another brand, copy a brand folder and register it in [src/brands/index.js](src/brands/index.js). Brand code imports from the engine only through [src/brand-api.js](src/brand-api.js).
+- Logos: `logo(parent, 'brand')` draws the active brand's own logo, or a dashed placeholder where it has none (the demo has none). Icons: `icon(parent, 'school')` draws a Google Material Symbol in any brand (add more with `npm run icon -- add <name>`); a brand may also bring its own icon set, used as `icon(parent, '<set>:<name>')`.
+
+### Brand pack
+
+An organisation's brand (its logos, brand fonts, toolkit images and the values from its guidelines) usually can't be published. So brands other than the demo live in a separate, private repository, the **brand pack**, added to a project as a git submodule at `brands/`:
+
+```
+git submodule add <brand-pack-url> brands      # add it to a project
+git clone --recurse-submodules <project-url>    # clone a project together with its pack
+git submodule update --init brands             # fetch the pack in a clone made without it
+```
+
+- The template finds `brands/index.js` by itself ([tools/brand-pack.mjs](tools/brand-pack.mjs), which every npm script runs), and adds its brands to the demo. Without access to the pack, `brands/` stays empty and everything works in the demo brand.
+- Each project records the exact pack commit it uses, so an old project keeps rendering the same after the pack changes. To take up a newer pack: `git -C brands pull`, check the scenes, and commit the changed `brands` entry.
+- The pack's own README explains its brands, and its `STYLE.md` and `CLAUDE.md` add their rules.
+- To make a pack of your own: a folder with an `index.js` that exports `brands` (name → brand) and `requiresBrandApi`, and one folder per brand shaped like [src/brands/demo/](src/brands/demo/). Brand code imports from the template only through [src/brand-api.js](src/brand-api.js). Don't give the pack a `package.json`.
 
 ### Background colour
 
@@ -221,35 +229,20 @@ By default the whole animation sits on the brand's main colour. Two other modes 
 |---|---|
 | `single` | One colour throughout (the default). |
 | `dark` | Scenes vary among the brand's dark colours. Text stays light. |
-| `mixed` | Dark and light colours. On a light background, text, accents, logos and NIHR icons switch to their dark versions. |
+| `mixed` | Dark and light colours. On a light background, text, accents, logos and brand icons switch to their dark versions. |
 
 - Set the mode in [project.config.js](project.config.js) (`background`). In the preview, the **Background** dropdown (or **G**) switches it live, and `?bg=mixed` in the address picks it on load. `npm run render -- --bg mixed` renders in another mode, adding `-bg-mixed` to the file name.
 - The background is **not** rotated automatically. Each scene asks for a role that suits its content, in its scene file: `background: 'main' | 'section' | 'emphasis' | 'calm'`. Each brand's `theme.js` says what each role becomes in each mode (`surfaces` and `backgrounds`), and [STYLE.md](STYLE.md) lists them.
 - Where the colour changes, the outgoing scene fades out a little early, the new colour sweeps in, and the next scene fades in after it. Where it doesn't change, scenes crossfade as before.
 - `npm run site` packages the render made in the project's own mode.
 
-### NIHR toolkit images
-
-`NIHR-brand-toolkit.pptx` is a Canva export, so everything in it is a transparent PNG (there is no vector artwork). `npm run extract:nihr` copies them out, so nothing needs extracting by hand:
-
-- `assets/brands/nihr/toolkit/`: 20 logos, 120 icons (40 icons in three colourways: `navy`, `navy-coral`, `coral-white`) and 16 gradient graphic devices.
-- `reference/toolkit-contact-sheet.html`: open it to see every image with its id.
-- `src/brands/nihr/toolkit-names.js`: give icons friendly names, e.g. `school: 'icon-17'`, then use `icon(parent, 'nihr:school')`. This file is never overwritten.
-- Gradients are large (0.7 to 1.8 MB each), so git ignores them. Track the ones a project uses with `git add -f assets/brands/nihr/toolkit/gradients/gradient-03.png`, and draw them with `gradientDevice(parent, 'gradient-03')`. The guidelines allow cropping, rotating and flipping them, not recreating them.
-- Vector icons: use `icon(parent, 'school')` for a Google Material Symbol (add more with `npm run icon -- add <name>`). The approved vector set, the Archia font and the illustrations are available from the NIHR brand team.
-- The brand toolkit and guidelines are NIHR's, so they stay in `reference/`, which git ignores.
-
-### Logos
-
-Files are in `assets/brands/<brand>/logos/`. Each brand registers its own, with their crop boxes, in `logos` (`src/brands/nihr/logos.js`, `src/brands/hsma/logos.js`). `logo(parent, 'brand')` draws the active brand's own logo. To swap one, change its entry there. A brand with no logo file yet (University of Exeter, and the demo) draws a dashed placeholder of the same size; the steps to add the real one are in the comment on `logos` in `src/brands/exeter/index.js`.
-
 ## Licence
 
 The code and documentation are under the [MIT licence](LICENSE). Some files in the repository have their own terms, which the MIT licence doesn't change:
 
-- **Fonts** in `assets/fonts/` (Inclusive Sans, Lexend, Outfit, Bebas Neue, VT323) are under the SIL Open Font License; each folder holds its `OFL.txt`. HSMA Display is the HSMA programme's own font.
+- **Fonts** in `assets/fonts/` (Inclusive Sans, Lexend, Outfit, Bebas Neue, VT323) are under the SIL Open Font License; each folder holds its `OFL.txt`.
 - **Material Symbols** icons (`src/brands/icons/material.js`) are Google's, under the Apache License 2.0.
-- **Logos and brand toolkit images** in `assets/brands/` belong to their owners (NIHR, NIHR ARC, HSMA). They are included for use in those organisations' own animations, not licensed for other use.
+- **A brand pack** in `brands/`, if a project has one, is not part of this repository and keeps its own terms.
 - **Music** is never in the repository; each track keeps its own licence (see [Background music](#background-music)).
 
 ## Files
@@ -260,7 +253,8 @@ The code and documentation are under the [MIT licence](LICENSE). Some files in t
 - `src/engine/`: layout (audio → times), stage (a single seekable GSAP timeline), player, captions
 - `src/scenes/`: one file per scene
 - `src/lib/`: shared drawing helpers (devices, shapes, icons, logos, animation idioms)
-- `src/brands/`: the NIHR, HSMA and University of Exeter styles. `src/theme.js` is the live theme scenes read
+- `src/brands/`: the brand registry, the built-in `demo` brand, font loading and the Material icons. `src/theme.js` is the live theme scenes read, and `src/brand-api.js` is what brands may use from the engine
+- `brands/`: the brand pack, if the project has one (a git submodule; see [Brand pack](#brand-pack))
 - `src/preview/` and `src/record/`: the two pages
 - `.claude/skills/`: the Claude Code workflow skills (see [Working with Claude](#working-with-claude))
 - `tools/`: the dev-server API plugin, align (Node + Python), status, render, frames, and site (with `site-template.html`, the published page)
