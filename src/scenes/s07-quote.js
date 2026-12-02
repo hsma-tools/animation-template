@@ -5,7 +5,6 @@ import { group, text, centre } from '../engine/svg.js';
 import { theme } from '../theme.js';
 import { label, rule, bust, backdrop } from '../lib/devices.js';
 import { fadeIn, popIn } from '../lib/anim.js';
-import { icon } from '../lib/icons.js';
 
 export default {
   background: 'emphasis', // a quotation
@@ -18,9 +17,17 @@ export default {
     const who = group(root, { transform: 'translate(480, 860)' });
     popIn(tl, bust(who, { color: theme.series[1], scale: 2.3 }), cue('quote'), { from: 0.6 });
 
-    const mark = group(root, { transform: 'translate(900, 300)' });
-    icon(mark, 'format_quote', { size: 170, color: theme.accent });
+    // A real curly quote from the brand font. Its solid, tapered shape reads as a quotation mark;
+    // the Material format_quote icon has hollow round heads and reads as the digits "99" or "66".
+    const mark = group(root, { transform: 'translate(900, 470)' });
+    text(mark, '“', { size: 340, anchor: 'start', fill: theme.accent, 'font-weight': 700, 'font-family': theme.font });
     popIn(tl, mark, cue('quote') + 0.3);
+
+    // A vertical accent bar down the left of the text marks the block as a quotation.
+    const side = group(root, { transform: 'translate(860, 555) rotate(90)' });
+    const sideRule = rule(side, { w: 190 });
+    gsap.set(sideRule, { scaleX: 0, ...centre });
+    tl.to(sideRule, { scaleX: 1, duration: 0.6, ease: 'power2.out' }, cue('quote') + 0.5);
 
     const lines = ['I waited months to be seen.', 'Nobody asked how that felt.'];
     lines.forEach((ln, i) => {
