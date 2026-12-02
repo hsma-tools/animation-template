@@ -2,6 +2,10 @@
 // Options: --poster 12.5   time (s) of the frame used as the poster image (default: the closing frame)
 //          --brand <name>  package the render made with `npm run render -- --brand <name>` (out/<slug>-<name>.mp4)
 //
+// The page takes the 16:9 render: in a vertical-first project that is out/<slug>-landscape.mp4 (render it with
+// --format landscape). A project that ships only portrait has captions drawn into its default render, so the page takes
+// the render made with --captions off, and the default render is the captioned copy.
+//
 // Does not render. Run `npm run render` first; this only packages the last full render:
 //   site/index.html            the page (from tools/site-template.html), with a transcript
 //   site/<slug>.mp4             the clean video, with <slug>.vtt as a caption track viewers can switch off
@@ -21,6 +25,7 @@ import { ROOT, MANIFEST, loadScript } from './manifest.mjs';
 const { srtToVtt } = await import(pathToFileURL(path.join(ROOT, 'src/engine/captions.js')).href);
 const { teleprompterText, stripEmphasis } = await import(pathToFileURL(path.join(ROOT, 'src/script/text.js')).href);
 const { project } = await import(pathToFileURL(path.join(ROOT, 'project.config.js')).href);
+const { FORMATS, projectFormats } = await import(pathToFileURL(path.join(ROOT, 'src/formats.js')).href);
 const { brands, unknownBrand } = await import(pathToFileURL(path.join(ROOT, 'src/brands/index.js')).href);
 const { resolveMusicFile, trackSettings } = await import(pathToFileURL(path.join(ROOT, 'src/engine/music.js')).href);
 
@@ -39,7 +44,13 @@ const brand = brands[brandName];
 if (!brand) throw unknownBrand(brandName);
 const { captionFont } = brand;
 const tokens = brand.tokens;
-const stem = brandName === project.brand ? project.slug : `${project.slug}-${brandName}`; // the render's file name
+// The render's file name, with the suffixes tools/render.mjs adds.
+const base = brandName === project.brand ? project.slug : `${project.slug}-${brandName}`;
+const formats = projectFormats(project);
+const format = formats.includes('landscape') ? 'landscape' : formats[0];
+const formatted = format === formats[0] ? base : `${base}-${format}`;
+const drawnIn = FORMATS[format].captions.on; // the default render already has the captions in the picture
+const stem = drawnIn ? `${formatted}-nocaptions` : formatted;
 const slug = project.slug; // names inside site/
 
 // Burned-in caption style (ASS, in libass's default 384×288 script space, scaled to the video).
@@ -62,9 +73,12 @@ const SITE = path.join(ROOT, 'site');
 const srcMp4 = path.join(OUT, `${stem}.mp4`);
 const srcSrt = path.join(OUT, `${stem}.srt`);
 
-for (const f of [srcMp4, srcSrt]) {
+const drawnMp4 = path.join(OUT, `${formatted}.mp4`);
+const renderArgs = format === formats[0] ? '' : ` -- --format ${format}`;
+for (const f of drawnIn ? [srcMp4, srcSrt, drawnMp4] : [srcMp4, srcSrt]) {
   if (!fs.existsSync(f)) {
-    console.error(`Missing ${path.relative(ROOT, f)}. Run \`npm run render\` first (the full video, not one scene).`);
+    const how = drawnIn ? (f === drawnMp4 ? 'npm run render' : 'npm run render -- --captions off') : `npm run render${renderArgs}`;
+    console.error(`Missing ${path.relative(ROOT, f)}. Run \`${how}\` first (the full video, not one scene).`);
     process.exit(1);
   }
 }
@@ -107,24 +121,27 @@ const srt = fs.readFileSync(srcSrt, 'utf8');
 fs.writeFileSync(path.join(SITE, `${slug}.srt`), srt);
 fs.writeFileSync(path.join(SITE, `${slug}.vtt`), srtToVtt(srt));
 
-console.log(`Burning captions into site/${slug}-captioned.mp4 (${fmtDur(duration)} of video)…`);
-const t0 = Date.now();
-// Run from out/ so the filter paths are relative: a Windows drive colon would need escaping.
-const fontsDir = path.relative(OUT, path.join(ROOT, captionFont.dir)).split(path.sep).join('/');
-await ffmpeg(
-  ['-y', '-hide_banner', '-loglevel', 'error', '-stats', '-i', `${stem}.mp4`,
-    '-vf', `subtitles=${stem}.srt:fontsdir=${fontsDir}:force_style='${BURN_STYLE}'`,
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
-    '-c:a', 'copy', '-movflags', '+faststart', path.join(SITE, `${slug}-captioned.mp4`)],
-  {
-    cwd: OUT,
-    onStderr: (s) => {
-      const m = /time=(\d+):(\d+):([\d.]+)/.exec(s);
-      if (m && duration) process.stdout.write(`\r  ${Math.min(100, (secs(m[1], m[2], m[3]) / duration) * 100).toFixed(0).padStart(3)}%   `);
+if (drawnIn) fs.copyFileSync(drawnMp4, path.join(SITE, `${slug}-captioned.mp4`));
+else {
+  console.log(`Burning captions into site/${slug}-captioned.mp4 (${fmtDur(duration)} of video)…`);
+  const t0 = Date.now();
+  // Run from out/ so the filter paths are relative: a Windows drive colon would need escaping.
+  const fontsDir = path.relative(OUT, path.join(ROOT, captionFont.dir)).split(path.sep).join('/');
+  await ffmpeg(
+    ['-y', '-hide_banner', '-loglevel', 'error', '-stats', '-i', `${stem}.mp4`,
+      '-vf', `subtitles=${stem}.srt:fontsdir=${fontsDir}:force_style='${BURN_STYLE}'`,
+      '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
+      '-c:a', 'copy', '-movflags', '+faststart', path.join(SITE, `${slug}-captioned.mp4`)],
+    {
+      cwd: OUT,
+      onStderr: (s) => {
+        const m = /time=(\d+):(\d+):([\d.]+)/.exec(s);
+        if (m && duration) process.stdout.write(`\r  ${Math.min(100, (secs(m[1], m[2], m[3]) / duration) * 100).toFixed(0).padStart(3)}%   `);
+      },
     },
-  },
-);
-process.stdout.write(`\r  done in ${((Date.now() - t0) / 1000).toFixed(0)}s\n`);
+  );
+  process.stdout.write(`\r  done in ${((Date.now() - t0) / 1000).toFixed(0)}s\n`);
+}
 
 // Poster frame: the closing title card by default (stable however the timings move).
 const seek = opt('poster') ? ['-ss', String(Number(opt('poster')))] : ['-sseof', '-0.5'];

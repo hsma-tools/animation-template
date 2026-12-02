@@ -7,6 +7,8 @@ import { pythonPath } from './align.mjs';
 const run = (cmd, args) => {
   console.log('>', cmd, args.join(' '));
   const r = spawnSync(cmd, args, { cwd: ROOT, stdio: 'inherit' });
+  if (r.error) console.error(`\nCould not run ${cmd}: ${r.error.message}. Is Python 3 installed and on your PATH?`);
+  else if (r.status !== 0) console.error('\nSetup failed (see above). If .venv/ is half-made, delete it and run this again. On Debian or Ubuntu, install python3-venv first.');
   if (r.status !== 0) process.exit(r.status ?? 1);
 };
 

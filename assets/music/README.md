@@ -16,7 +16,7 @@ Save a copy or screenshot of the licence page as well, because licence terms on 
 | Licence | Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ |
 | Downloaded on | 2026-12-02 |
 | Credit required? | yes |
-| Credit line (exact wording) | as given by the artist: "Music: Spark Of Inspiration by Shane Ivers - https://www.silvermansound.com. Licensed under Creative Commons Attribution 4.0 International License, https://creativecommons.org/licenses/by/4.0/". Chosic also asks for "Music promoted by https://www.chosic.com/free-music/all/", which is a courtesy, not a licence term. Set as `credit` in `src/music.js`. |
+| Credit line (exact wording) | Use: "\"Spark Of Inspiration\" by Shane Ivers (https://www.silvermansound.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Edited and mixed under the narration." As given by the artist, without the note about editing: "Music: Spark Of Inspiration by Shane Ivers - https://www.silvermansound.com. Licensed under Creative Commons Attribution 4.0 International License, https://creativecommons.org/licenses/by/4.0/". Chosic also asks for "Music promoted by https://www.chosic.com/free-music/all/", which is a courtesy, not a licence term. Set as `credit` in `src/music.js`. |
 | Changes | Re-encoded from 320 kbps to 128 kbps for the repository. In a video it is also faded, ducked and possibly looped: CC BY 4.0 treats music synced to video as an adaptation, so the credit says it was edited. |
 | Restrictions | none beyond the credit. The file may be redistributed (that is why it can be in git), commercially too, as long as the credit and the licence link go with it. |
 
