@@ -20,22 +20,77 @@ export function glowFilter(defs, id, blur = 14, strength = 1) {
 
 /** Head-and-shoulders bust, origin at bottom centre. Width ~160. */
 export function bust(parent, { color = theme.series[0], scale = 1 } = {}) {
-  const g = group(parent, { transform: `scale(${scale})` });
-  el('circle', { cx: 0, cy: -150, r: 42, fill: color }, g);
-  el('path', { d: 'M-80 0 Q-80 -95 0 -95 Q80 -95 80 0 Z', fill: color }, g);
+  const g = group(parent);
+  const inner = group(g, { transform: `scale(${scale})` });
+  el('circle', { cx: 0, cy: -150, r: 42, fill: color }, inner);
+  el('path', { d: 'M-80 0 Q-80 -95 0 -95 Q80 -95 80 0 Z', fill: color }, inner);
   return g;
 }
 
-/** Standing figure, origin at feet centre. Height ~300 at scale 1. */
-export function figure(parent, { color = theme.series[0], scale = 1 } = {}) {
-  const g = group(parent, { transform: `scale(${scale})` });
-  el('circle', { cx: 0, cy: -262, r: 38, fill: color }, g);
-  el('path', { d: 'M-52 -110 L-52 -175 Q-52 -212 -15 -212 L15 -212 Q52 -212 52 -175 L52 -110 Z', fill: color }, g); // torso
-  el('rect', { x: -44, y: -120, width: 38, height: 120, rx: 16, fill: color }, g); // legs
-  el('rect', { x: 6, y: -120, width: 38, height: 120, rx: 16, fill: color }, g);
+/** Same bust with a squarer body (Exeter's crisp, small-corner style). */
+export function bustSquare(parent, { color = theme.series[0], scale = 1, r = 6 } = {}) {
+  const g = group(parent);
+  const inner = group(g, { transform: `scale(${scale})` });
+  el('circle', { cx: 0, cy: -150, r: 42, fill: color }, inner);
+  el('path', { d: `M-80 0 V${-95 + r * 6} Q-80 -95 ${-80 + r * 6} -95 H${80 - r * 6} Q80 -95 80 ${-95 + r * 6} V0 Z`, fill: color }, inner);
   return g;
 }
 
+/**
+ * Smooth standing person, origin at feet centre, height ~300 at scale 1. `r` is the corner radius of body and
+ * legs. Returns { g, frames }: frames[0] is the standing legs, frames[1] the mid-stride legs (hidden). walkCycle()
+ * swaps them. The pose is drawn up front, so it is seekable.
+ */
+export function person(parent, { color = theme.series[0], scale = 1, r = 16 } = {}) {
+  const g = group(parent);
+  const inner = group(g, { transform: `scale(${scale})` });
+  el('circle', { cx: 0, cy: -262, r: 38, fill: color }, inner);
+  el('rect', { x: -52, y: -212, width: 104, height: 108, rx: Math.min(r * 1.6, 40), fill: color }, inner); // torso
+  const stand = group(inner);
+  el('rect', { x: -44, y: -120, width: 38, height: 120, rx: r, fill: color }, stand);
+  el('rect', { x: 6, y: -120, width: 38, height: 120, rx: r, fill: color }, stand);
+  const stride = group(inner);
+  el('rect', { x: -19, y: 0, width: 38, height: 118, rx: r, fill: color, transform: 'translate(-25 -120) rotate(16)' }, stride);
+  el('rect', { x: -19, y: 0, width: 38, height: 118, rx: r, fill: color, transform: 'translate(25 -120) rotate(-16)' }, stride);
+  gsap.set(stride, { autoAlpha: 0 });
+  return { g, frames: [stand, stride] };
+}
+
+/**
+ * Walk a person (from person()) from (x0,y0) to (x1,y1), swapping the leg frames as it goes. Seekable: only
+ * tl.fromTo (immediateRender false) and tl.set. `stepped` moves in jumps instead of smoothly (HSMA's retro look).
+ */
+export function walkCycle(tl, p, { at, dur = 1.5, x0 = 0, y0 = 0, x1 = 0, y1 = 0, interval = 0.3, stepped = false }) {
+  const n = Math.max(1, Math.round(dur / interval));
+  tl.fromTo(p.g, { x: x0, y: y0 }, { x: x1, y: y1, duration: dur, ease: stepped ? `steps(${n})` : 'sine.inOut', immediateRender: false }, at);
+  for (let k = 0; k < n; k++) {
+    const swing = k % 2 === 0;
+    tl.set(p.frames[0], { autoAlpha: swing ? 0 : 1 }, at + k * (dur / n));
+    tl.set(p.frames[1], { autoAlpha: swing ? 1 : 0 }, at + k * (dur / n));
+  }
+  tl.set(p.frames[0], { autoAlpha: 1 }, at + dur);
+  tl.set(p.frames[1], { autoAlpha: 0 }, at + dur);
+}
+
+/**
+ * A grid of items drawn by draw(cellGroup, index), centred on the origin. Returns { cells, items }: `cells` in
+ * grid order, `items` the same groups in a seeded shuffle, for a scattered stagger that is the same on every seek.
+ */
+export function crowd(parent, { cols = 10, rows = 4, dx = 62, dy = 78, draw, seed = 3 } = {}) {
+  const g = group(parent);
+  const cells = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const cell = group(g, { transform: `translate(${(c - (cols - 1) / 2) * dx}, ${(r - (rows - 1) / 2) * dy})` });
+      const i = r * cols + c;
+      draw(cell, i);
+      cells.push(cell);
+    }
+  }
+  const rnd = seeded(seed);
+  const items = cells.map((c) => [rnd(), c]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  return { g, cells, items };
+}
 
 /** Length of a polyline given as [[x,y],...] (for stroke-draw animations). */
 export function polylineLength(pts) {
@@ -45,7 +100,7 @@ export function polylineLength(pts) {
 }
 
 // ---------------------------------------------------------------------------
-// Shared helpers for scenes 2–11. Same convention: drawn around their own origin.
+// More shared helpers. Same convention: drawn around their own origin.
 // ---------------------------------------------------------------------------
 
 /** Deterministic PRNG (mulberry32). Use instead of Math.random so seek(t) is repeatable. */

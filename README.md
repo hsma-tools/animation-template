@@ -28,7 +28,7 @@ This template adapts that workflow, keeping the human review points and the huma
 5. Put the project's background in [BACKGROUND.md](BACKGROUND.md).
 6. For NIHR icons and graphic devices, copy `NIHR-brand-toolkit.pptx` into `reference/` and run `npm run extract:nihr` (see [Brand styles](#brand-styles)).
 
-`npm run dev` shows the demo straight away, with estimated timing and no recordings.
+`npm run dev` shows the demo straight away, with estimated timing and no recordings. The demo has eight scenes, including people, a queue, a call, a quote and a list.
 
 ## Setup (once)
 
@@ -80,7 +80,7 @@ Each scene in [src/scenes/](src/scenes/) animates at `cue('name')`. The cue name
 
 When a visual needs more time than the narration gives it, add a hold, for example `holds: { why: 2.0 }`. That keeps at least 2 seconds after the `why` cue before the next clip starts. The narration waits; the visual is never cut short. Scenes also take `lead`, `tail` and `minDuration`.
 
-[s01-title.js](src/scenes/s01-title.js) is the pattern the other scenes follow. The helpers are in [src/lib/](src/lib/): [devices.js](src/lib/devices.js) (brand-aware cards, rules, headings, terminals), [shapes.js](src/lib/shapes.js) (generic drawings), [icons.js](src/lib/icons.js), [logos.js](src/lib/logos.js), [anim.js](src/lib/anim.js) (short animation idioms) and [placeholder.js](src/lib/placeholder.js) for sketching a new scene at its cues.
+[s01-title.js](src/scenes/s01-title.js) is the pattern the other scenes follow. The helpers are in [src/lib/](src/lib/): [devices.js](src/lib/devices.js) (brand-aware cards, rules, headings, terminals and people: smooth in NIHR and Exeter, 8-bit pixel sprites in HSMA), [shapes.js](src/lib/shapes.js) (generic drawings), [icons.js](src/lib/icons.js), [logos.js](src/lib/logos.js), [anim.js](src/lib/anim.js) (short animation idioms) and [placeholder.js](src/lib/placeholder.js) for sketching a new scene at its cues.
 
 ## Background music
 

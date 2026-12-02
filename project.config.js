@@ -7,7 +7,7 @@ export const project = {
   brand: 'nihr', // 'nihr' | 'hsma' | 'exeter'. The preview also lets you switch live; render takes --brand
   background: 'single', // 'single' (one colour) | 'dark' (scenes vary among dark colours) | 'mixed' (dark and light).
   //   Scenes pick a role by content (`background: 'section'` ...); the preview switches live (G); render takes --bg
-  targetRuntime: 60, // seconds. npm run status compares the runtime with this
+  targetRuntime: 90, // seconds. npm run status compares the runtime with this
   wpm: 140, // speaking rate used to estimate clips that are not recorded yet
 
   // Wording of the page made by `npm run site`

@@ -7,7 +7,9 @@
 // - *word* is shown in italics in the teleprompter, as a reading hint.
 // - Changing the spoken words marks that clip ⚠ stale until it is re-recorded.
 //
-// This is a three-scene DEMO that shows what the template can do. Replace it with your own script
+// This is an eight-scene DEMO that shows what the template can do, including people (smooth in NIHR and Exeter,
+// 8-bit sprites in HSMA). Scenes play in the order of this array, not by ID number: the closing scene keeps its
+// original ID (s03) and comes last. Replace it with your own script
 // (and the scenes in src/scenes/), and keep TRANSCRIPT.md in step with the wording.
 
 export const scenes = [
@@ -32,6 +34,56 @@ export const scenes = [
       {
         id: 's02-c2',
         text: `[[terminal]]Every frame is a function of time, so the preview and the final render always match. [[brands]]And the same scene can wear any of the three brands.`,
+      },
+    ],
+  },
+  {
+    id: 's04',
+    title: 'People',
+    clips: [
+      {
+        id: 's04-c1',
+        text: `[[people]]Scenes can show people. [[crowd]]One person becomes a crowd, [[share]]and a crowd becomes a number: one in four.`,
+      },
+    ],
+  },
+  {
+    id: 's05',
+    title: 'Journey',
+    clips: [
+      {
+        id: 's05-c1',
+        text: `[[journey]]People can move along a pathway, [[queue]]wait their turn in a queue, [[home]]and make their way home.`,
+      },
+    ],
+  },
+  {
+    id: 's06',
+    title: 'Meeting',
+    clips: [
+      {
+        id: 's06-c1',
+        text: `[[call]]They can meet on a call, [[talk]]talk it through, [[chart]]and share what they found.`,
+      },
+    ],
+  },
+  {
+    id: 's07',
+    title: 'Quote',
+    clips: [
+      {
+        id: 's07-c1',
+        text: `[[quote]]A scene can be a simple slide, like a quote from someone with lived experience.`,
+      },
+    ],
+  },
+  {
+    id: 's08',
+    title: 'List',
+    clips: [
+      {
+        id: 's08-c1',
+        text: `[[list]]Or a short list of points, [[point2]]revealed one at a time, [[point3]]as you say them.`,
       },
     ],
   },
