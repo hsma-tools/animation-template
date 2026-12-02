@@ -8,10 +8,11 @@
 // A brand can draw its own scene change instead (devices.transition, see src/lib/devices.js): the stage calls it
 // at every boundary, and falls back to the sweep where it returns null.
 //
-// Formats (src/formats.js): the stage is built at the active format's frame size. In portrait a scene's
-// buildPortrait(ctx) draws it; a scene without one is letterboxed: its landscape build, scaled down into the middle
-// of the frame. The format never changes the timing. Captions can be drawn into the picture (engine/captionLayer.js),
-// above every scene; they are on by default in portrait.
+// Formats (src/formats.js): the stage is built at the active format's frame size. A scene's build(ctx) draws it in
+// landscape and its buildPortrait(ctx) in portrait. A scene without the one for the active format shows its other
+// build's picture, scaled down into the middle of the frame: letterboxed in portrait, pillarboxed in landscape.
+// The format never changes the timing. Captions can be drawn into the picture (engine/captionLayer.js), above every
+// scene; they are on by default in portrait.
 
 import gsap from 'gsap';
 import { el, group, text, W, H, setFormat, frame } from './svg.js';
@@ -19,8 +20,9 @@ import { theme, applySurface, surfaceFor, surfaceTokens, BG_ROLES } from '../the
 import { brandDefs, transition } from '../lib/devices.js';
 import { buildCaptions } from './captions.js';
 import { drawCaptions } from './captionLayer.js';
+import { FORMATS } from '../formats.js';
 
-let letterboxIds = 0;
+let fittedIds = 0;
 
 /** What a scene's build gets as ctx.frame: the active format, with its centre and orientation. */
 function frameInfo() {
@@ -29,20 +31,21 @@ function frameInfo() {
 }
 
 /**
- * Letterbox: run a scene's landscape build at 1920×1080, inside a group scaled to fit the content area of the active
- * frame and clipped to its own 16:9 box. W and H read 1920×1080 while it builds, so its backdrop fits the box.
+ * A scene with no build for the active format: run its build for format `from` at that format's size, inside a group
+ * scaled to fit the content area of the active frame and clipped to its own box (letterboxed or pillarboxed).
+ * W and H read the other format's size while it builds, so its backdrop fits the box.
  */
-function buildLetterboxed(mod, ctx, formatName) {
+function buildFitted(mod, from, ctx, formatName) {
   const box = ctx.frame.content;
-  const s = Math.min(box.w / 1920, box.h / 1080);
-  const id = `letterbox-${++letterboxIds}`;
+  const s = Math.min(box.w / from.w, box.h / from.h);
+  const id = `fitted-${++fittedIds}`;
   const clip = el('clipPath', { id }, ctx.root);
-  el('rect', { x: 0, y: 0, width: 1920, height: 1080 }, clip);
-  const outer = group(ctx.root, { transform: `translate(${box.cx - 960 * s}, ${box.cy - 540 * s}) scale(${s})` });
+  el('rect', { x: 0, y: 0, width: from.w, height: from.h }, clip);
+  const outer = group(ctx.root, { transform: `translate(${box.cx - (from.w / 2) * s}, ${box.cy - (from.h / 2) * s}) scale(${s})` });
   const inner = group(outer, { 'clip-path': `url(#${id})` });
-  setFormat('landscape');
+  setFormat(from.name);
   try {
-    mod.build({ ...ctx, root: inner, frame: frameInfo(), letterboxed: true });
+    mod[from.build]({ ...ctx, root: inner, frame: frameInfo(), fitted: true });
   } finally {
     setFormat(formatName);
   }
@@ -54,9 +57,9 @@ const CHANGE_FADE_IN_DELAY = 0.3; // incoming scene starts fading in this long a
 
 /**
  * format: a key of src/formats.js FORMATS. captions: draw captions into the picture (null: the format's default).
- * warnLetterbox: warn about scenes with no portrait build (when the project ships a vertical version).
+ * warnFallback: warn about scenes with no build for this format (when the project ships this format).
  */
-export function buildStage(svg, layout, sceneModules, { music = null, format = 'landscape', captions = null, warnLetterbox = false } = {}) {
+export function buildStage(svg, layout, sceneModules, { music = null, format = 'landscape', captions = null, warnFallback = false } = {}) {
   const fmt = setFormat(format);
   svg.replaceChildren();
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -143,11 +146,13 @@ export function buildStage(svg, layout, sceneModules, { music = null, format = '
     };
 
     try {
-      if (!ctx.frame.portrait) mod.build?.(ctx);
-      else if (mod.buildPortrait) mod.buildPortrait(ctx);
-      else if (mod.build) {
-        buildLetterboxed(mod, ctx, format);
-        if (warnLetterbox) warnings.push(`${scene.id}: no portrait build (letterboxed)`);
+      if (mod[fmt.build]) mod[fmt.build](ctx);
+      else {
+        const other = Object.values(FORMATS).find((f) => f !== fmt && mod[f.build]);
+        if (other) {
+          buildFitted(mod, other, ctx, format);
+          if (warnFallback) warnings.push(`${scene.id}: no ${fmt.name} build (${fmt.fallback})`);
+        }
       }
     } catch (err) {
       console.error(`Scene ${scene.id} failed to build`, err);

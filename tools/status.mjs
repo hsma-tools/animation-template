@@ -51,15 +51,16 @@ const count = (st) => rows.filter((r) => r.s.status === st).length;
 console.log(`\nRecorded ${count('ok')}/${rows.length}` + (count('stale') ? color(33, ` · ${count('stale')} stale`) : '') + ` · ${count('missing')} missing`);
 console.log(`Runtime: ${fmtTime(layout.total)}${count('ok') + count('stale') < rows.length ? ` (missing clips estimated at ${project.wpm} wpm)` : ''} · all-estimated: ${fmtTime(estimateOnly.total)} · target ~${fmtTime(project.targetRuntime)}`);
 
-// Formats: only when the project ships a vertical version. Each scene needs a portrait build, or it is letterboxed.
-const { projectFormats, portraitEnabled } = await import(pathToFileURL(path.join(ROOT, 'src/formats.js')).href);
-if (portraitEnabled(project)) {
-  const letterboxed = scenes.filter((s) => !sceneModules[s.id]?.buildPortrait).map((s) => s.id);
-  const built = scenes.length - letterboxed.length;
-  console.log(
-    `Formats: ${projectFormats(project).join(', ')} · portrait builds ${built}/${scenes.length}` +
-      (letterboxed.length ? color(33, ` · letterboxed in portrait: ${letterboxed.join(', ')}`) : ''),
-  );
+// Formats: only when the project ships something other than landscape alone. Each scene needs a build per format
+// (build for landscape, buildPortrait for portrait); without one it is shown scaled from its other build.
+const { FORMATS, projectFormats, missingBuilds } = await import(pathToFileURL(path.join(ROOT, 'src/formats.js')).href);
+const formats = projectFormats(project);
+if (formats.length > 1 || formats[0] !== 'landscape') {
+  const parts = formats.map((f) => {
+    const missing = missingBuilds(scenes, sceneModules, f);
+    return `${f} builds ${scenes.length - missing.length}/${scenes.length}` + (missing.length ? color(33, ` (${FORMATS[f].fallback}: ${missing.join(', ')})`) : '');
+  });
+  console.log(`Formats: ${formats.join(', ')} · ${parts.join(' · ')}`);
 }
 
 const def = trackSettings(music.file);

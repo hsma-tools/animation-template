@@ -31,7 +31,8 @@ Which scenes: the ones named, otherwise every scene still made with `placeholder
    animation" in CLAUDE.md and "Vertical version" in STYLE.md. Place everything from `ctx.frame.content`. Move
    shared strings and shared drawing or animation out to module level first, so the two builds differ only in
    placement (see `src/scenes/s02-example.js`). A later change to how a scene looks goes into both builds.
-   Without portrait in `formats`, write no `buildPortrait`.
+   Without portrait in `formats`, write no `buildPortrait`. (To give a whole existing animation its second
+   format, use the add-format skill instead.)
 6. When a scene is done, run the **check-scene** skill on it and fix what it finds before moving on.
 
 ## 3. Report and stop

@@ -10,6 +10,9 @@
 //   safe       the area clear of the platform's own buttons and labels: keep everything that matters inside it
 //   content    the safe area less the caption band: where a scene's pictures and text go
 //   captions   the caption band, and whether captions are drawn into the picture by default in this format
+//   build      the scene module's function that draws the scene in this format. A scene without it is shown as
+//              its other format's picture, scaled to fit (letterboxed in portrait, pillarboxed in landscape)
+//   fallback   what that scaled stand-in is called, for warnings and npm run status
 // Rectangles are { x, y, w, h } with cx and cy (their centre) filled in below.
 
 const rect = (x, y, w, h) => ({ x, y, w, h, cx: x + w / 2, cy: y + h / 2 });
@@ -20,6 +23,8 @@ export const FORMATS = {
     label: '16:9 landscape',
     w: 1920,
     h: 1080,
+    build: 'build',
+    fallback: 'pillarboxed',
     safe: rect(96, 54, 1728, 972), // 5% margin: title-safe for TV and players
     content: rect(96, 54, 1728, 972), // landscape scenes don't leave room for drawn captions: they are off by default
     captions: { on: false, band: rect(160, 900, 1600, 140), size: 40, maxWords: 13, maxChars: 64 },
@@ -29,6 +34,8 @@ export const FORMATS = {
     label: '9:16 vertical',
     w: 1080,
     h: 1920,
+    build: 'buildPortrait',
+    fallback: 'letterboxed',
     // TikTok, Instagram Reels and YouTube Shorts lay their own text and buttons over the top ~250 px, the bottom
     // ~450 px and the right-hand edge. The safe area keeps clear of all three (symmetric, so centred things look centred).
     safe: rect(90, 250, 900, 1220),
@@ -50,4 +57,10 @@ export function projectFormats(project) {
 /** True when the project ships a vertical version (portrait is in project.config.js formats). */
 export function portraitEnabled(project) {
   return projectFormats(project).includes('portrait');
+}
+
+/** The scenes (ids, from narration.js) that have no build of their own for a format: shown scaled from the other. */
+export function missingBuilds(scenes, sceneModules, format) {
+  const key = FORMATS[format].build;
+  return scenes.filter((s) => !sceneModules[s.id]?.[key]).map((s) => s.id);
 }

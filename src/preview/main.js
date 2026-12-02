@@ -253,11 +253,14 @@ if (!renderMode) {
   };
   bgSel.onchange = (e) => setBgUi(e.target.value);
 
-  // Format: shown when the project ships more than one, when a scene in the script has a portrait build of its own
-  // (a placeholder's doesn't count), or when a format or caption setting was asked for in the URL.
+  // Format: shown when the project ships more than one, when a scene in the script has a build of its own for every
+  // format (a placeholder's don't count), or when a format or caption setting was asked for in the URL.
   const fmtSel = $('format');
-  const portraitBuilt = scenes.some((s) => sceneModules[s.id]?.buildPortrait && !sceneModules[s.id].placeholder);
-  const fmtChoices = [...new Set([...formats, ...(portraitBuilt ? ['portrait'] : []), startFormat])];
+  const bothBuilt = scenes.some((s) => {
+    const m = sceneModules[s.id];
+    return m && !m.placeholder && Object.values(FORMATS).every((f) => m[f.build]);
+  });
+  const fmtChoices = [...new Set([...formats, ...(bothBuilt ? Object.keys(FORMATS) : []), startFormat])];
   fmtSel.replaceChildren(...fmtChoices.map((f) => Object.assign(document.createElement('option'), { value: f, textContent: FORMATS[f].label })));
   fmtSel.value = player.format;
   $('format-group').hidden = fmtChoices.length < 2 && startCaptions == null;

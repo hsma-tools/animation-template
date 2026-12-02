@@ -84,6 +84,7 @@ The workflow above is built into Claude Code skills in [.claude/skills/](.claude
 | `/build-scenes` | Builds the scenes from the storyboard, or changes them later, checking each one | Yes |
 | `/change-wording` | Changes the words while keeping as many takes valid as possible, then lists the clips to re-record and the runtime change | No |
 | `/check-scene` | Takes stills with `npm run frames`, looks at every brand and mode, and checks the scene file against the rules | No |
+| `/add-format` | Gives an existing animation its [vertical version](#vertical-version-optional) (or a vertical one its 16:9 version): plans each scene's new layout, then builds them without changing the existing version | Yes, after the plan and after the build |
 
 At each stop, Claude finishes its turn and waits for you to approve or change the result before going on to the next stage. The rules themselves stay in [CLAUDE.md](CLAUDE.md); the skills say when to apply which.
 
@@ -114,7 +115,7 @@ It is **off unless you ask for it**. A project that only needs the 16:9 video ch
 
 **What it costs.** A vertical frame needs its own layout: three cards side by side don't fit in a tall, narrow frame. So each scene gets a second build function, `buildPortrait(ctx)`, next to `build(ctx)`. Every later change to a scene's look is then made in both builds, and `npm run frames` takes twice as many stills. Decide early if you can (the `/storyboard` step asks), but adding it later is safe: no recording is affected.
 
-**Turning it on.** Add `'portrait'` to `formats` in [project.config.js](project.config.js): `formats: ['landscape', 'portrait']`. Then:
+**Turning it on.** Add `'portrait'` to `formats` in [project.config.js](project.config.js): `formats: ['landscape', 'portrait']`. For an animation whose scenes are already built, ask Claude to "make a vertical version" (the `/add-format` skill): it turns the format on, plans each scene's vertical layout for you to approve, then writes them one by one and proves the 16:9 version hasn't changed. Then:
 
 - `npm run status` lists the scenes that have no portrait build yet. In the vertical video those are **letterboxed**: their 16:9 picture, scaled down into the middle of the frame. That is fine as a stop-gap, but too small to read on a phone, so give each scene a portrait build in turn.
 - The preview gets a **Format** dropdown (or **F**) and a **Burn CC** switch (captions drawn into the picture, as rendered). **S** shows the safe area: the pink box is clear of the apps' own buttons and labels, and the blue box is where a scene's pictures and text go (above the captions).
@@ -133,6 +134,8 @@ It is **off unless you ask for it**. A project that only needs the 16:9 video ch
 - Place everything from `ctx.frame.content` (`{ x, y, w, h, cx, cy }`: about 900×1040 starting at y 250), not from fixed numbers.
 - Use the same cues as the landscape build. Timing, holds and the audio are shared.
 - `npm run site` still packages the 16:9 video.
+
+**Vertical first.** The same works the other way round. `formats: ['portrait', 'landscape']` makes the vertical version the default, and each scene's `build(ctx)` is then the 16:9 version. A scene without one is **pillarboxed** in 16:9 (its vertical picture, scaled into the middle). `/add-format` adds the 16:9 layouts to a vertical animation too.
 
 ## Background music
 

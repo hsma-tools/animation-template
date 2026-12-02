@@ -17,7 +17,7 @@ For each scene it writes one contact sheet per brand and mode, `out/frames/<scen
 (one still after each cue settles, plus one near the end), and the full-size stills in folders beside
 them. With a vertical version there is also `<brand>-<bg>-portrait.png` per brand and mode, with the safe
 area (pink) and content area (blue) drawn over each still. Note any "Warning:" lines (unknown cues, and
-"no portrait build (letterboxed)").
+"no portrait build (letterboxed)" or "no landscape build (pillarboxed)").
 
 ## 2. Look at every contact sheet
 Read each sheet image; open a full-size still when a detail matters. Check:

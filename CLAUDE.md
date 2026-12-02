@@ -22,6 +22,7 @@ The staged workflow has a skill for each step, in `.claude/skills/`. Use the mat
 - **script → storyboard → build-scenes**: the three stages of a new animation. Each one ends by stopping for the user's review. Never go on to the next stage in the same turn, or before the user approves.
 - **change-wording**: any change to the spoken words, once a script exists.
 - **check-scene**: after building or changing a scene, before calling it finished.
+- **add-format**: adding a vertical (9:16) version to an animation whose scenes already exist, or a 16:9 version to a vertical one. It stops for review after the plan and again after the build.
 
 ## When asked to change the transcript or wording
 
@@ -45,12 +46,12 @@ The staged workflow has a skill for each step, in `.claude/skills/`. Use the mat
    - Draw everything up front.
    - Set initial states with `gsap.set`.
    - Use only seekable tweens on the master timeline (`tl.to`, `tl.fromTo` with `immediateRender: false`, `tl.set`). Use no `tl.call`, timers or `Math.random()` (use `seeded()` from `src/lib/shapes.js`), so that `seek(t)` always gives the same frame.
-6. **Vertical version.** Only if `formats` in `project.config.js` includes `'portrait'` (a 9:16, 1080×1920 version). Otherwise ignore this item: write no `buildPortrait`.
-   - Every scene has a second build function, `buildPortrait(ctx)`, next to `build(ctx)`. When you change how a scene looks or moves, change both builds.
+6. **Formats.** `formats` in `project.config.js` lists the versions the project ships: `'landscape'` (16:9, 1920×1080, drawn by a scene's `build(ctx)`) and `'portrait'` (9:16, 1080×1920, drawn by `buildPortrait(ctx)`). Write the build for each listed format, and no other. Landscape alone is the default; then ignore the rest of this item. To add a format to existing scenes, use the add-format skill.
+   - With both formats, when you change how a scene looks or moves, change both builds.
    - In `buildPortrait`, place everything from `ctx.frame.content` (`{ x, y, w, h, cx, cy }`), never from fixed coordinates. Keep text at 44 px or more, and keep everything out of the caption band below the content area.
    - Keep content both builds share (strings, lists) and shared drawing or animation at module level, as plain data or functions that read `theme` only when called.
    - Use the same cues in both builds. The format never changes timing: `holds`, `lead` and `tail` are shared.
-   - A scene with no `buildPortrait` is letterboxed in portrait, and `npm run status` lists it. That is a stop-gap, not a finished scene.
+   - A scene with no build for a listed format is shown as its other picture, scaled down (letterboxed in portrait, pillarboxed in landscape), and `npm run status` lists it. That is a stop-gap, not a finished scene.
 7. To check your work:
    - Run `npm run status`. It fails on duplicate cues and shows the layout.
    - Unknown cues appear as warnings on the preview page's summary line.

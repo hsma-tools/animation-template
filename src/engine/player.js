@@ -12,7 +12,7 @@ import { setBrand, brand, setBackgroundMode, brandWarning } from '../theme.js';
 import { state as themeState } from '../themeState.js';
 import { brands } from '../brands/index.js';
 import { registerFonts } from '../brands/fonts.js';
-import { FORMATS, portraitEnabled } from '../formats.js';
+import { FORMATS, projectFormats } from '../formats.js';
 import { project } from '../../project.config.js';
 
 registerFonts(Object.values(brands));
@@ -79,7 +79,7 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
       music: musicTrack,
       format: formatName,
       captions: captionsChoice,
-      warnLetterbox: portraitEnabled(project),
+      warnFallback: projectFormats(project).includes(formatName),
     }));
     if (musicWarning) warnings = [...warnings, musicWarning];
     if (brandWarning) warnings = [...warnings, brandWarning];
