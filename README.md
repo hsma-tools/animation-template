@@ -2,6 +2,12 @@
 
 A template for explainer animations whose timing is set by the recorded voice-over. Re-record a line and everything after it moves to fit. Nothing is timed by hand in seconds. Each animation can be drawn in any of several brand styles, and the same scenes work in all of them. The template has two open demo styles built in; organisations' own brands come from a separate, private [brand pack](#brand-pack).
 
+![The preview playing the demo animation, switching live between the Slate and Paper brands and between background modes, with the narration's words highlighted below as they are spoken](https://github.com/user-attachments/assets/83605e88-8044-4679-8471-dec5a7ca2169)
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/hsma-tools/animation-template?quickstart=1)
+
+**Try it with nothing installed:** the button opens the template in a GitHub Codespace, in your browser. The first start can take several minutes: wait until the list of files on the left has filled in, and the preview then opens in a new tab by itself. To keep what you make, choose **Use this template → Open in a codespace** at the top of the repository page instead, so you can publish it to a repository of your own later. See [Try it in your browser](#try-it-in-your-browser).
+
 ## Where the method comes from
 
 The approach comes from Hadley Wickham, in the section ["How can you avoid slop?"](https://substack.hadley.nz/i/221787545/how-can-you-avoid-slop) of his article ["What is slop?"](https://substack.hadley.nz/p/what-is-slop) (*AI for data science*, October 2026). Instead of giving the AI one broad prompt to produce the whole video, he works in stages, with a human review at each:
@@ -25,7 +31,7 @@ This template adapts that workflow, keeping the human review points and the huma
 
 A GitHub Codespace runs the whole template in the cloud, so there's nothing to install. All you need is a GitHub account.
 
-- The first start takes a few minutes while Chromium, the npm packages and the word-timing tool install. After that the preview opens in a new browser tab, and the record page is at `/record.html` on the same address. Allow the microphone when the browser asks.
+- The first start can take several minutes while Chromium, the npm packages and the word-timing tool install. Wait until the list of files on the left has filled in before doing anything. After that the preview opens in a new browser tab, and the record page is at `/record.html` on the same address. Allow the microphone when the browser asks.
 - Claude Code is installed. Run `claude` in the terminal, or use the Claude panel, and sign in with your own account. Then try `/script`.
 - Only the two demo brands are available. If you can read the brand pack, `git submodule update --init brands` adds it.
 - The sample music track plays under the preview. Its credit is in [assets/music/README.md](assets/music/README.md).
