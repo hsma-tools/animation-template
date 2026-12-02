@@ -6,9 +6,12 @@ import { el, group, text } from '../engine/svg.js';
 import { theme } from '../themeState.js';
 
 /** Soft glow filter; use with filter="url(#id)". */
-export function glowFilter(defs, id, blur = 14) {
+export function glowFilter(defs, id, blur = 14, strength = 1) {
   const f = el('filter', { id, x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
-  el('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: blur, result: 'b' }, f);
+  el('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: blur, result: 'raw' }, f);
+  // strength < 1 fades the glow itself (not the shape), so it can be toned down without changing its reach.
+  const fade = el('feComponentTransfer', { in: 'raw', result: 'b' }, f);
+  el('feFuncA', { type: 'linear', slope: strength }, fade);
   const merge = el('feMerge', {}, f);
   el('feMergeNode', { in: 'b' }, merge);
   el('feMergeNode', { in: 'SourceGraphic' }, merge);
