@@ -7,7 +7,7 @@ A template for explainer animations whose timing is set by the recorded voice-ov
 The approach comes from Hadley Wickham, in the section ["How can you avoid slop?"](https://substack.hadley.nz/i/221787545/how-can-you-avoid-slop) of his article ["What is slop?"](https://substack.hadley.nz/p/what-is-slop) (*AI for data science*, October 2026). Instead of giving the AI one broad prompt to produce the whole video, he works in stages, with a human review at each:
 
 1. The AI reads the source material and prepares a content overview, then stops for human review.
-2. After approval, it plans the storyboard and presents that for human review.
+2. Next, it plans the storyboard and presents that for human review.
 3. The human chooses the visual style, rather than accepting the default AI look.
 4. The human records their own voice instead of using text-to-speech. Doing so forces engagement with the material, and a browser-based recording studio, built with Claude, makes re-recording quick.
 
@@ -242,6 +242,15 @@ By default the whole animation sits on the brand's main colour. Two other modes 
 ### Logos
 
 Files are in `assets/brands/<brand>/logos/` and registered, with their crop boxes, in [src/lib/logos.js](src/lib/logos.js). `logo(parent, 'brand')` draws the active brand's own logo. To swap one, change its entry there. A brand with no logo file yet (University of Exeter) draws a dashed placeholder of the same size; the steps to add the real one are in the comment at the top of `logos.js`.
+
+## Licence
+
+The code and documentation are under the [MIT licence](LICENSE). Some files in the repository have their own terms, which the MIT licence doesn't change:
+
+- **Fonts** in `assets/fonts/` (Inclusive Sans, Lexend, Outfit, Bebas Neue, VT323) are under the SIL Open Font License; each folder holds its `OFL.txt`. HSMA Display is the HSMA programme's own font.
+- **Material Symbols** icons (`src/brands/icons/material.js`) are Google's, under the Apache License 2.0.
+- **Logos and brand toolkit images** in `assets/brands/` belong to their owners (NIHR, NIHR ARC, HSMA). They are included for use in those organisations' own animations, not licensed for other use.
+- **Music** is never in the repository; each track keeps its own licence (see [Background music](#background-music)).
 
 ## Files
 

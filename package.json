@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Template for animations timed by recorded voice-over, with switchable NIHR, HSMA and University of Exeter styles",
+  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "align": "node tools/align.mjs",
