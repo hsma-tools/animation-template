@@ -26,17 +26,29 @@ function draw({ root, tl, cue }, L) {
     label(g, name, { y: L.nameY, size: L.nameSize });
     popIn(tl, g, cue('call') + i * 0.2, { from: 0.8 });
 
-    // A speech bubble that pulses over each tile in turn, twice round.
+    // A speech bubble that pulses over each tile in turn (see pulses below).
     const b = group(pos, { transform: `translate(${L.bubble.x}, ${L.bubble.y})` });
     bubble(b, '…', { size: 34, thought: false });
     gsap.set(b, { opacity: 0 });
-    for (let round = 0; round < 2; round++) {
-      const t = cue('talk') + round * 2.0 + i * 0.5;
-      tl.to(b, { opacity: 1, duration: 0.15 }, t);
-      tl.to(b, { opacity: 0, duration: 0.15 }, t + 0.45);
-    }
     return { pos, g, px, py, b };
   });
+
+  // The bubbles take turns between 'talk' and 'chart', fitted to that gap so the last one has gone by the time
+  // the tiles start to move: twice round when there is time, once when the line is short.
+  const talk = cue('talk');
+  const chartAt = cue('chart');
+  const gap = Math.max(chartAt - talk, 0.4);
+  const n = gap >= 3.2 ? 8 : 4;
+  const step = gap / n;
+  const on = Math.min(Math.max(step * 1.5, 0.35), 0.6);
+  for (let k = 0; k < n; k++) {
+    const b = tiles[k % tiles.length].b;
+    const start = talk + k * step;
+    const end = Math.min(start + on, chartAt);
+    const fade = Math.min(0.15, (end - start) / 2);
+    tl.to(b, { opacity: 1, duration: fade }, start);
+    tl.to(b, { opacity: 0, duration: fade }, end - fade);
+  }
 
   // One tile shares its screen: the others shrink out of the way and a chart draws.
   tiles.forEach((t, i) => {

@@ -270,17 +270,22 @@ export function videoFrame(parent, { w = 560, h = 340 } = {}) {
 /** Speech or thought bubble with text. Origin at the tail tip. */
 export function bubble(parent, str, { size = 30, thought = false, fill = theme.ink, color = theme.bg, dx = 40 } = {}) {
   const g = group(parent);
-  const w = textWidth(str, size) + 50;
   const h = size * 2;
+  const w = Math.max(textWidth(str, size) + 50, h * 1.5);
   const bx = dx - 20;
   const by = -h - 40;
+  const rx = thought ? h / 2 : 16;
   if (thought) {
     el('circle', { cx: 6, cy: -10, r: 7, fill }, g);
     el('circle', { cx: 18, cy: -28, r: 11, fill }, g);
   } else {
-    el('path', { d: `M0 0 L${bx + 30} ${by + h - 4} L${bx + 70} ${by + h - 4} Z`, fill }, g);
+    // The tail's base stays on the straight part of the box's bottom edge (clear of the rounded corners), and
+    // tucks a little way inside the box so no seam or corner shows where they join.
+    const x1 = bx + rx;
+    const x2 = Math.min(x1 + 36, bx + w - rx);
+    el('path', { d: `M0 0 L${x1} ${by + h - 8} L${x2} ${by + h - 8} Z`, fill }, g);
   }
-  el('rect', { x: bx, y: by, width: w, height: h, rx: thought ? h / 2 : 16, fill }, g);
+  el('rect', { x: bx, y: by, width: w, height: h, rx, fill }, g);
   text(g, str, { x: bx + w / 2, y: by + h / 2 + size * 0.35, size, fill: color, 'font-weight': 600 });
   return g;
 }
