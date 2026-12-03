@@ -49,7 +49,10 @@ Search `src/scenes/<file>` for things the CLAUDE.md rules forbid:
 - with a vertical version: a missing `buildPortrait`, fixed coordinates inside `buildPortrait` instead of
   positions taken from `ctx.frame.content` (y positions at fixed distances from `box.y` don't fill the taller centred
   layout: use `stack()`), or cues used in one build and not the other;
-- in brand code: 1920 or 1080 written out instead of `W` and `H`.
+- in brand code: 1920 or 1080 written out instead of `W` and `H`;
+- in the closing scene (the last in `narration.js`): no `endCredits(` call, or a warning that "the closing scene
+  doesn't draw the end credits". On its stills after the last cue, the credits must be readable and clear of the
+  logo, the brand's bottom band and the captions.
 
 ## 4. Report
 Say what was checked (scenes × brands × modes, × formats and portrait layouts with a vertical version) and either "no issues" or each issue with the

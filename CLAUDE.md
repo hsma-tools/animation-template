@@ -22,6 +22,7 @@ The staged workflow has a skill for each step, in `.claude/skills/`. Use the mat
 - **script → storyboard → build-scenes**: the three stages of a new animation. Each one ends by stopping for the user's review. Never go on to the next stage in the same turn, or before the user approves.
 - **change-wording**: any change to the spoken words, once a script exists.
 - **check-scene**: after building or changing a scene, before calling it finished.
+- **ai-credit**: writing the "AI use" line at the end of the video (`aiCredit` in `project.config.js`), from the git history and the user's answers. Use it before a video is shared, or when the preview or `npm run status` warns that no AI-use credit is set.
 - **add-format**: adding a vertical (9:16) version to an animation whose scenes already exist, or a 16:9 version to a vertical one. It stops for review after the plan and again after the build.
 
 ## When asked to change the transcript or wording
@@ -68,6 +69,12 @@ The staged workflow has a skill for each step, in `.claude/skills/`. Use the mat
 - To change a brand's palette or fonts, edit its `theme.js` (`src/brands/demo/`, `src/brands/paper/`, or `brands/<name>/` for a brand in the pack). A brand's font files are listed in `fontFaces` in its `index.js`.
 - Brands are drawn by the brand's own code. Brand code imports from the engine only through `src/brand-api.js`; a scene never imports from a brand folder.
 - The brand pack (`brands/`) is a separate, private repository, added as a git submodule. The template must keep working without it: never import from `brands/` outside `tools/brand-pack.mjs`, and never name a pack brand, logo or icon set in `src/engine/`, `src/lib/` or `tools/`. A project's scenes may use a pack logo (`logo(parent, 'lambda')`) or icon (`'nihr:school'`), but that scene then needs the pack; prefer `logo(parent, 'brand')` and Material icons, which work everywhere.
+
+## End credits
+
+- Every video ends with its credits: first how AI was used in making it (`aiCredit` in `project.config.js`), then the music's credit (`credit` in `src/music.js`).
+- The closing scene (the last in `narration.js`) draws them with `endCredits(root, ctx, …)` from `src/lib/credits.js`, with room for them at the bottom. Never remove that call. If a closing scene doesn't call it, the stage draws the credits at the bottom of the frame and warns.
+- Write `aiCredit` with the ai-credit skill. Never make it claim more human work than the history and the user's answers support. Never put a person's name in it unless the user chooses to.
 
 ## Music
 

@@ -25,7 +25,7 @@ export const music = {
   // carries on from there. Choose points where the track repeats itself; they belong to one track, so
   // set them in `tracks`. null = repeat the whole file.
   loop: null,
-  credit: '', // attribution text, if the licence needs one; printed by status and render, shown on the closing scene (ctx.music.credit)
+  credit: '', // attribution text, if the licence needs one; printed by status and render, shown in the end credits (src/lib/credits.js)
 };
 
 /** Per-track settings, keyed by file name in assets/music/. Any key of `music` can be overridden. */

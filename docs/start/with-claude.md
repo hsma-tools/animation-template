@@ -95,7 +95,13 @@ The animation re-times itself around what you said. If a line is awkward to say,
 
 ## 8. Make the video
 
-Ask Claude:
+First, ask Claude:
+
+> Credit the AI use.
+
+It looks at how the video was made and asks you how much you did at each step: the script, the pictures, the voice. Then it writes a one-line "AI use" credit for the end of the video, from wording you choose. See [Credits](../guide/sharing#credits).
+
+Then ask:
 
 > Render the video.
 
@@ -111,13 +117,16 @@ In the file list, open the `out/` folder, right-click the `.mp4` and choose **Do
 The `out/` folder is **not** saved with your project. Download the video before you delete the Codespace, or render it again later.
 :::
 
-## 10. Credit the music
+## 10. Add the credits
 
-The sample music needs a credit wherever the video appears. The video's closing scene shows it, but also paste this into the post or description:
+Wherever you post the video, paste its credits into the post or description too. The video's closing scene shows them, but many people won't watch to the end.
+
+- **AI use:** the line Claude wrote in step 8. `npm run status` shows it.
+- **Music:** the sample music needs a credit wherever the video appears:
 
 > "Spark Of Inspiration" by Shane Ivers (https://www.silvermansound.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Edited and mixed under the narration.
 
-If you'd rather not credit anything, ask Claude to use a track that needs no credit, or no music. See [Music](../guide/music).
+If you'd rather not credit any music, ask Claude to use a track that needs no credit, or no music. See [Music](../guide/music).
 
 Then share the video wherever you usually would. [Making a web page for it](../guide/sharing#a-web-page-for-the-video) is optional and more technical.
 

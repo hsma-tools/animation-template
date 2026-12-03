@@ -32,7 +32,7 @@ The method follows Hadley Wickham's staged workflow, with a human review at each
 4. **Recording**, in the browser at `/record.html`. Each take is timed word by word, and every cue moves to the word it marks.
 5. **Render** to an MP4 with subtitles.
 
-With Claude Code, each stage is a skill (`/script`, `/storyboard`, `/build-scenes`) that stops for your review.
+With Claude Code, each stage is a skill (`/script`, `/storyboard`, `/build-scenes`) that stops for your review. Before sharing, `/ai-credit` writes the line at the end of every video that says how AI was used in making it.
 
 ## Commands
 

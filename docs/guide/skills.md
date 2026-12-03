@@ -9,6 +9,7 @@ The workflow is built into Claude Code **skills** in [.claude/skills/](https://g
 | `/build-scenes` | Builds the scenes from the storyboard, or changes them later, checking each one | Yes |
 | `/change-wording` | Changes the words while keeping as many recordings valid as possible, then lists the clips to re-record and the change in running time | No |
 | `/check-scene` | Takes stills of a scene in every brand and background, looks at them, and checks the scene file against the rules | No |
+| `/ai-credit` | Writes the "AI use" line at the end of the video, from the project's history and your answers about how much a person did at each step (script, pictures, voice, artwork) | No, but it asks you the questions and lets you choose the wording |
 | `/add-format` | Gives an existing animation its [vertical version](./vertical), or a vertical one its 16:9 version, without changing the existing one | Yes, after the plan and after the build |
 
 At each stop, Claude finishes and waits for you to approve or change the result before the next stage. The rules Claude follows are in [CLAUDE.md](https://github.com/hsma-tools/animation-template/blob/main/CLAUDE.md); the skills say when to apply which.

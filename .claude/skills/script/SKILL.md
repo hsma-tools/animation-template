@@ -52,6 +52,10 @@ export const sceneModules = { s01: placeholder({}), s02: placeholder({}) /* … 
 
 Leave the old scene files on disk; the storyboard stage replaces them.
 
+When you replace the demo's script, clear `aiCredit` in `project.config.js` (it describes the demo) and set
+`aiUse` to `{ script: '<mode>' }`: `drafted` for AI-drafted, and for human-written `none`, or `assisted` if you
+suggested edits the user took. The ai-credit skill writes the full line later.
+
 ## 5. Check and stop
 Run `npm run status`. It must pass (it fails on duplicate cues). Then reply with:
 - the scene list (id, title, number of clips) and the estimated runtime against `targetRuntime`

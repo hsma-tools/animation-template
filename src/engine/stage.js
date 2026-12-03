@@ -21,6 +21,8 @@ import { brandDefs, transition } from '../lib/devices.js';
 import { buildCaptions } from './captions.js';
 import { drawCaptions } from './captionLayer.js';
 import { FORMATS } from '../formats.js';
+import { fallbackCredits } from '../lib/credits.js';
+import { project } from '../../project.config.js';
 
 let fittedIds = 0;
 
@@ -96,6 +98,12 @@ export function buildStage(svg, layout, sceneModules, { music = null, format = '
   });
   brandDefs(svg); // filters and gradients the brand's devices use, once for the whole stage
 
+  // The end credits (src/lib/credits.js): one object every scene shares, so a scene that draws them marks it drawn,
+  // even through buildFitted's copy of ctx. If the last scene doesn't, the stage draws them there itself.
+  const credits = { ai: project.aiCredit || '', music: music?.credit || '', drawn: false };
+  if (!credits.ai) warnings.push('no AI-use credit set (aiCredit in project.config.js): ask Claude to "credit the AI use"');
+  const lastIndex = layout.scenes.length - 1;
+
   layout.scenes.forEach((scene, i) => {
     const mod = sceneModules[scene.id] || {};
     applySurface(surfaces[i]);
@@ -129,9 +137,14 @@ export function buildStage(svg, layout, sceneModules, { music = null, format = '
       frame: frameInfo(),
       /**
        * The chosen background track ({ file, credit }), or null for no music. When `credit` is set the licence needs
-       * it shown: the closing scene draws it (see src/scenes/s03-close.js).
+       * it shown, in the end credits (ctx.credits below).
        */
       music: music ? { file: music.file, credit: music.credit || '' } : null,
+      /**
+       * The end credits: { ai, music } (the AI-use credit from project.config.js, the track's credit) and whether a
+       * scene has drawn them. The closing scene draws them with endCredits() (src/lib/credits.js).
+       */
+      credits,
       /** Absolute time of a cue (from narration.js), plus an optional nudge in seconds. */
       cue(name, offset = 0) {
         if (!(name in layout.cues)) {
@@ -158,6 +171,12 @@ export function buildStage(svg, layout, sceneModules, { music = null, format = '
       console.error(`Scene ${scene.id} failed to build`, err);
       warnings.push(`${scene.id}: ${err.message}`);
       text(root, `Scene ${scene.id} error:\n${err.message}`, { x: W / 2, y: H / 2, size: 36, fill: theme.alert, maxChars: 60 });
+    }
+
+    // Every video ends with its credits: if the closing scene didn't draw them, draw them at the bottom of its frame.
+    if (i === lastIndex && !credits.drawn) {
+      fallbackCredits(root, ctx);
+      if (!mod.placeholder) warnings.push(`${scene.id}: the closing scene doesn't draw the end credits (endCredits in src/lib/credits.js): drawn by the stage instead`);
     }
   });
 

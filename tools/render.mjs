@@ -158,6 +158,7 @@ try {
   const musicFile = music ? path.resolve(ROOT, music.file) : null;
   const useMusic = !!musicFile && fs.existsSync(musicFile);
   if (musicFile && !useMusic) console.log(`Warning: music file not found: ${music.file} (rendering without music)`);
+  if (project.aiCredit) console.log(`AI credit: ${project.aiCredit}`);
   if (useMusic) console.log(`Music: ${music.file}${music.credit ? ` (${music.credit})` : ''}`);
   else if (!music) console.log('Music: none');
 

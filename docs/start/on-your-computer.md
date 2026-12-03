@@ -176,5 +176,6 @@ Record it again, faster or slower, and watch both cues follow.
 - [Drawing helpers](../reference/helpers): cards, people, arrows, icons and motion.
 - [Making the visuals wait](../guide/timing): when a picture needs longer than the words.
 - [Commands](../reference/commands): every option of `render`, `frames` and the rest.
+- [Credits](../guide/sharing#credits): set `aiCredit` in `project.config.js` to say how AI was used in making your video. It ends the video, with the music credit.
 - [Troubleshooting](../reference/troubleshooting).
 - Working with Claude: the [skills](../guide/skills) automate all of this, under the same rules.

@@ -70,7 +70,8 @@ What `build(ctx)` gets:
 | `role` | This scene's background role |
 | `surface` | `{ name, light }`: the surface it landed on. `light` means dark text |
 | `frame` | The active format: `{ name, w, h, cx, cy, portrait, safe, content }`. See [Formats](./formats) |
-| `music` | `{ file, credit }`, or `null` with no music. Show `credit` when it's set (see the closing scene) |
+| `music` | `{ file, credit }`, or `null` with no music |
+| `credits` | `{ ai, music, drawn }`: the [end credits](../guide/sharing#credits). The closing scene draws them with `endCredits(root, ctx, …)` from `src/lib/credits.js` |
 
 ## Rules for scenes
 

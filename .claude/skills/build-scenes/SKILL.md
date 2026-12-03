@@ -24,8 +24,10 @@ Which scenes: the ones named, otherwise every scene still made with `placeholder
 3. Timing only from `cue('name', offset)`. Need a new timing point? Add a `[[marker]]` to the script
    (non-destructive). Need more time on screen? `holds`, `lead`, `tail` or `minDuration`. **Never touch
    `audio/`**, and never change spoken words here (use the change-wording skill).
-4. The closing scene shows the music credit when the chosen track has one: `ctx.music?.credit`,
-   small, in `theme.inkSoft`, kept above the bottom 110 px (see `src/scenes/s03-close.js`). No credit, no line.
+4. The closing scene (the last in `narration.js`) draws the **end credits** with `endCredits(root, ctx, …)` from
+   `src/lib/credits.js`: the AI-use line (`aiCredit` in `project.config.js`), then the music credit when the track
+   has one. Leave room for them at the bottom, above the bottom 110 px (see `src/scenes/s03-close.js`). Never leave
+   them out: without the call the stage draws them anyway, wherever they land, and warns.
 5. **Vertical version**, only if `formats` in `project.config.js` includes `'portrait'`: also write
    `buildPortrait(ctx)` from the `On screen (vertical):` line, following item 6 of "When asked to change the
    animation" in CLAUDE.md and "Vertical version" in STYLE.md. Place everything from `ctx.frame.content`, laying blocks down it with `stack()` (`src/lib/stack.js`) so the build fills both portrait layouts. Move
@@ -38,7 +40,9 @@ Which scenes: the ones named, otherwise every scene still made with `placeholder
 ## 3. Report and stop
 Run `npm run status`. Then reply with, per scene: what it shows, any cues or holds added, the
 check-scene result (brands × modes, and formats and portrait layouts if there is a vertical version, checked; issues fixed), and the paths of the contact sheets
-in `out/frames/` for the user to look at too. Mention runtime changes from new holds.
+in `out/frames/` for the user to look at too. Mention runtime changes from new holds. If `aiCredit` in
+`project.config.js` is empty or still describes the demo, say that the ai-credit skill should write it before the
+video is shared.
 
 **Then end your turn** for review. Tweak requests that follow are handled with this skill again,
 one scene at a time, with check-scene after each change.

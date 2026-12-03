@@ -65,6 +65,8 @@ if (formats.length > 1 || formats[0] !== 'landscape') {
   console.log(`Formats: ${names.join(', ')} · ${parts.join(' · ')}`);
 }
 
+// The AI-use credit every video ends with (src/lib/credits.js), written with the ai-credit skill.
+console.log(project.aiCredit ? `AI credit: ${project.aiCredit}` : color(33, '⚠ AI credit: not set (aiCredit in project.config.js): ask Claude to "credit the AI use"'));
 const def = trackSettings(music.file);
 if (!def) console.log('Music: none by default (set file in src/music.js)');
 else if (!fs.existsSync(path.resolve(ROOT, def.file))) console.log(color(33, `⚠ Default music file missing: ${def.file} (the audio files aren't in git: see assets/music/README.md)`));

@@ -6,6 +6,7 @@ The way of working comes from **Hadley Wickham**, in the section ["How can you a
 
 ## In every video
 
+- **AI use:** every video ends with a line saying how AI was used in making it, and what a person did. See [Credits](./guide/sharing#credits).
 - **Music:** the sample track, "Spark Of Inspiration", is by Shane Ivers ([Silverman Sound](https://www.silvermansound.com)), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). A video that uses it [must credit it](./guide/music#the-sample-track-and-its-credit).
 - **Fonts**, all under the SIL Open Font License:
   - [Inclusive Sans](https://github.com/LivKing/Inclusive-Sans), by the Inclusive Sans Project Authors;

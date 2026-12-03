@@ -15,6 +15,8 @@ export const project = {
   formats: ['landscape'],
   targetRuntime: 90,
   wpm: 140,
+  aiCredit: 'AI use: script, visuals and animation code drafted with Claude (Anthropic), then directed, edited and checked by a person.',
+  aiUse: { script: 'drafted', visuals: 'drafted', voice: 'silent', sayVoice: false, artwork: 'none', template: false, captions: false, who: 'a person' },
   site: {
     heading: 'Animation title',
     description: 'A short animated explainer.',
@@ -33,6 +35,8 @@ export const project = {
 | `portraitLayout` | Optional. `'social'` (default) or `'centred'`: [where the vertical version will be watched](../guide/vertical#where-it-will-be-watched). A list, `['social', 'centred']`, ships a vertical video of each; the first is the default |
 | `targetRuntime` | Seconds. `npm run status` compares the running time with it |
 | `wpm` | Words per minute, used to estimate the length of clips not yet recorded |
+| `aiCredit` | The first line of the [end credits](../guide/sharing#credits): how AI was used in making the video. Ask Claude to "credit the AI use" to write it, or edit it here. The template's describes the demo: replace it for your own video. Empty, the preview, `npm run status` and `npm run render` warn |
+| `aiUse` | The answers `aiCredit` was built from (for each step: how much AI was used), so Claude can start from them next time. Nothing else reads it |
 | `site.heading`, `site.description`, `site.footer` | The wording of the page made by [`npm run site`](../guide/sharing#a-web-page-for-the-video). The heading may contain HTML |
 
 Other settings live in their own files:

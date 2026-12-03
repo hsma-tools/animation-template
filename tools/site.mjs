@@ -173,7 +173,7 @@ const downloads = [
   .map(([f, label]) => `<li><a href="${f}" download>${label} <span class="size">${mb(size(f))}</span></a></li>`)
   .join('\n        ');
 
-const footer = [esc(PAGE.footer), music?.credit ? `Music: ${esc(music.credit)}` : ''].filter(Boolean).join('<br />');
+const footer = [esc(PAGE.footer), project.aiCredit ? esc(project.aiCredit) : '', music?.credit ? `Music: ${esc(music.credit)}` : ''].filter(Boolean).join('<br />');
 
 const fill = {
   title: esc(PAGE.title),

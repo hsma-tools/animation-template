@@ -16,6 +16,13 @@ export const project = {
   targetRuntime: 90, // seconds. npm run status compares the runtime with this
   wpm: 140, // speaking rate used to estimate clips that are not recorded yet
 
+  // How AI was used in making this video: the first line of the end credits, before the music credit. Ask Claude to
+  // "credit the AI use" (the ai-credit skill) to write it from the git history and your answers, or edit it here.
+  // This one describes the template's demo: replace it for your own video. Empty: the preview, status and render warn.
+  aiCredit: 'AI use: script, visuals and animation code drafted with Claude (Anthropic), then directed, edited and checked by a person.',
+  // The answers aiCredit was built from, so the skill can start from them next time. Nothing else reads it.
+  aiUse: { script: 'drafted', visuals: 'drafted', voice: 'silent', sayVoice: false, artwork: 'none', template: false, captions: false, who: 'a person' },
+
   // Wording of the page made by `npm run site`
   site: {
     heading: 'Animation title',

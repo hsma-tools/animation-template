@@ -14,9 +14,20 @@ Upload the MP4 wherever you usually would, and the `.srt` too where the site acc
 
 - **Captions in the picture:** where subtitles can't be uploaded, render with them drawn into the picture: `npm run render -- --captions on`. The file gets `-captions` in its name.
 - **Social media:** see the [vertical version](./vertical).
-- **Music credit:** if the music needs a credit (the sample track does), put it in the post or description. See [Music](./music#the-sample-track-and-its-credit).
+- **Credits:** put the AI-use line, and the music credit if there is one, in the post or description too. See [Credits](#credits).
 
 In a Codespace, download the files from `out/` first (right-click, **Download**): `out/` isn't saved with the project.
+
+## Credits
+
+Every video ends with its credits in small print, at the bottom of the closing scene:
+
+1. **AI use:** how AI was used in making the video, and what a person did. For example: *"AI use: script and animation code drafted with Claude (Anthropic), then edited and checked by a person. Voice recorded by a person."* It's `aiCredit` in [project.config.js](../reference/config).
+2. **Music:** the track's credit, when its licence needs one. See [Music](./music#the-sample-track-and-its-credit).
+
+To write the AI-use line, ask Claude to **"credit the AI use"** (the `/ai-credit` skill). It reads the project's history, where every change Claude made is marked as co-authored by Claude, and asks you how much a person did at each step: the script, the pictures, the voice and any artwork. It offers you a few wordings to choose from. With no history, it just asks. The template's own line describes the demo, so replace it for your video. Until it's set, the preview, `npm run status` and `npm run render` warn.
+
+The closing scene draws the credits with `endCredits` ([Drawing helpers](../reference/helpers#logos-icons-layout)). A closing scene that doesn't still gets them, drawn at the bottom of its picture, and a warning.
 
 ## A web page for the video
 
@@ -37,7 +48,7 @@ npm run site:preview    # check it at http://localhost:4174
 | `poster.jpg`, `fonts/`, `.nojekyll` | The still shown before playing (the closing frame; `-- --poster 12` uses the frame at 12 s instead), the brand's body font with its licence, and a marker for GitHub Pages |
 
 - **Wording:** the page title, description and optional footer are `title` and `site` in [project.config.js](../reference/config). It uses the chosen brand's colours and body font. The style of the burned-in captions is `BURN_STYLE` in [tools/site.mjs](https://github.com/hsma-tools/animation-template/blob/main/tools/site.mjs).
-- **Content:** the transcript comes from `narration.js`, and the music credit from `src/music.js`.
+- **Content:** the transcript comes from `narration.js`, the AI-use line from `project.config.js` and the music credit from `src/music.js`. Both credits go in the footer.
 - **Rebuilt each time:** `site/` is remade from scratch and isn't in git. Edit `tools/site-template.html` or `tools/site.mjs`, not files in it.
 - **Checks:** `npm run site` warns if the script or the takes changed after the last render, and flags any file over GitHub's limits.
 - **Opening it:** don't open `site/index.html` straight from disk, because browsers won't load the captions from a `file://` page. Use `npm run site:preview`.

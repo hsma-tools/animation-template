@@ -62,6 +62,9 @@ Then plan a portrait composition for each scene as well (step 3), following "Ver
    Every key in `notes` and `holds` must be a cue in that scene (or a clip id, for holds).
    A demo scene file that is no longer registered can stay on disk; tell the user it can be deleted.
    The placeholder has a portrait layout of its own, so the animatic works in both formats.
+7. **The closing scene** (the last in `narration.js`) ends with the end credits: the AI-use line and the music
+   credit, in small print at the bottom. Say so in its `On screen:` line, and leave the bottom of the picture for
+   them.
 
 ## 4. Check and stop
 Run `npm run status` (it must pass) and note the new estimated runtime, since holds add time.

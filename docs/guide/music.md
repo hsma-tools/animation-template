@@ -19,7 +19,7 @@ The template comes with one track, the default: "Spark Of Inspiration" by Shane 
 
 > "Spark Of Inspiration" by Shane Ivers (https://www.silvermansound.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Edited and mixed under the narration.
 
-The demo's closing scene shows it in the video, and `npm run site` adds it to the page. If you replace the closing scene, keep the credit in it. Wherever you post the video, put it in the description too. For a project of your own, you may prefer a track that needs no credit.
+The video's [end credits](./sharing#credits) show it, and `npm run site` adds it to the page. If you replace the closing scene, have the new one call `endCredits` (Claude's skills do); if it doesn't, the credits are still drawn at the bottom of the last scene, with a warning. Wherever you post the video, put it in the description too. For a project of your own, you may prefer a track that needs no credit.
 
 ## Choosing a track
 
@@ -31,7 +31,7 @@ Every audio file in `assets/music/` can be picked:
 ## Adding a track
 
 1. Put the file in `assets/music/` (mp3, wav, ogg…).
-2. Record its licence in [assets/music/README.md](https://github.com/hsma-tools/animation-template/blob/main/assets/music/README.md). If the licence needs a credit, set `credit` for the track in `src/music.js` too: `status` and `render` print it, the closing scene shows it (as `ctx.music.credit`), and `npm run site` adds it to the page.
+2. Record its licence in [assets/music/README.md](https://github.com/hsma-tools/animation-template/blob/main/assets/music/README.md). If the licence needs a credit, set `credit` for the track in `src/music.js` too: `status` and `render` print it, the end credits show it, and `npm run site` adds it to the page.
 3. To make it the default, set `file` in [src/music.js](https://github.com/hsma-tools/animation-template/blob/main/src/music.js), for example `'assets/music/bed.mp3'`. The levels, fade times and ducking speed are in the same file.
 
 ::: warning A track you add isn't saved with your project
