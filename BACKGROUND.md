@@ -6,7 +6,7 @@ Fill this in before you start: Claude reads it at every stage. Replace each line
 - **Title:** (the title shown on screen)
 - **For:** (who will watch it, and what they already know)
 - **Afterwards they should:** (know, think or do what?)
-- **Length:** (about how long; 90 seconds is a good length)
+- **Length:** (about how long)
 - **Tone:** (for example: friendly and practical, no jargon)
 
 ## Must include
@@ -16,4 +16,4 @@ Fill this in before you start: Claude reads it at every stage. Replace each line
 - (anything that shouldn't be in this video)
 
 ## Sources
-- (documents in `reference/`, which is never saved to GitHub, or links)
+- (e.g. documents in `reference/`, which is never saved to GitHub, or links)
