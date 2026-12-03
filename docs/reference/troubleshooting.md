@@ -14,6 +14,8 @@ Paste the error, or describe what you see, to Claude. It can read the terminal, 
 | PowerShell says running scripts is disabled | Type `npm.cmd` in place of `npm`, or use another terminal |
 | The preview isn't at port 5173 | Something else is using it. Use the address `npm run dev` prints |
 | An option seems to be ignored | Check for the `--` before it: `npm run frames -- --scene 7` |
+| `git status` shows `modified: brands`, but you changed nothing | The brand pack is on a different commit than the project records. Not unsaved work. See [Keeping the pack up to date](../guide/brands#keeping-the-pack-up-to-date) to take up the newer pack, or to bring `brands/` back in line |
+| Cloning or opening a Codespace fails on `brands` ("Direct fetching of that commit failed", `not our ref`, `reference is not a tree`) | The project records a pack commit that was never pushed. Whoever made it pushes the brand pack: see [Changing a brand from inside a project](../guide/brands#keeping-the-pack-up-to-date) |
 
 ## Word timing
 

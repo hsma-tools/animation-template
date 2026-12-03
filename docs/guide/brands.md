@@ -35,9 +35,53 @@ git submodule update --init brands             # fetch the pack in a clone made 
 
 - **Finding it:** the template finds `brands/index.js` by itself and adds its brands to the two demos. `npm install`, `dev`, `status`, `render`, `frames` and `site` all check; `npm run brands` checks again by hand.
 - **Without access:** `brands/` stays empty and everything works in the demo brands.
-- **Versions:** each project records the exact pack version it uses, so an old project keeps rendering the same after the pack changes. To take up a newer pack, run `git -C brands pull`, check the scenes, and commit the changed `brands` entry.
+- **Versions:** each project records the exact pack version it uses, so an old project keeps rendering the same after the pack changes. See [Keeping the pack up to date](#keeping-the-pack-up-to-date).
 - **In a Codespace:** `git submodule update --init brands` adds it, if your GitHub account can read the pack.
 - **Its own rules:** the pack's README explains its brands, and its `STYLE.md` and `CLAUDE.md` add their rules.
+
+### Keeping the pack up to date
+
+`brands/` is a git repository of its own, inside the project's. The project doesn't hold the pack's files: it records one commit of the pack, the version it uses. Git compares that record with the commit checked out in `brands/`. When they differ, `git status` shows `modified: brands (new commits)`, and VS Code's Source Control panel lists `brands` as a change, even though no file was edited.
+
+To see which it is:
+
+```sh
+git submodule status            # a + before the commit: brands/ is on a different commit than the project records
+git diff brands                 # the two commits: "-" is the recorded one, "+" the one checked out
+git -C brands status            # edits inside the pack itself, if any
+```
+
+**Taking up a newer pack.** The pack has moved on, and you want this project to use it:
+
+```sh
+git -C brands pull
+npm run frames -- --scene all   # check every scene in the new pack's brands
+git add brands
+git commit -m "Brand pack: take up <what changed>"
+```
+
+Commit only the `brands` entry, once the scenes look right. An older project can stay on its old pack for as long as you like.
+
+**After pulling a project.** If someone else moved the project to a newer pack, `git pull` updates the record but not `brands/` itself, so `brands` shows as changed the other way round, behind what's recorded. Bring it level with:
+
+```sh
+git submodule update brands
+```
+
+Don't commit `brands` in that state: that would move the project back to the older pack.
+
+**Changing a brand from inside a project.** If you fix or add something in `brands/`, it belongs to the pack, not the project. Save it in the pack first, then record it in the project:
+
+```sh
+git -C brands add -A
+git -C brands commit -m "NIHR: <what changed>"
+git -C brands push              # first: the pack's own repository
+git add brands
+git commit -m "Brand pack: record <what changed>"
+git push                        # then the project
+```
+
+Push the pack before the project. If the project records a pack commit that is only on your computer, everyone else's clones and Codespaces fail to fetch it (`… did not contain <commit>. Direct fetching of that commit failed`, or in older git `not our ref` or `reference is not a tree`). You need write access to the pack. Without it, ask whoever manages the pack to make the change. Claude doesn't commit inside `brands/` or record a new pack commit unless you ask it to.
 
 ## Making a pack
 
