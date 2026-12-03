@@ -16,7 +16,7 @@ The full documentation is at **https://hsma-tools.github.io/animation-template/*
 
 | If you... | Start with |
 |---|---|
-| don't write code, and want to make a video by asking Claude for what you want | [Make a video with Claude](https://hsma-tools.github.io/animation-template/start/with-claude) |
+| don't write code, and want to make a video by asking Claude for what you want | [Make a video with Claude](https://hsma-tools.github.io/animation-template/start/with-claude), in your browser or on your own computer |
 | can program, but are new to Node | [Make a video with Claude](https://hsma-tools.github.io/animation-template/start/with-claude) first (usually the quickest way to work), then [Set up on your computer and write a scene](https://hsma-tools.github.io/animation-template/start/on-your-computer) |
 | design how things look and move | [Make it look like yours](https://hsma-tools.github.io/animation-template/start/design) |
 

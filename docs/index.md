@@ -18,7 +18,7 @@ hero:
 
 features:
   - title: I don't write code
-    details: Make a video by describing what you want to Claude, then record it yourself. Runs in your browser, with nothing to install.
+    details: Make a video by describing what you want to Claude, then record it yourself. Runs in your browser with nothing to install, or on your own computer.
     link: /start/with-claude
     linkText: Make a video with Claude
   - title: I can program, but not in Node
