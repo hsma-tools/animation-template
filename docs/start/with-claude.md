@@ -42,12 +42,39 @@ The preview plays the animation as it stands. Below it you can see the words of 
 
 ## 2. Give Claude the background
 
-Tell Claude what the video is about. Either paste your notes into the Claude panel, or open `BACKGROUND.md` from the file list and replace its text with them. Include:
+Tell Claude what the video is about. Open `BACKGROUND.md` from the file list and fill in its headings. You could paste them into the Claude panel instead, but the file is better: it stays with the project, so Claude reads it again at every stage and in every later session. Include:
 
 - who the video is for, and what they should know or do afterwards;
 - what it is called (the title shown on screen);
 - how long it should be (90 seconds is a good length);
-- any facts, figures or wording that must be included.
+- any facts, figures or wording that must be included, and where each comes from;
+- anything to leave out.
+
+Put source documents (reports, leaflets, guidelines) in a `reference/` folder and name them in `BACKGROUND.md`. That folder is never saved to GitHub, so it can hold material that isn't yours to publish.
+
+::: details An example BACKGROUND.md
+```markdown
+# Background
+
+- **Title:** Your new ward dashboard
+- **For:** ward managers who will start using the bed dashboard next month. They know
+  their wards well, but most haven't used a dashboard before.
+- **Afterwards they should:** know where to find it, read the three numbers at the top,
+  and know who to ask when a number looks wrong.
+- **Length:** about 90 seconds.
+- **Tone:** friendly and practical. No statistics jargon.
+
+## Must include
+- The dashboard updates every morning at 7am, so it shows yesterday's position.
+- Questions go to the analytics team's inbox, shown on screen at the end.
+
+## Leave out
+- How the forecasts are calculated: that's a separate video.
+
+## Sources
+- reference/dashboard-user-guide.pdf (screens and wording of the three numbers)
+```
+:::
 
 ## 3. The script
 

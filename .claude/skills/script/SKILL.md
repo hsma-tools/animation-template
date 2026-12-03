@@ -14,7 +14,9 @@ List `audio/takes/`. If any clip folder holds a take, the script is already bein
 use this skill**. Use the change-wording skill, which keeps existing takes valid. Say so and stop.
 
 ## 1. Read the inputs
-- `BACKGROUND.md` (audience, purpose, sources) and any source material it names, usually in `reference/`.
+- `BACKGROUND.md` (audience, purpose, sources) and any source material it names, usually in `reference/`. If it is
+  still the blank form (lines in brackets) and the user hasn't given the background in the conversation, ask for
+  it, and offer to fill in `BACKGROUND.md` from their answer.
 - `project.config.js`: `targetRuntime` (seconds) and `wpm`. Word budget ≈ `targetRuntime × wpm / 60`.
 - The current `src/script/narration.js` (the format) and `TRANSCRIPT.md` (the layout).
 
