@@ -46,6 +46,8 @@ Search `src/scenes/<file>` for things the CLAUDE.md rules forbid:
   without `immediateRender: false` (a seek must always give the same frame);
 - `theme` read, or a helper called, outside `build()` (module level goes stale on a brand switch);
 - hard-coded seconds as tween positions instead of `cue('name', offset)`;
+- Vite-only imports (`?raw`, or importing a `.svg` file): the tools load scenes in plain Node;
+- ids in artwork added with `innerHTML` that aren't prefixed, or that another scene also uses (ids must be unique across all scenes);
 - with a vertical version: a missing `buildPortrait`, fixed coordinates inside `buildPortrait` instead of
   positions taken from `ctx.frame.content` (y positions at fixed distances from `box.y` don't fill the taller centred
   layout: use `stack()`), or cues used in one build and not the other;
