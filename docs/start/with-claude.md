@@ -1,6 +1,6 @@
 # Make a video with Claude
 
-You describe what you want, Claude edits the project's files, and you review the result and record the narration yourself. It runs on your own computer or in your web browser (a GitHub Codespace).
+You describe what you want, Claude edits the project's files, and you review the result and record the narration yourself. It runs on your own computer or in your web browser (a GitHub Codespace). A Codespace is the quickest way to try it out; for a video you'll share, especially in your organisation's brand, use your own computer.
 
 You don't need to write code. If you can, this is still usually the best way to work: Claude's skills already know the rules a scene must follow, check every scene in every brand, and keep your recordings valid, and you can read and change anything Claude writes. [Set up and write a scene](./on-your-computer) shows what happens underneath.
 
@@ -10,7 +10,8 @@ New words are explained in [Words used here](../reference/glossary). The ones yo
 
 | | On your own computer | In a Codespace |
 |---|---|---|
-| **Best if** | you're comfortable installing programs such as Node and Python. **Recommended** if you can | you've never coded, or don't want to (or aren't allowed to) install software |
+| **Best if** | you're making a video to share. **Recommended** if you can install programs such as Node and Python | you're trying the template out, or can't install software |
+| **Your organisation's brand pack** | yes | no: it can't read a private pack. Use the demo brands, or make a brand in the project |
 | **You install** | Node, Python, git, Chrome or Edge, and VS Code with Claude Code | nothing: it runs in your browser, on GitHub's computers |
 | **Rendering** | much quicker | slow |
 | **Your recordings** | stay on your computer until you save them to GitHub | made and kept in the Codespace |
@@ -40,6 +41,7 @@ Most of the steps are the same either way. Where they differ, this page has a ta
 - Your recordings are made, stored and processed on GitHub's computers in the cloud.
 - GitHub gives personal accounts a free monthly allowance of Codespace time (the computer that runs the project for you). It's usually enough for a short video if you stop the Codespace when you aren't using it.
 - Rendering is slow: leave it running and come back.
+- It can't use your organisation's private brand pack (see [step 6](#_6-your-look)).
 :::
 
 ## 1. Open your own copy
@@ -171,16 +173,21 @@ Claude stops after each of steps 3, 4 and 5, and only goes on when you say so, o
 
 ## 6. Your look
 
-The demo brand has a dashed box where a logo would go. To use your organisation's look, either:
+The demo brand has a dashed box where a logo would go. To use your organisation's look:
 
-- give Claude your logo, colours and fonts, and ask it to make a brand. See [Make a brand](./design#make-a-brand) for what it needs, and check you may use the fonts this way;
-- or, if your organisation has a brand pack for this template, ask whoever manages it for access. Then ask Claude:
+:::tabs key:where
+== On your own computer
+- **If your organisation has a brand pack for this template** (a private GitHub repository of its brands), ask whoever manages it for access, its address and the name of your brand. Then ask Claude:
 
-  > Fetch the brand pack and use our brand.
-
-  If your pack isn't the one the template already lists (`hsma-tools/animation-brands`), give Claude its address too.
+  > Add the brand pack at `https://github.com/<organisation>/<pack>` and use the &lt;name&gt; brand.
 
   Its brands then appear in the preview's **Brand** menu (restart `npm run dev` if they don't). To do it yourself, see [Installing the brand pack](../guide/brands#installing-it).
+- **Otherwise,** give Claude your logo, colours and fonts, and ask it to make a brand. See [Make a brand](./design#make-a-brand) for what it needs, and check you may use the fonts this way.
+== In a Codespace
+Give Claude your logo, colours and fonts, and ask it to make a brand. See [Make a brand](./design#make-a-brand) for what it needs, and check you may use the fonts this way.
+
+A Codespace can't use your organisation's brand pack: it can only read its own repository, not the pack's. If you need the pack, move the project to your own computer: [save your work](#save-your-work) to GitHub, then follow step 1 with **On your own computer** chosen, cloning your project rather than the template.
+:::
 
 ## 7. Record
 

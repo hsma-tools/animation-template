@@ -29,27 +29,17 @@ An organisation's brand (its logos, brand fonts, toolkit images and the values f
 
 ### Installing it
 
-You need read access to the pack on GitHub, from whoever manages it. The easiest way is to ask Claude:
+You need read access to the pack on GitHub, and its address, from whoever manages it. Then, on your own computer, the easiest way is to ask Claude, giving the pack's address:
 
-> Fetch the brand pack.
+> Add the brand pack at `https://github.com/<organisation>/<pack>`.
 
-A project made from this template already lists the pack the template uses (`hsma-tools/animation-brands`), at `brands/`, but its folder stays empty until you fetch it. For a different pack, give Claude its address: "Use the brand pack at &lt;the pack's address&gt;".
+::: warning Not in a Codespace
+A Codespace can only read the repository it was made from, so it can't fetch a private brand pack. Use a brand pack on [your own computer](../start/on-your-computer#install). In a Codespace, use the demo brands, or [make a brand](../start/design#make-a-brand) inside the project itself.
+:::
 
-To do it yourself, use **one** of these, depending on where you're starting from. Type it in a terminal in the project's folder, except the second, which makes the folder.
+To do it yourself, use **one** of these, depending on where you're starting from. Type it in a terminal in the project's folder, except the last, which makes the folder.
 
-**Your copy's `brands/` folder is empty.** That's how a project made from this template starts, and how a copy made with a plain `git clone`, or a Codespace, starts. Fetch the pack:
-
-```sh
-git submodule update --init brands
-```
-
-**You're copying a project to a new computer.** Clone the project and its pack together:
-
-```sh
-git clone --recurse-submodules <project-url>
-```
-
-**You use a different pack.** Point `brands` at it, and fetch its latest version:
+**The project doesn't point at your pack yet.** A project made from this template points at `hsma-tools/animation-brands`, the pack the template is developed with; most organisations will have their own. `git config -f .gitmodules submodule.brands.url` shows which. Point `brands` at yours, and fetch its latest version:
 
 ```sh
 git submodule set-url brands <brand-pack-url>
@@ -57,6 +47,18 @@ git submodule update --init --remote brands
 ```
 
 Then commit the two changes, `.gitmodules` and `brands`, so the project records the pack. (In a project with no `brands` entry in `.gitmodules` at all, use `git submodule add <brand-pack-url> brands` instead.) The pack's repository can have any name, but keep `brands` at the end of these commands: it's the folder the template looks in. Without it, git names the folder after the repository, and the template doesn't find the pack.
+
+**The project already points at your pack, but `brands/` is empty.** That's how a copy made with a plain `git clone` starts, or a new project when your pack is the one it already points at. Fetch the pack:
+
+```sh
+git submodule update --init brands
+```
+
+**You're copying a project that uses your pack to a new computer.** Clone the project and its pack together:
+
+```sh
+git clone --recurse-submodules <project-url>
+```
 
 Then stop `npm run dev` (**Ctrl+C**) and start it again. The pack's brands appear in the preview's **Brand** menu. To make one the project's default, set `brand` in [project.config.js](../reference/config), or ask Claude to use it.
 

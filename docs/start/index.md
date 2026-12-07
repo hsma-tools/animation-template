@@ -10,7 +10,7 @@ Every route starts from the template on GitHub, and trying it in your browser (a
 
 | If you... | Start with | You'll need |
 |---|---|---|
-| don't write code, and want to make a video by asking for what you want | [Make a video with Claude](./with-claude) | A GitHub account and a Claude account that includes Claude Code. Nothing to install if you use a Codespace in your browser; if you can install Node and Python, your own computer is quicker |
+| don't write code, and want to make a video by asking for what you want | [Make a video with Claude](./with-claude) | A GitHub account and a Claude account that includes Claude Code. Nothing to install to try it out in a Codespace in your browser. For a video to share, your own computer, with Node and Python: it renders much quicker and can use your organisation's brand pack |
 | can program (say in Python or Java), but haven't used Node | [Make a video with Claude](./with-claude) first, on your own computer: it is usually the quickest way to work. Then [Set up and write a scene](./on-your-computer), for what happens underneath | Your own computer, with Node, Python, git and Chrome or Edge |
 | design how things look and move | [Make it look like yours](./design) | Either of the above. Some comfort with editing code helps |
 
