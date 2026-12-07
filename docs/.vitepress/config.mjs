@@ -1,6 +1,7 @@
 // The template's documentation site. Build: `npm run docs:build` (from the project root). Published by
 // .github/workflows/docs.yml to https://hsma-tools.github.io/animation-template/.
 import { defineConfig } from 'vitepress';
+import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs';
 
 const REPO = 'https://github.com/hsma-tools/animation-template';
 // The link back to the home page, with its icon (styled in theme/custom.css).
@@ -17,6 +18,9 @@ export default defineConfig({
   ignoreDeadLinks: 'localhostLinks', // the dev server's addresses, written as plain text
   // On Windows a path that starts `c:` (lower case) otherwise breaks the build (VitePress compares the two spellings).
   vite: { resolve: { preserveSymlinks: true } },
+  // Tabbed sections (`:::tabs key:where` … `== Tab name`). Tabs with the same key switch together across the site,
+  // and the choice is remembered; the first tab is the default.
+  markdown: { config: (md) => md.use(tabsMarkdownPlugin) },
   themeConfig: {
     search: { provider: 'local' },
     editLink: { pattern: `${REPO}/edit/main/docs/:path`, text: 'Suggest a change to this page' },

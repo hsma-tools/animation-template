@@ -1,8 +1,10 @@
-// The default VitePress theme, with the home page's vertical demo video, a note under its buttons, and the styles
-// in custom.css. The video is docs/public/media/demo-vertical.mp4: `npm run docs:shots -- --video` remakes it.
+// The default VitePress theme, with tabbed sections (vitepress-plugin-tabs), the home page's vertical demo video, a
+// note under its buttons, and the styles in custom.css. The video is docs/public/media/demo-vertical.mp4:
+// `npm run docs:shots -- --video` remakes it.
 import { defineComponent, h, onMounted, ref } from 'vue';
 import { withBase } from 'vitepress';
 import DefaultTheme from 'vitepress/theme';
+import { enhanceAppWithTabs } from 'vitepress-plugin-tabs/client';
 import './custom.css';
 
 // The demo video. It plays muted on a loop by itself. Browsers only allow that for a video that is muted as an
@@ -34,6 +36,9 @@ const HeroVideo = defineComponent(() => {
 
 export default {
   extends: DefaultTheme,
+  enhanceApp({ app }) {
+    enhanceAppWithTabs(app);
+  },
   Layout: () =>
     h(DefaultTheme.Layout, null, {
       'home-hero-actions-after': () =>

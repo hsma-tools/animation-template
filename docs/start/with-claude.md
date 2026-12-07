@@ -1,57 +1,84 @@
 # Make a video with Claude
 
-This guide is for you if you'd rather not write code. You describe what you want, Claude edits the project's files, and you review the result and record the narration yourself. It runs either in your web browser (a GitHub Codespace) or on your own computer.
+You describe what you want, Claude edits the project's files, and you review the result and record the narration yourself. It runs on your own computer or in your web browser (a GitHub Codespace).
+
+You don't need to write code. If you can, this is still usually the best way to work: Claude's skills already know the rules a scene must follow, check every scene in every brand, and keep your recordings valid, and you can read and change anything Claude writes. [Set up and write a scene](./on-your-computer) shows what happens underneath.
 
 New words are explained in [Words used here](../reference/glossary). The ones you'll meet first: a **clip** is a line or two of the script that you record in one go, a **take** is one recording of a clip, and a **cue** is a marker in the script that says "show this picture when I reach this word".
 
 ## Where to run it
 
-| | In a Codespace | On your own computer |
+| | On your own computer | In a Codespace |
 |---|---|---|
-| **Best if** | you've never coded, or don't want to (or aren't allowed to) install software | you're comfortable installing programs such as Node and Python. **Recommended** if you can |
-| **You install** | nothing: it runs in your browser, on GitHub's computers | Node, Python, git, Chrome or Edge, and VS Code with Claude Code |
-| **Rendering** | slow | much quicker |
-| **Your recordings** | made and kept in the Codespace | stay on your computer until you save them to GitHub |
-| **Cost** | uses your free monthly Codespace allowance | free, apart from your Claude plan |
-| **The finished video** | download it before deleting the Codespace | already in the project folder |
+| **Best if** | you're comfortable installing programs such as Node and Python. **Recommended** if you can | you've never coded, or don't want to (or aren't allowed to) install software |
+| **You install** | Node, Python, git, Chrome or Edge, and VS Code with Claude Code | nothing: it runs in your browser, on GitHub's computers |
+| **Rendering** | much quicker | slow |
+| **Your recordings** | stay on your computer until you save them to GitHub | made and kept in the Codespace |
+| **Cost** | free, apart from your Claude plan | uses your free monthly Codespace allowance |
+| **The finished video** | already in the project folder | download it before deleting the Codespace |
 
-Everything from [step 2](#_2-give-claude-the-background) on is the same either way. Both work on the same project, so you can switch later: save your work to GitHub from one, and open it on the other.
+Most of the steps are the same either way. Where they differ, this page has a tab for each: choosing **On your own computer** or **In a Codespace** in one switches them all. Both work on the same project, so you can switch later: save your work to GitHub from one, and open it on the other.
 
 ## Before you start
 
 **Accounts.**
 - A [GitHub](https://github.com/signup) account, which is free.
 - A Claude account that includes Claude Code, which means a paid Claude plan or paid API credit.
-- In a Codespace: GitHub gives personal accounts a free monthly allowance of Codespace time (the computer that runs the project for you). It's usually enough for a short video if you stop the Codespace when you aren't using it.
 
 **Where your words and voice go.** Check this fits your organisation's rules before you start.
 - Your notes and script are sent to Claude, so it can work on them.
-- In a Codespace, your recordings are made, stored and processed on GitHub's computers in the cloud. On your own computer, they stay there until you save your work to GitHub.
 - Kept recordings are saved into the project's history. They stay there even if you delete them later, so record only what you are happy to keep.
 - Get the agreement of anyone whose voice you record.
 
-**Time.** Allow a few hours for a first short video: time with Claude on the script and pictures, then recording, then the render, which is slow in a Codespace and quicker on your own computer. Setting up your own computer the first time takes ten to thirty minutes.
+**Time.** Allow a few hours for a first short video: time with Claude on the script and pictures, then recording, then the render.
+
+:::tabs key:where
+== On your own computer
+- Your recordings are made and processed on your computer, and stay there until you save your work to GitHub.
+- Setting up your computer the first time takes ten to thirty minutes. Rendering is quick.
+== In a Codespace
+- Your recordings are made, stored and processed on GitHub's computers in the cloud.
+- GitHub gives personal accounts a free monthly allowance of Codespace time (the computer that runs the project for you). It's usually enough for a short video if you stop the Codespace when you aren't using it.
+- Rendering is slow: leave it running and come back.
+:::
 
 ## 1. Open your own copy
 
-Follow the part for where you chose to run it.
+:::tabs key:where
+== On your own computer
+1. Install the tools listed in [What you need](./on-your-computer#what-you-need): Node (22.12 or later), Python, git, and Chrome or Edge.
+2. Install [VS Code](https://code.visualstudio.com/) and its **Claude Code** extension (search for it in the Extensions panel on the left).
+3. Make your copy on GitHub: open the [template](https://github.com/hsma-tools/animation-template), click **Use this template → Create a new repository**, give it a name, and choose **Private**: your voice recordings will be saved in it.
+4. Download your copy. In VS Code, choose **Terminal → New Terminal**, and type this, with your repository's address (GitHub shows it under the green **Code** button):
+   ```sh
+   git clone https://github.com/<you>/<your-project>.git
+   ```
+5. Choose **File → Open Folder** and open the folder it made, `<your-project>`.
+6. Install the project. Choose **Terminal → New Terminal** again (it opens in the project's folder) and type:
+   ```sh
+   npm install
+   npm run setup:align
+   ```
+   The first gets the libraries the project uses, and the second the tool that times your recordings word by word. Each takes a few minutes, and you only do this once.
+7. Start the **preview**:
+   ```sh
+   npm run dev
+   ```
+   Open http://localhost:5173 in your browser. It plays a demo animation.
 
-### In a Codespace
+Leave `npm run dev` running while you work: it stops when you close VS Code or press **Ctrl+C**. Next time you open the project, type `npm run dev` again (only that: the install is done).
 
+If Windows PowerShell says running scripts is disabled, type `npm.cmd` in place of `npm`. If it says `'vite' is not recognized`, `npm install` hasn't run in this folder yet: run step 6, then try again.
+
+If you prefer, run Claude Code in a terminal instead of the VS Code panel: type `claude` in the project's folder.
+== In a Codespace
 1. Go to the [template on GitHub](https://github.com/hsma-tools/animation-template).
 2. Click **Use this template**, then **Open in a codespace**.
 3. Wait. The first start takes several minutes while it installs everything. It's ready when the list of files on the left has filled in. The **preview** then opens in a new browser tab, playing a demo animation.
    - If the tab doesn't open (your browser may block it), click the **Ports** tab at the bottom of the window, then the globe icon beside port **5173**.
 
-### On your own computer
-
-1. Install the tools listed in [What you need](./on-your-computer#what-you-need): Node, Python, git, and Chrome or Edge.
-2. Install [VS Code](https://code.visualstudio.com/) and its **Claude Code** extension (search for it in the Extensions panel on the left).
-3. Make your copy and install the project as in [Install](./on-your-computer#install). Choose **Private** when you make the copy: your voice recordings will be saved in it.
-4. In VS Code, choose **File → Open Folder** and open the project's folder.
-5. Keep `npm run dev` running in a terminal, and open http://localhost:5173 in your browser. That's the **preview**, playing a demo animation.
-
-If you prefer, run Claude Code in a terminal instead: type `claude` in the project's folder.
+The Codespace starts the preview by itself each time you open it.
+:::
 
 ::: tip What you're looking at
 The editor (VS Code on your computer, or the same editor running in your browser in a Codespace):
@@ -165,13 +192,18 @@ The subtitles are a separate file, not part of the picture. Some places (YouTube
 
 ## 9. Get the video files
 
-**On your own computer,** they're already there, in the `out/` folder inside the project's folder.
+::::tabs key:where
+== On your own computer
+They're already there, in the `out/` folder inside the project's folder.
 
-**In a Codespace,** download them: in the file list, open the `out/` folder, right-click the `.mp4` and choose **Download**. Do the same for the `.srt`.
+The `out/` folder is **not** saved to GitHub with your project, so keep a copy of the video somewhere else too.
+== In a Codespace
+Download them: in the file list, open the `out/` folder, right-click the `.mp4` and choose **Download**. Do the same for the `.srt`.
 
 ::: warning
-The `out/` folder is **not** saved with your project. In a Codespace, download the video before you delete the Codespace, or render it again later.
+The `out/` folder is **not** saved with your project. Download the video before you delete the Codespace, or render it again later.
 :::
+::::
 
 ## 10. Add the credits
 
@@ -188,13 +220,20 @@ Then share the video wherever you usually would. [Making a web page for it](../g
 
 ## Save your work
 
-Do this at the end of every session, and always after recording. Until you do, your work exists only in the Codespace or on your computer. GitHub deletes Codespaces left unused for 30 days (unless your settings say otherwise).
+Do this at the end of every session, and always after recording. Until you do, your work exists only on your computer or in the Codespace.
 
 Ask Claude:
 
 > Save my work to a private GitHub repository.
 
-Or do it yourself: click the **Source Control** icon on the left (three dots joined by lines), type a short note such as "Recorded scene 2", click **Commit**, then **Publish Branch** and choose **private**. (On your own computer, your copy is already on GitHub, so the button after **Commit** is **Sync Changes**.)
+:::tabs key:where
+== On your own computer
+Or do it yourself: click the **Source Control** icon on the left (three dots joined by lines), type a short note such as "Recorded scene 2", click **Commit**, then **Sync Changes**.
+== In a Codespace
+Or do it yourself: click the **Source Control** icon on the left (three dots joined by lines), type a short note such as "Recorded scene 2", click **Commit**, then **Publish Branch** and choose **private**. After the first time, the button after **Commit** is **Sync Changes**.
+
+GitHub deletes Codespaces left unused for 30 days (unless your settings say otherwise), so save your work before then.
+:::
 
 Check that the repository says **Private** on GitHub. It holds your voice recordings.
 
@@ -202,7 +241,12 @@ Check that the repository says **Private** on GitHub. It holds your voice record
 The sample track is saved with your project, but a music file you added yourself is not, because most music licences forbid sharing the file. Keep your own copy of it. [More in Music](../guide/music#adding-a-track).
 :::
 
-In a Codespace, when you've finished, stop the Codespace (on [github.com/codespaces](https://github.com/codespaces), click **…** then **Stop codespace**) so it doesn't use up your allowance. Delete it only once your work is saved and the video downloaded.
+:::tabs key:where
+== On your own computer
+When you've finished, press **Ctrl+C** in the terminal running `npm run dev`, or close VS Code.
+== In a Codespace
+When you've finished, stop the Codespace (on [github.com/codespaces](https://github.com/codespaces), click **…** then **Stop codespace**) so it doesn't use up your allowance. Delete it only once your work is saved and the video downloaded.
+:::
 
 ## Good things to say to Claude
 
@@ -216,13 +260,26 @@ In a Codespace, when you've finished, stop the Codespace (on [github.com/codespa
 
 ## If something goes wrong
 
+:::tabs key:where
+== On your own computer
 | What happens | What to do |
 |---|---|
-| The preview tab didn't open | In a Codespace, click **Ports** at the bottom, then the globe beside port 5173. If there's nothing there, type `npm run dev` in the terminal and press Enter. On your own computer, run `npm run dev` and open http://localhost:5173 |
+| http://localhost:5173 doesn't open | Type `npm run dev` in a terminal in the project's folder, press Enter, and leave it running |
+| `'vite' is not recognized` | The project isn't installed in this folder yet. Type `npm install`, then `npm run dev` |
+| PowerShell says running scripts is disabled | Type `npm.cmd` in place of `npm` |
+| The preview stopped working | In the terminal, press **Ctrl+C**, then type `npm run dev` and press Enter |
+| The record page hears nothing | Allow the microphone in the browser (the icon at the left of the address bar), and pick the right one in the list |
+| A clip shows **⚠ stale** | Its words changed after you recorded it. Record it again, or ask Claude to put the old words back |
+| Claude isn't there | Open it from the Claude Code icon in VS Code, or type `claude` in the terminal and press Enter |
+== In a Codespace
+| What happens | What to do |
+|---|---|
+| The preview tab didn't open | Click **Ports** at the bottom, then the globe beside port 5173. If there's nothing there, type `npm run dev` in the terminal and press Enter |
 | The preview stopped working | In the terminal, press **Ctrl+C**, then type `npm run dev` and press Enter |
 | The record page hears nothing | Allow the microphone in the browser (the icon at the left of the address bar), and pick the right one in the list |
 | A clip shows **⚠ stale** | Its words changed after you recorded it. Record it again, or ask Claude to put the old words back |
 | Claude isn't there | Type `claude` in the terminal and press Enter |
 | The Codespace has stopped | Open it again from [github.com/codespaces](https://github.com/codespaces). Your files are still there |
+:::
 
 More in [Troubleshooting](../reference/troubleshooting).
