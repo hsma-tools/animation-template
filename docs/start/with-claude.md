@@ -140,6 +140,12 @@ Read the draft in `TRANSCRIPT.md` (click it in the file list). Check the facts. 
 
 Read it aloud before you approve it. Anything awkward to say will be awkward to record.
 
+::: tip A new chat for each stage
+Once you're happy with a stage, start a fresh chat before the next: type `/clear` in the Claude panel (or open a new conversation), then the next command, such as `/storyboard`. Each stage reads what it needs from the project's files, and a fresh chat keeps Claude quick and uses less of your plan. While you're still asking for changes within a stage, stay in the same chat.
+
+A new chat doesn't remember the old one. Anything Claude should keep in mind for the whole video, such as "keep it informal" or "no red", belongs in `BACKGROUND.md`: add it yourself, or ask Claude to.
+:::
+
 ## 4. The storyboard
 
 Type `/storyboard`. Claude plans what appears on screen at each cue and makes a rough version, with notes where the pictures will go. Watch it in the preview tab (it reloads by itself), and ask for changes:
@@ -152,7 +158,7 @@ Type `/build-scenes`. Claude draws each scene and checks it in every style. Watc
 
 > Make the crowd appear later. Hold the number on screen longer. The title is too small.
 
-Claude stops after each of steps 3, 4 and 5, and only goes on when you say so.
+Claude stops after each of steps 3, 4 and 5, and only goes on when you say so, or type the next command.
 
 ## 6. Your look
 

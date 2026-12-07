@@ -8,6 +8,9 @@ argument-hint: "[scene numbers, default every placeholder scene]"
 
 Workflow: script → [review] → storyboard → [review] → **build-scenes → [review and tweak]** → record.
 
+Being asked to build the scenes is approval of the storyboard, even in a new conversation that never saw the
+storyboard stage: don't ask the user to confirm it.
+
 ## 1. Read first
 - CLAUDE.md: "When asked to change the animation" and "Brand rules". These are the rules; follow them exactly.
 - The pattern in `src/scenes/s01-title.js` (or any finished scene) and the helpers it imports.

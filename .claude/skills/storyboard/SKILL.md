@@ -7,7 +7,9 @@ argument-hint: "[scene numbers, default all]"
 # Storyboard (stage 2 of 3)
 
 Workflow: script → [review] → **storyboard → [review]** → build-scenes → [review] → record.
-This skill does stage 2 only, then stops. The script must already be approved.
+This skill does stage 2 only, then stops. The script must already be approved. Being asked to storyboard is that
+approval, even in a new conversation that never saw the script stage: don't ask the user to confirm it. Only if
+there is no script of theirs yet (`TRANSCRIPT.md` still holds the template's demo) say so and suggest `/script`.
 
 ## 1. Read
 `src/script/narration.js`, `TRANSCRIPT.md`, `BACKGROUND.md`, `STYLE.md`, and in CLAUDE.md the sections
@@ -70,6 +72,9 @@ Then plan a portrait composition for each scene as well (step 3), following "Ver
 Run `npm run status` (it must pass) and note the new estimated runtime, since holds add time.
 Then reply with a short table, one row per scene: id, title, background role, what appears, and any
 hold. Tell the user how to review: `npm run dev` plays the animatic, with each note appearing at its
-cue at estimated timing (the summary line lists unknown cues).
+cue at estimated timing (the summary line lists unknown cues). Then the next step: once they're happy with the
+storyboard, start a new conversation (`/clear`) and type `/build-scenes`. Each stage reads what it needs from the files, so
+nothing is lost, and a fresh conversation is quicker and uses less of their plan. Anything they want kept for
+the whole video (tone, things to avoid) belongs in `BACKGROUND.md`: offer to add it there.
 
 **Then end your turn.** Don't build any scene until the user approves the storyboard in a later message.

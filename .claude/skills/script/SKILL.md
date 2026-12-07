@@ -64,7 +64,10 @@ Run `npm run status`. It must pass (it fails on duplicate cues). Then reply with
   (over or under by how much);
 - in human-written mode, your suggested edits, kept separate;
 - the fact-check list items that still need a source;
-- what to review: read `TRANSCRIPT.md`, or `npm run dev` to hear the pacing at estimated timing.
+- what to review: read `TRANSCRIPT.md`, or `npm run dev` to hear the pacing at estimated timing;
+- the next step: once they're happy with the script, start a new conversation (`/clear`) and type `/storyboard`. Each stage reads what it needs from the files, so
+nothing is lost, and a fresh conversation is quicker and uses less of their plan. Anything they want kept for
+the whole video (tone, things to avoid) belongs in `BACKGROUND.md`: offer to add it there.
 
 **Then end your turn.** Don't start the storyboard until the user approves the script in a later
 message. Their edits are welcome at this stage: nothing is recorded yet, so any change is free.
