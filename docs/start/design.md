@@ -103,7 +103,7 @@ Place an SVG or PNG whole, or put an SVG's contents into a scene so its parts ca
 Describe the motion: "slide the cards in from the left, one after another", "have the arrow draw itself to the target". `/build-scenes` writes the tweens under the rules below, and `/check-scene` checks the stills.
 :::
 
-The motion helpers (`fadeIn`, `popIn`, `drawIn`, `arrowIn` and others: see [helpers](../reference/helpers#motion)) cover most needs. For anything else, write GSAP tweens yourself:
+The motion helpers cover most needs: see [helpers](../reference/helpers#motion). Choose each entrance for what arrives: `wordsIn` for a quote, `typeOn` for code, `countUp` for a number, `maskRise` for a heading, `wipeIn` for a bar, `drawIn` for a stroke, and `fadeIn` and `popIn` for the rest. For anything else, write GSAP tweens yourself:
 
 ```js
 // Inside build(ctx), with gsap, el (src/engine/svg.js) and theme imported as in the scene examples.
@@ -111,8 +111,10 @@ The motion helpers (`fadeIn`, `popIn`, `drawIn`, `arrowIn` and others: see [help
 const dot = el('circle', { r: 20, fill: theme.accent }, root);
 gsap.set(dot, { x: 200, y: 540 });
 tl.to(dot, { x: 1720, duration: 2, ease: 'power1.inOut' }, cue('travel'));
-tl.to(dot, { scale: 3, duration: 0.4, ease: 'back.out(2)', transformOrigin: '50% 50%' }, cue('arrive'));
+tl.to(dot, { scale: 3, duration: dur(0.4), ease: ease('pop'), transformOrigin: '50% 50%' }, cue('arrive'));
 ```
+
+`dur()` and `ease()` (from `src/lib/feel.js`) follow the project's motion feel, so a hand-written tween moves like the helpers do. Use plain numbers where the length is part of the meaning, like the two-second journey above.
 
 What works:
 
@@ -125,6 +127,15 @@ What doesn't:
 
 - `Math.random()`, `tl.call`, timers, `requestAnimationFrame`, and CSS animations. They don't give the same frame for the same time, so the render and the preview would disagree.
 - Animating a property on the same element that a `translate` positions. Position an outer group and animate an inner one.
+
+## Openings and motion feel
+
+So that every video made from the template doesn't open and move alike, each video chooses two things, usually at the storyboard stage, where Claude proposes two or three openings that suit the brief and the first line of the script:
+
+- **The opening**, from `src/lib/openers.js`: `centred` (the template's default), `split`, `words`, `wipe`, `hook`, `frame` or `cold`. Each is one call, drawn in the brand's own devices and laid out for both formats. See [Openings](../reference/helpers#openings).
+- **The motion feel**: `motion` in `project.config.js`, one of `steady`, `calm`, `snappy` and `playful`. It changes how things move, never when. See [Motion feel](../reference/helpers#motion-feel).
+
+To compare, pick from the preview's **Opening** and **Motion** menus (or add `?opener=split` or `?motion=calm` to its address), take stills with `npm run frames -- --scene 1 --opener words`, or render the opening with `npm run render -- --scene 1 --motion calm`. The Opening menu only tries a style: the scene keeps the one it asks for until you change it, or ask Claude to.
 
 ## Where next
 

@@ -21,7 +21,7 @@ Keys are ignored while a dropdown or checkbox has focus: click the picture first
 
 Click or drag the bar to jump. Saving a scene or the script reloads the preview and keeps your place.
 
-**In the address:** `?brand=paper`, `?bg=mixed`, `?format=portrait`, `?layout=centred`, `?captions=on`, `?music=<file>` or `?music=none`, and `?t=12` to start 12 seconds in.
+**In the address:** `?brand=paper`, `?bg=mixed`, `?format=portrait`, `?layout=centred`, `?captions=on`, `?music=<file>` or `?music=none`, `?motion=calm` (the [motion feel](./helpers#motion-feel)), `?opener=split` (try another [opening](./helpers#openings)), and `?t=12` to start 12 seconds in.
 
 ## Record page
 

@@ -24,20 +24,74 @@ From `src/lib/devices.js`. **Drawn by the active brand**, so they look right in 
 
 ## Motion
 
-From `src/lib/anim.js`. Each sets the starting state, then adds one tween at time `t` (always `cue(…)`).
+From `src/lib/anim.js`. Each sets the starting state, then adds its tweens at time `t` (always `cue(…)`). Choose the entrance for what arrives: the same fade on everything is what makes videos look alike.
+
+Durations, easings and slide distances come from the project's [motion feel](#motion-feel). A `dur` or `ease` you pass wins; `x` and `y` offsets are scaled by the feel.
 
 | Helper | What it does |
 |---|---|
 | `fadeIn(tl, targets, t, { dur, x, y, stagger, ease, to })` | Fades in, sliding from offset `x`, `y`. Sets `x` and `y` on the targets |
 | `fadeOut(tl, targets, t, { dur, to, stagger })` | Fades out (to `to`, default 0) |
-| `popIn(tl, targets, t, { dur, stagger, from, ease })` | Scales up from `from` (default 0.5) with a little overshoot |
+| `popIn(tl, targets, t, { dur, stagger, from, ease })` | Scales up from `from` (default 0.5 in the steady feel) with a little overshoot |
 | `flipIn(tl, targets, t, { dur, stagger })` | Flips in, like a card turning |
 | `drawIn(tl, paths, t, { dur, stagger, ease })` | Draws a stroke prepared with `drawable()`, `tick()` or `strike()` |
 | `arrowIn(tl, arrow, t, { dur })` | Draws an `arrow()`: the line, then the head |
+| `headingIn(tl, heading, t, { y, align })` | A `title()` fades up, then its rule draws out (from the left with `align: 'start'`) |
+| `ruleIn(tl, line, t, { from, dur })` | A rule or bar draws out from its centre, or its left end (`from: 'start'`) |
+| `wipeIn(tl, target, t, { box, dir, dur, ease })` | An edge sweeps across `box` (`{ x, y, w, h }`, in the target's own coordinates) towards `dir` (`right`, `left`, `down`, `up`), revealing the target. For bars, bands and panels. Move the target's outer group, not the target |
+| `maskRise(tl, target, t, { box, dur, ease })` | The target's contents rise into view from behind the bottom of `box`, as kinetic type reveals a line. Returns the inner group that moves |
+| `splitText(text, 'words' \| 'chars')` | Splits a text from `text()`, `title()` or `label()` into one piece per word or character, in place, keeping its font and lines |
+| `wordsIn(tl, words, t, { stagger, dur })` | Words from `splitText` fade in one after another: for a quote or a strong line |
+| `typeOn(tl, chars, t, { dur, perChar })` | Characters from `splitText(…, 'chars')` appear one at a time: for code and commands |
+| `countUp(tl, text, t, { from, to, dur, format })` | A number counts from `from` to `to`. Draw the text with the final value. It writes the number from the tween's own progress, so every seek shows the same number |
 | `steps(tl, labels, times)` | Shows `labels[k]` from `times[k]`, like a counter ticking over |
 | `repeatsFor(t0, t1, period)` | How many repeats of a looping tween fill `t0` to `t1` |
 
-Anything else: write GSAP tweens yourself with `tl.to`, `tl.set`, or `tl.fromTo` with `immediateRender: false`. See [Motion beyond the fades](../start/design#motion-beyond-the-fades).
+Anything else: write GSAP tweens yourself with `tl.to`, `tl.set`, or `tl.fromTo` with `immediateRender: false`, taking durations and easings from `dur()` and `ease()` below. See [Motion beyond the fades](../start/design#motion-beyond-the-fades).
+
+## Motion feel
+
+From `src/lib/feel.js`. One preset per project (`motion` in [`project.config.js`](./config)), tried live with the preview's Motion menu or `?motion=`, and with `--motion` for `frames` and `render`. It changes how things move, never when.
+
+| Preset | Durations | Easing | Use for |
+|---|---|---|---|
+| `steady` (default) | as written | `power2.out`, a little overshoot on `popIn` | most videos |
+| `calm` | about 1.4× | `sine`, no overshoot, small slides | serious or reflective subjects |
+| `snappy` | about 0.7× | `expo.out`, crisp | busy, practical, upbeat |
+| `playful` | about 1.1× | more overshoot, bigger slides | light-hearted, younger audiences |
+
+| Helper | Returns |
+|---|---|
+| `dur(seconds)` | The duration in the active feel: use it in hand-written tweens |
+| `ease(kind)` | The easing for `'out'` (arrivals), `'inOut'` (strokes and moves), `'pop'` or `'exit'` |
+| `feel()` | The active preset |
+
+## Openings
+
+From `src/lib/openers.js`. A ready-made opening, drawn with the brand's devices and laid out from `ctx.frame`, so one call serves `build` and `buildPortrait`. Draw the backdrop first. The storyboard stage proposes two or three for the user to choose from; `?opener=` in the preview (its Opening menu) and `--opener` for `frames` and `render` try another in place of the one a scene asks for.
+
+```js
+opener(root, ctx, 'split', {
+  title: project.title,
+  sub: 'A two-minute guide',      // optional: one short line under the title (not in 'hook')
+  hook: '1 in 4',                 // 'hook': shown first
+  icon: 'school',                 // 'split': a Material icon for the topic (else the logo goes in the card)
+  logo: true,                     // false: no logo
+  cues: { hook: cue('hook'), title: cue('title'), sub: cue('sub'), logo: cue('logo') }, // only title is needed
+});
+```
+
+| Style | What it does |
+|---|---|
+| `centred` | The heading centred, its rule drawing out, the logo below: the template's default look |
+| `split` | A left-aligned heading beside a card holding the topic's icon; in portrait, the card above |
+| `words` | Big left-aligned lines revealed word by word, a rule under them, a small logo in the corner |
+| `wipe` | A band wipes across the frame, then the title rises out of it line by line |
+| `hook` | A number, question or phrase, large, at `hook`; at `title` it shrinks up and the title arrives under it. Without a hook, the title is shown large and settles at `logo` |
+| `frame` | A brand panel grows from its corner, with three dots in the series colours, and holds the title |
+| `cold` | No title slate: a small title in the top corner and a small logo. The scene's own picture opens the video. For brands whose guidelines advise against title slates |
+
+It returns `{ style, parts }`: the groups it drew, for a scene that adds to them.
 
 ## Shapes
 

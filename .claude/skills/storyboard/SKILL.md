@@ -26,11 +26,34 @@ where it will be watched, and set `portraitLayout` from the answer: on TikTok, R
 default, leaving room for the app's text and buttons); with nothing laid over it, such as a website or LinkedIn,
 `'centred'`; both, `['social', 'centred']` (one vertical video of each; list first the one to preview and render by
 default). One `buildPortrait` per scene serves every layout.
-Then plan a portrait composition for each scene as well (step 3), following "Vertical version" in STYLE.md.
+Then plan a portrait composition for each scene as well (step 4), following "Vertical version" in STYLE.md.
 
-## 3. For each scene
+## 3. Opening and feel (once per video)
+So that every video doesn't open and move the same way, the user chooses how this one opens and moves. Propose; don't
+decide.
+1. **Openings.** Read the openings in `src/lib/openers.js`: `centred`, `split`, `words`, `wipe`, `hook`, `frame`
+   and `cold`. Propose two or three that suit the tone in `BACKGROUND.md` and what the first clip says, each with one
+   line on why it fits. Lead with the content where the script allows: `hook` when the first line has a number,
+   question or striking phrase (name the hook text, and add a `[[hook]]` marker before it); `split` with an icon for
+   the topic (name it: `npm run icon -- search <text>`); `cold` when the first scene's own picture should carry the
+   opening, or the brand's guidelines advise against title slates (see `brands/STYLE.md` when the pack is installed).
+   `centred` is the template's default look: offer it only when the user wants it plain.
+2. **Feel.** Suggest one `motion` preset from `src/lib/feel.js` for the tone: `steady` (the default), `calm` (slower,
+   gentle, no overshoot: serious or reflective subjects), `snappy` (quick and crisp: busy, practical, upbeat) or
+   `playful` (bouncy, bigger moves: light-hearted, younger audiences). Set it in `project.config.js` (`motion`).
+3. **Scene 1** is built now, not as a placeholder: one `opener(root, ctx, '<first proposal>', { title, sub, hook,
+   icon, cues })` call after `backdrop(root, ctx)`, in `build` and (with a vertical version) `buildPortrait`, as in
+   `src/scenes/s01-title.js`. Its `On screen:` line names the opening and the alternatives. With `cold`, the opening
+   scene shows its own picture as well: plan it like any other scene, and make it a placeholder for the build stage.
+4. In the reply, say how to compare: the preview's Opening and Motion menus (`npm run dev`, or `?opener=split` and
+   `?motion=calm` in its address), or `npm run frames -- --scene 1 --opener words` for stills. Offer to note the
+   chosen opening and feel in `BACKGROUND.md` ("Opening and feel"), so later stages keep to them.
+
+## 4. For each scene
 1. **Picture.** One clear idea per scene, built up cue by cue. Prefer few elements, large text and
-   the brand's devices over custom drawings. Each element arrives at a cue.
+   the brand's devices over custom drawings. Each element arrives at a cue, with an entrance that suits it
+   (`src/lib/anim.js`: `wordsIn` for a quote, `typeOn` for code, `countUp` for a number, `maskRise` for a heading,
+   `wipeIn` for a bar), not the same fade on everything. Say which in the notes when it matters.
 2. **Background role**, chosen from the content, never for variety: `main` (most scenes), `section`
    (a change of topic), `emphasis` (a key number, quote or call to action), `calm` (a list, dense text,
    a summary).
@@ -68,10 +91,10 @@ Then plan a portrait composition for each scene as well (step 3), following "Ver
    credit, in small print at the bottom. Say so in its `On screen:` line, and leave the bottom of the picture for
    them.
 
-## 4. Check and stop
+## 5. Check and stop
 Run `npm run status` (it must pass) and note the new estimated runtime, since holds add time.
-Then reply with a short table, one row per scene: id, title, background role, what appears, and any
-hold. Tell the user how to review: `npm run dev` plays the animatic, with each note appearing at its
+Then reply with the opening proposals and the suggested feel (step 3), and a short table, one row per scene: id,
+title, background role, what appears, and any hold. Tell the user how to review: `npm run dev` plays the animatic, with each note appearing at its
 cue at estimated timing (the summary line lists unknown cues). Then the next step: once they're happy with the
 storyboard, start a new conversation (`/clear`) and type `/build-scenes`. Each stage reads what it needs from the files, so
 nothing is lost, and a fresh conversation is quicker and uses less of their plan. Anything they want kept for

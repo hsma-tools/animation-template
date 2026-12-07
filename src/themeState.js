@@ -2,5 +2,7 @@
 // theme without importing the brand registry (which imports them): theme.js -> brands -> themeState, no cycle.
 
 export const theme = {}; // the live tokens; replaced in place by setBrand (src/theme.js)
-export const state = { brand: null, bgMode: 'single' };
+// motion: the motion feel (src/lib/feel.js). opener: an opening style that overrides the one a scene asks for
+// (src/lib/openers.js), set only to compare openings (?opener=, --opener); null otherwise.
+export const state = { brand: null, bgMode: 'single', motion: 'steady', opener: null };
 export const brand = () => state.brand;

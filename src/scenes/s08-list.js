@@ -1,11 +1,10 @@
 // Scene 8: List. A heading and three points, revealed one at a time as they are spoken.
 // buildPortrait: the vertical version (only needed when project.config.js formats includes 'portrait').
 
-import gsap from 'gsap';
-import { group, text, centre, wrapLines } from '../engine/svg.js';
+import { group, text, wrapLines } from '../engine/svg.js';
 import { theme } from '../theme.js';
 import { card, title } from '../lib/devices.js';
-import { fadeIn } from '../lib/anim.js';
+import { fadeIn, headingIn } from '../lib/anim.js';
 import { icon } from '../lib/icons.js';
 import { stack } from '../lib/stack.js';
 
@@ -18,9 +17,7 @@ const ROWS = [
 
 /** The heading fades up at the `list` cue, then its rule draws out. */
 function revealHeading(tl, heading, cue) {
-  fadeIn(tl, heading.g, cue('list'), { y: 24 });
-  gsap.set(heading.line, { scaleX: 0, ...centre });
-  tl.to(heading.line, { scaleX: 1, duration: 0.6, ease: 'power2.out' }, cue('list') + 0.4);
+  headingIn(tl, heading, cue('list'));
 }
 
 /**

@@ -13,6 +13,7 @@ export const project = {
   brand: 'demo',
   background: 'single',
   formats: ['landscape'],
+  motion: 'steady',
   targetRuntime: 90,
   wpm: 140,
   aiCredit: 'AI use: script, visuals and animation code drafted with Claude (Anthropic), then directed, edited and checked by a person.',
@@ -33,6 +34,7 @@ export const project = {
 | `background` | The [background mode](../guide/backgrounds): `'single'`, `'dark'` or `'mixed'` |
 | `formats` | The versions the project ships, the first being the default: `['landscape']`, `['landscape', 'portrait']`, `['portrait', 'landscape']` or `['portrait']`. See [Vertical version](../guide/vertical) |
 | `portraitLayout` | Optional. `'social'` (default) or `'centred'`: [where the vertical version will be watched](../guide/vertical#where-it-will-be-watched). A list, `['social', 'centred']`, ships a vertical video of each; the first is the default |
+| `motion` | The [motion feel](./helpers#motion-feel): `'steady'` (default), `'calm'`, `'snappy'` or `'playful'`. How fast things arrive, their easing and how far they travel; never the timing. Chosen with the opening at the storyboard stage |
 | `targetRuntime` | Seconds. `npm run status` compares the running time with it |
 | `wpm` | Words per minute, used to estimate the length of clips not yet recorded |
 | `aiCredit` | The first line of the [end credits](../guide/sharing#credits): how AI was used in making the video. Ask Claude to "credit the AI use" to write it, or edit it here. The template's describes the demo: replace it for your own video. Empty, the preview, `npm run status` and `npm run render` warn |

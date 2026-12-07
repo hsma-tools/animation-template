@@ -10,7 +10,7 @@ The approach comes from Hadley Wickham, in the section ["How can you avoid slop?
 The template adapts that workflow, keeping the review points and the human voice:
 
 1. **Script.** Written by a person, or drafted with AI help. Either way the AI stops here for review and approval.
-2. **Storyboard.** The AI plans what appears on screen at each cue and sets up placeholder scenes, so the preview plays a rough version at estimated timing. It stops again before any scene is built.
+2. **Storyboard.** The AI plans what appears on screen at each cue and sets up placeholder scenes, so the preview plays a rough version at estimated timing. It proposes two or three ways to open the video and a motion feel, for the person to choose from, so the video doesn't take the template's default look ([Openings and motion feel](../start/design#openings-and-motion-feel)). It stops again before any scene is built.
 3. **Animation.** The AI builds the scenes from the approved storyboard and checks each one in every brand. There's no audio yet, so the preview runs on estimated timing.
 4. **Review and tweak.** The work pauses so a person can adjust the visuals and the style.
 5. **Recording.** A person records the narration in the record page, and the recording sets the timing. Hearing the words aloud often prompts changes to the script, and changes carry on while recording: a clip whose words change needs recording again, but moving a cue doesn't.

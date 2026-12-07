@@ -13,6 +13,8 @@ export const project = {
   //   laid over it; the default, 'social', leaves room for the text and buttons of TikTok, Reels and Shorts;
   //   ['social', 'centred'] ships both.
   //   See docs/guide/vertical.md (https://hsma-tools.github.io/animation-template/guide/vertical)
+  motion: 'steady', // how the video moves: 'steady' | 'calm' | 'snappy' | 'playful' (src/lib/feel.js). Chosen with the
+  //   opening at the storyboard stage; the preview's Motion menu (?motion=) and render's --motion try the others
   targetRuntime: 90, // seconds. npm run status compares the runtime with this
   wpm: 140, // speaking rate used to estimate clips that are not recorded yet
 

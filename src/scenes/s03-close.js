@@ -2,11 +2,12 @@
 // buildPortrait: the vertical version (only needed when project.config.js formats includes 'portrait').
 
 import gsap from 'gsap';
-import { group, centre } from '../engine/svg.js';
+import { group } from '../engine/svg.js';
 import { theme } from '../theme.js';
 import { logo } from '../lib/logos.js';
 import { title, label, backdrop } from '../lib/devices.js';
-import { fadeIn, popIn } from '../lib/anim.js';
+import { headingIn, popIn } from '../lib/anim.js';
+import { dur, ease } from '../lib/feel.js';
 import { stack } from '../lib/stack.js';
 import { endCredits } from '../lib/credits.js';
 
@@ -22,9 +23,7 @@ function draw(ctx, L) {
 
   const pos = group(root, { transform: `translate(${L.cx}, ${L.headingY})` });
   const heading = title(pos, 'Over to you', { size: 120 });
-  fadeIn(tl, heading.g, cue('start'), { y: 24 });
-  gsap.set(heading.line, { scaleX: 0, ...centre });
-  tl.to(heading.line, { scaleX: 1, duration: 0.6, ease: 'power2.out' }, cue('start') + 0.4);
+  headingIn(tl, heading, cue('start'));
 
   const items = LINES.map((ln, i) => {
     const g = group(root, { transform: `translate(${L.cx}, ${L.linesY + i * L.lineGap})` });
@@ -32,7 +31,7 @@ function draw(ctx, L) {
     gsap.set(g, { opacity: 0 });
     return g;
   });
-  tl.to(items, { opacity: 1, duration: 0.5, stagger: 0.35, ease: 'power2.out' }, cue('start') + 0.8);
+  tl.to(items, { opacity: 1, duration: dur(0.5), stagger: 0.35, ease: ease('out') }, cue('start') + 0.8);
 
   const mark = group(root, { transform: `translate(${L.cx}, ${L.logoY})` });
   popIn(tl, logo(mark, 'brand', { width: L.logoW }), cue('end'));

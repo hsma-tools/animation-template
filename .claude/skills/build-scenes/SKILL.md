@@ -13,7 +13,10 @@ storyboard stage: don't ask the user to confirm it.
 
 ## 1. Read first
 - CLAUDE.md: "When asked to change the animation" and "Brand rules". These are the rules; follow them exactly.
-- The pattern in `src/scenes/s01-title.js` (or any finished scene) and the helpers it imports.
+- The technical pattern in `src/scenes/s02-example.js` (or any finished scene) and the helpers it imports. The demo
+  scenes show technique, not layouts to repeat: build what the storyboard describes.
+- The opening and motion feel the user chose at the storyboard stage (`BACKGROUND.md`, "Opening and feel";
+  `motion` in `project.config.js`). The opening scene uses `opener()` from `src/lib/openers.js`.
 - For each scene: its `On screen:` lines in TRANSCRIPT.md and its placeholder `notes` (the brief),
   its cues in `src/script/narration.js`, and its `background` and `holds`.
 
@@ -22,7 +25,10 @@ Which scenes: the ones named, otherwise every scene still made with `placeholder
 ## 2. Build one scene at a time
 1. Replace the placeholder with a real module in the same file. Keep `background` and `holds`.
 2. Reuse before drawing: `src/lib/devices.js` for cards, rules, headings, labels, nodes, terminals,
-   name cards and gradients, and `backdrop(root, ctx)` first in a scene that wants the brand's backdrop; `anim.js` for entrances (`fadeIn`, `popIn`, `drawIn`, `steps`…); `shapes.js`; `icon()`;
+   name cards and gradients, and `backdrop(root, ctx)` first in a scene that wants the brand's backdrop; `anim.js` for entrances, chosen for what
+   arrives rather than fade-and-pop everywhere (`wordsIn` for a quote, `typeOn` for code, `countUp` for a number,
+   `maskRise` for a heading, `wipeIn` for a bar or band, `drawIn` for a stroke, `headingIn` for a title(), `fadeIn`
+   and `popIn` for the rest); `dur()` and `ease()` from `feel.js` in hand-written tweens; `shapes.js`; `icon()`;
    `logo(parent, 'brand')`. New Material icons: `npm run icon -- add <name>`.
 3. Timing only from `cue('name', offset)`. Need a new timing point? Add a `[[marker]]` to the script
    (non-destructive). Need more time on screen? `holds`, `lead`, `tail` or `minDuration`. **Never touch

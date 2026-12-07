@@ -28,6 +28,22 @@ Paper's main surface is light, so `single` mode is light throughout, and `dark` 
 - **Glows** only where the brand has them (`glows()`).
 - **Full-frame devices** (backdrops, transitions) read the frame size from `W` and `H` when they draw, never 1920 and 1080, so they fill a vertical frame too.
 
+## Variety: the opening and the motion
+
+So that videos made from this template don't all start and move alike, two things are chosen for each video, by the
+user, at the storyboard stage:
+
+- **The opening** (`src/lib/openers.js`): `centred` (the template's default look), `split` (heading beside a topic
+  icon), `words` (big lines revealed word by word), `wipe` (a band sweeps across, the title rises out of it), `hook`
+  (a number, question or phrase first, then the title), `frame` (a brand panel grows and holds the title) or `cold`
+  (no title slate: a small title in the corner, and the scene's own picture opens the video). Prefer an opening led
+  by the content.
+- **The motion feel** (`motion` in `project.config.js`, `src/lib/feel.js`): `steady`, `calm`, `snappy` or `playful`.
+  It changes how fast things arrive, their easing and how far they travel, never the timing.
+
+Within a video, each element's entrance suits what it is (a quote's words in turn, code typed, a number counting
+up), not one fade for everything. Background roles are still chosen from the content, never for variety.
+
 ## Vertical version (when `formats` includes `'portrait'`)
 
 The 9:16 frame is 1080×1920. The apps lay their own text and buttons over its edges, so in the default `social`

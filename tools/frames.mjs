@@ -7,6 +7,8 @@
 //          --layout social,centred (portrait: default every layout in the project's portraitLayout; any but the
 //          first adds -<layout> to the names)
 //          --music <file name in assets/music/>|none (default: the track in src/music.js; a scene that shows its credit follows it)
+//          --motion steady|calm|snappy|playful (default: the project's `motion`; another adds -motion-<name> to the names)
+//          --opener centred|split|words|wipe|hook|frame|cold   try another opening in every opener() call (adds -opener-<name>)
 //          --browser "C:\path\to\chrome.exe"
 //
 // For checking a scene without rendering a video: one still a little after each cue fires (once its
@@ -31,6 +33,8 @@ const { project } = await import(pathToFileURL(path.join(ROOT, 'project.config.j
 const { brands, BG_MODES, unknownBrand } = await import(pathToFileURL(path.join(ROOT, 'src/brands/index.js')).href);
 const { fmtTime } = await import(pathToFileURL(path.join(ROOT, 'src/engine/layout.js')).href);
 const { FORMATS, FORMAT_NAMES, projectFormats, PORTRAIT_LAYOUTS, PORTRAIT_LAYOUT_NAMES, projectPortraitLayouts, setPortraitLayout } = await import(pathToFileURL(path.join(ROOT, 'src/formats.js')).href);
+const { MOTION_NAMES } = await import(pathToFileURL(path.join(ROOT, 'src/lib/feel.js')).href);
+const { OPENERS } = await import(pathToFileURL(path.join(ROOT, 'src/lib/openers.js')).href);
 
 const args = process.argv.slice(2);
 const opt = (name, def) => {
@@ -55,11 +59,18 @@ for (const f of formatList) if (!FORMATS[f]) throw new Error(`Unknown format "${
 const projectLayout = projectPortraitLayouts(project)[0];
 const layoutList = opt('layout') ? list(opt('layout')) : projectPortraitLayouts(project);
 for (const l of layoutList) if (!PORTRAIT_LAYOUTS[l]) throw new Error(`Unknown layout "${l}". Layouts: ${PORTRAIT_LAYOUT_NAMES.join(', ')}`);
+const projectMotion = project.motion ?? 'steady';
+const motion = opt('motion', projectMotion);
+if (!MOTION_NAMES.includes(motion)) throw new Error(`Unknown motion feel "${motion}". Feels: ${MOTION_NAMES.join(', ')}`);
+const openerArg = opt('opener');
+if (openerArg && !OPENERS.includes(openerArg)) throw new Error(`Unknown opener "${openerArg}". Openers: ${OPENERS.join(', ')}`);
+/** Added to every name in out/frames/ when the motion feel or the opening isn't the project's own. */
+const trySuffix = (motion === projectMotion ? '' : `-motion-${motion}`) + (openerArg ? `-opener-${openerArg}` : '');
 /** Each format to take, with its layout: portrait once per layout. */
 const versions = formatList.flatMap((format) => (format === 'portrait' ? layoutList.map((layout) => ({ format, layout })) : [{ format, layout: null }]));
 /** The variant's name in out/frames/: landscape keeps the plain <brand>-<bg>; a portrait layout other than the project's first adds its name. */
 const variant = (brand, bg, format, layout) =>
-  `${brand}-${bg}${format === 'landscape' ? '' : `-${format}`}${layout && layout !== projectLayout ? `-${layout}` : ''}`;
+  `${brand}-${bg}${format === 'landscape' ? '' : `-${format}`}${layout && layout !== projectLayout ? `-${layout}` : ''}${trySuffix}`;
 
 /** Contact sheet layout per format: cell size and columns. */
 const SHEET = {
@@ -113,7 +124,7 @@ try {
   for (const brand of brandList) {
     for (const bg of bgList) for (const { format, layout } of versions) {
       if (layout) setPortraitLayout(layout); // for the guides drawn on the contact sheets
-      const page = await openRenderPage(renderer, { brand, bg, music: opt('music'), format, portraitLayout: layout });
+      const page = await openRenderPage(renderer, { brand, bg, music: opt('music'), format, portraitLayout: layout, motion, opener: openerArg });
       const info = await page.evaluate(() => window.anim.info());
       const wanted =
         sceneArg === 'all'

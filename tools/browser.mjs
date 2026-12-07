@@ -67,7 +67,7 @@ export async function startRenderer({ browserPath } = {}) {
  * picture, or null for the format's default. portraitLayout: a key of src/formats.js PORTRAIT_LAYOUTS, or null for
  * the project's portraitLayout.
  */
-export async function openRenderPage(r, { brand, bg, music, format = 'landscape', captions = null, portraitLayout = null }) {
+export async function openRenderPage(r, { brand, bg, music, format = 'landscape', captions = null, portraitLayout = null, motion = null, opener = null }) {
   const f = FORMATS[format];
   if (!f) throw new Error(`Unknown format "${format}". Formats: ${Object.keys(FORMATS).join(', ')}`);
   const page = await r.browser.newPage();
@@ -81,6 +81,8 @@ export async function openRenderPage(r, { brand, bg, music, format = 'landscape'
     `format=${format}`,
     captions == null ? '' : `captions=${captions ? 'on' : 'off'}`,
     portraitLayout ? `layout=${portraitLayout}` : '',
+    motion ? `motion=${motion}` : '',
+    opener ? `opener=${opener}` : '',
   ].filter(Boolean);
   await page.goto(`${r.url}?${query.join('&')}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.anim, { timeout: 30000 });

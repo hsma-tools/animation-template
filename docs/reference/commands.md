@@ -38,6 +38,8 @@ npm run render -- --from 60 --to 90  # a range, in seconds
 | `--format landscape\|portrait` | The [vertical version](../guide/vertical), or the other format | `-portrait` / `-landscape` |
 | `--layout social\|centred` | A portrait layout other than the first in `portraitLayout` (one layout per render) | `-<layout>` |
 | `--captions on\|off` | Captions drawn into the picture, or not (default: on in portrait, off in 16:9). The `.srt` is written either way | `-captions` / `-nocaptions` |
+| `--motion steady\|calm\|snappy\|playful` | Another [motion feel](./helpers#motion-feel) | `-motion-<name>` |
+| `--opener <style>` | Try another [opening](./helpers#openings) in place of the one each `opener()` call asks for | `-opener-<style>` |
 | `--music <file>\|none` | Another track from `assets/music/`, or none | |
 | `--duck-estimated` | Duck the music under unrecorded clips too | |
 | `--audio-only` | The sound alone, as `.wav` (takes seconds) | `.wav` |
@@ -58,6 +60,7 @@ A suffix is only added when the setting differs from the project's own, in `proj
 npm run frames -- --scene 2                  # every brand, the project's mode and mixed
 npm run frames -- --scene 2,3 --brand demo
 npm run frames -- --scene all --bg dark
+npm run frames -- --scene 1 --opener words   # try another opening
 ```
 
 One still a little over a second after each cue fires, once its entrance has settled, and one near the end of the scene. It shows where things land, not the motion: render a scene for that.
@@ -70,6 +73,8 @@ One still a little over a second after each cue fires, once its entrance has set
 | `--format landscape,portrait` | The formats in `project.config.js` |
 | `--layout social,centred` | Every layout in the project's `portraitLayout` (sheets for any but the first end `-<layout>`) |
 | `--music <file>\|none` | The default track (only the closing scene's credit depends on it) |
+| `--motion steady\|calm\|snappy\|playful` | The project's `motion`; another adds `-motion-<name>` to the names |
+| `--opener <style>` | Each scene's own opening; another (`centred`, `split`, `words`, `wipe`, `hook`, `frame`, `cold`) adds `-opener-<style>` |
 | `--browser <path>` | |
 
 Writes:

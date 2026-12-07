@@ -8,6 +8,8 @@ import { el, group } from '../engine/svg.js';
 import { createScrubber } from './scrubber.js';
 import { brands, allFontsToLoad, BG_MODES } from '../brands/index.js';
 import { theme } from '../theme.js';
+import { MOTIONS } from '../lib/feel.js';
+import { OPENERS } from '../lib/openers.js';
 import { FORMATS, projectFormats, PORTRAIT_LAYOUTS, projectPortraitLayout } from '../formats.js';
 import { scenes } from '../script/narration.js';
 import { sceneModules } from '../scenes/index.js';
@@ -268,6 +270,30 @@ if (!renderMode) {
     history.replaceState(null, '', u);
   };
   bgSel.onchange = (e) => setBgUi(e.target.value);
+  const setUrl = (k, v) => {
+    const u = new URL(location.href);
+    if (v) u.searchParams.set(k, v);
+    else u.searchParams.delete(k);
+    history.replaceState(null, '', u);
+  };
+  // Motion feel (src/lib/feel.js) and an opening style to try in place of the scene's own (src/lib/openers.js).
+  const motionSel = $('motion');
+  motionSel.replaceChildren(...Object.entries(MOTIONS).map(([k, m]) => Object.assign(document.createElement('option'), { value: k, textContent: `Motion: ${m.label}` })));
+  motionSel.value = player.motion;
+  motionSel.onchange = (e) => {
+    player.setMotion(e.target.value);
+    setUrl('motion', e.target.value === (project.motion ?? 'steady') ? null : e.target.value);
+  };
+  const openerSel = $('opener');
+  openerSel.replaceChildren(
+    Object.assign(document.createElement('option'), { value: '', textContent: "Opening: the scene's own" }),
+    ...OPENERS.map((k) => Object.assign(document.createElement('option'), { value: k, textContent: `Opening: try ${k}` })),
+  );
+  openerSel.value = player.opener ?? '';
+  openerSel.onchange = (e) => {
+    player.setOpener(e.target.value);
+    setUrl('opener', e.target.value);
+  };
 
   // Format: shown when the project ships more than one, when a scene in the script has a build of its own for every
   // format (a placeholder's don't count), or when a format or caption setting was asked for in the URL.

@@ -9,8 +9,9 @@
 import { project } from '../project.config.js';
 import { brands, BG_MODES, BG_ROLES, packInstalled, unknownBrand } from './brands/index.js';
 import { theme, state, brand } from './themeState.js';
+import { setMotion, MOTIONS } from './lib/feel.js';
 
-export { theme, brand, BG_MODES, BG_ROLES };
+export { theme, brand, BG_MODES, BG_ROLES, setMotion };
 
 /** Switch the live theme to a brand (a key of src/brands/index.js `brands`). The caller then rebuilds the stage. */
 export function setBrand(name) {
@@ -62,3 +63,8 @@ if (!brands[project.brand]) {
 setBrand(brands[fromUrl] ? fromUrl : brands[project.brand] ? project.brand : 'demo');
 const bgFromUrl = params.get('bg');
 setBackgroundMode(BG_MODES.includes(bgFromUrl) ? bgFromUrl : (project.background ?? 'single'));
+// Motion feel (src/lib/feel.js): ?motion=, else project.config.js `motion`. An unknown name in the config fails loudly.
+const motionFromUrl = params.get('motion');
+setMotion(MOTIONS[motionFromUrl] ? motionFromUrl : (project.motion ?? 'steady'));
+// ?opener= overrides the opening style a scene asks for, to compare openings (src/lib/openers.js checks the name).
+state.opener = params.get('opener') || null;

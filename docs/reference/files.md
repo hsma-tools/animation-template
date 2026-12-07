@@ -7,7 +7,7 @@
 | `TRANSCRIPT.md` | The readable script, with on-screen notes and the fact-check list. Its words mirror `narration.js` |
 | `src/script/narration.js` | **The script** the tools read: scenes, clips and cues |
 | `src/scenes/` | One file per scene, registered in `index.js` |
-| `src/lib/` | [Drawing helpers](./helpers): devices, shapes, icons, logos, motion, stacking, placeholders |
+| `src/lib/` | [Drawing helpers](./helpers): devices, shapes, icons, logos, motion and motion feel, openings, stacking, placeholders |
 | `src/engine/` | Layout (script and audio → times), the stage (one timeline), the player, captions, music |
 | `src/brands/` | The built-in `demo` and `paper` brands, the brand registry, fonts and Material icons |
 | `src/theme.js`, `src/brand-api.js` | The live theme scenes read, and what brands may use from the engine |

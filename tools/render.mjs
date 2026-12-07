@@ -10,6 +10,9 @@
 //                                   the project's portraitLayout (social or centred; adds -centred or -social). One
 //                                   layout per render: a project that ships both renders each in turn
 // npm run render -- --music nastelbom-upbeat-upbeat-music-606726.mp3   another track from assets/music/ (or --music none)
+// npm run render -- --scene 1 --motion calm   another motion feel: steady | calm | snappy | playful (adds -motion-calm
+//                                   unless it is the project's `motion`)
+// npm run render -- --scene 1 --opener split   try another opening in every opener() call (adds -opener-split)
 // npm run render -- --from 60 --to 90
 // npm run render -- --scene 7 --audio-only   sound only, in seconds -> out/<slug>-s07.wav
 // Options: --fps 30  --out path.mp4  --browser "C:\path\to\chrome.exe"
@@ -36,6 +39,8 @@ const { loadVoiceSettings, ensureProcessed, fxHash } = await import(pathToFileUR
 const { project } = await import(pathToFileURL(path.join(ROOT, 'project.config.js')).href);
 const { brands, BG_MODES, unknownBrand } = await import(pathToFileURL(path.join(ROOT, 'src/brands/index.js')).href);
 const { FORMATS, FORMAT_NAMES, projectFormats, PORTRAIT_LAYOUTS, PORTRAIT_LAYOUT_NAMES, projectPortraitLayouts } = await import(pathToFileURL(path.join(ROOT, 'src/formats.js')).href);
+const { MOTION_NAMES } = await import(pathToFileURL(path.join(ROOT, 'src/lib/feel.js')).href);
+const { OPENERS } = await import(pathToFileURL(path.join(ROOT, 'src/lib/openers.js')).href);
 const args = process.argv.slice(2);
 const opt = (name, def) => {
   const i = args.indexOf(`--${name}`);
@@ -121,7 +126,14 @@ try {
   if (format === 'portrait' && others.length) console.log(`This project also ships the ${others.join(' and ')} layout: render it with --layout ${others[0]}.`);
   const layoutNote = format === 'portrait' ? `, ${portraitLayout} layout` : '';
   console.log(`Format: ${FORMATS[format].label} (${FORMATS[format].w}×${FORMATS[format].h})${layoutNote}${captionsOn ? ', captions in the picture' : ''}`);
-  const page = await openRenderPage(renderer, { brand, bg, music: opt('music'), format, captions: captionsArg ? captionsOn : null, portraitLayout });
+  const projectMotion = project.motion ?? 'steady';
+  const motion = opt('motion', projectMotion);
+  if (!MOTION_NAMES.includes(motion)) throw new Error(`Unknown motion feel "${motion}". Feels: ${MOTION_NAMES.join(', ')}`);
+  const openerArg = opt('opener');
+  if (openerArg && !OPENERS.includes(openerArg)) throw new Error(`Unknown opener "${openerArg}". Openers: ${OPENERS.join(', ')}`);
+  if (motion !== projectMotion) console.log(`Motion: ${motion}`);
+  if (openerArg) console.log(`Opening: ${openerArg} (in place of each opener() call's own)`);
+  const page = await openRenderPage(renderer, { brand, bg, music: opt('music'), format, captions: captionsArg ? captionsOn : null, portraitLayout, motion, opener: openerArg });
   const info = await page.evaluate(() => window.anim.info());
 
   // Range
@@ -132,7 +144,9 @@ try {
     (bg === projectBg ? '' : `-bg-${bg}`) +
     (format === projectFormat ? '' : `-${format}`) +
     (format !== 'portrait' || portraitLayout === projectLayout ? '' : `-${portraitLayout}`) +
-    (captionsOn === FORMATS[format].captions.on ? '' : captionsOn ? '-captions' : '-nocaptions');
+    (captionsOn === FORMATS[format].captions.on ? '' : captionsOn ? '-captions' : '-nocaptions') +
+    (motion === projectMotion ? '' : `-motion-${motion}`) +
+    (openerArg ? `-opener-${openerArg}` : '');
   const sceneArg = opt('scene');
   if (sceneArg) {
     const id = /^\d+$/.test(sceneArg) ? `s${sceneArg.padStart(2, '0')}` : sceneArg;

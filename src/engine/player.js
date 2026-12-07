@@ -8,7 +8,7 @@ import { computeLayout } from './layout.js';
 import { buildStage } from './stage.js';
 import { AudioEngine } from './audio.js';
 import { musicEnvelope, resolveMusicFile, trackSettings } from './music.js';
-import { setBrand, brand, setBackgroundMode, brandWarning } from '../theme.js';
+import { setBrand, brand, setBackgroundMode, setMotion, brandWarning } from '../theme.js';
 import { state as themeState } from '../themeState.js';
 import { brands } from '../brands/index.js';
 import { registerFonts } from '../brands/fonts.js';
@@ -231,6 +231,22 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
     },
     get backgroundMode() {
       return themeState.bgMode;
+    },
+    /** Switch the motion feel (a key of src/lib/feel.js MOTIONS) and rebuild the stage. Timing is unaffected. */
+    setMotion(name) {
+      setMotion(name);
+      if (layout) relayout();
+    },
+    get motion() {
+      return themeState.motion;
+    },
+    /** Override the opening style every opener() call asks for (src/lib/openers.js), or null for the scenes' own. */
+    setOpener(name) {
+      themeState.opener = name || null;
+      if (layout) relayout();
+    },
+    get opener() {
+      return themeState.opener;
     },
     /**
      * Switch the frame format (a key of src/formats.js FORMATS) and rebuild the stage. Timing is unaffected. Captions
