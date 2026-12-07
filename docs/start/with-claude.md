@@ -152,6 +152,15 @@ Type `/storyboard`. Claude plans what appears on screen at each cue and makes a 
 
 > In scene 3, show a map instead of a list.
 
+If the preview isn't open:
+
+:::tabs key:where
+== On your own computer
+In VS Code, choose **Terminal → New Terminal**, type `npm run dev` and press Enter. Then open http://localhost:5173 in your browser. Leave the terminal running while you work.
+== In a Codespace
+Click the **Ports** tab at the bottom of the window, then the globe icon beside port **5173**. If port 5173 isn't listed, type `npm run dev` in the terminal and press Enter.
+:::
+
 ## 5. The pictures
 
 Type `/build-scenes`. Claude draws each scene and checks it in every style. Watch the preview and ask for changes:
