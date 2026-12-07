@@ -77,7 +77,7 @@ for (const f of pages) {
 // Options the tools read, against the commands reference.
 const commands = bodies['reference/commands.md'] ?? '';
 const SKIP = new Set(['help']);
-for (const tool of ['render', 'frames', 'site', 'align', 'status', 'icons']) {
+for (const tool of ['render', 'frames', 'site', 'align', 'status', 'icons', 'contrast']) {
   const src = fs.readFileSync(path.join(ROOT, 'tools', `${tool}.mjs`), 'utf8');
   const names = new Set([...src.matchAll(/\bopt\('([\w-]+)'/g), ...src.matchAll(/['"`]--([a-z][\w-]+)['"`]/g)].map((m) => m[1]));
   for (const n of names) if (!SKIP.has(n) && !commands.includes(`--${n}`)) problems.push(`tools/${tool}.mjs reads --${n}, which docs/reference/commands.md doesn't mention`);

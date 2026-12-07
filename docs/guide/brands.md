@@ -113,9 +113,18 @@ Push the pack before the project. If the project records a pack commit that is o
 
 ## Making a pack
 
-A folder with:
+A pack is worth making when your organisation's brands are to be shared between projects, or can't be published. For a brand used in one project only, [make it in the project](../start/design#make-a-brand) instead. Do this on your own computer: a Codespace can't fetch a private pack.
+
+1. **Make the pack's repository.** On GitHub, open the [brand pack template](https://github.com/hsma-tools/animation-brand-pack), click **Use this template → Create a new repository**, choose the owner (your organisation, if colleagues will use it), give it a name, and choose **Private**. It starts with no brands.
+2. **Point a project at it.** In a project on your own computer, ask Claude "Use the brand pack at `https://github.com/<organisation>/<pack>`", or follow [Installing it](#installing-it) ("The project doesn't point at your pack yet").
+3. **Make the brands.** Type `/make-brand` and give Claude your logo, colours, fonts and guidelines. It puts the brand in `brands/`, writes its rules into the pack's `STYLE.md`, checks the contrast, and shows you stills in every background mode. See [Make a brand](../start/design#make-a-brand).
+4. **Save it.** The pack is its own repository: commit and push it first, then record it in the project. See [Changing a brand from inside a project](#keeping-the-pack-up-to-date), or ask Claude to save both.
+5. **Share it.** On GitHub, in the pack's **Settings → Collaborators and teams**, give colleagues **Read** access. Then they can add it to their projects.
+
+What a pack holds, for checking its work:
 
 - an `index.js` that exports `brands` (name → brand) and `requiresBrandApi` (the [brand API](../reference/brand-api) version it was written for);
-- one folder per brand, shaped like `src/brands/demo/`.
+- one folder per brand, shaped like `src/brands/demo/`, with its own fonts and images in its `assets/`;
+- a `README.md`, a `STYLE.md` with each brand's rules, and a `CLAUDE.md` with the rules for Claude.
 
 Brand code imports from the template only through `src/brand-api.js`. Don't give the pack a `package.json`.

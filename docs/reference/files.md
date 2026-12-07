@@ -17,7 +17,7 @@
 | `audio/` | **Your recordings**: `takes/`, `manifest.json` (which take is used) and `timings/`. Keep it in git, and never edit it by hand |
 | `assets/fonts/`, `assets/music/` | Font files with their licences, and music with its licence record |
 | `brands/` | The [brand pack](../guide/brands#the-brand-pack), if the project has one (a git submodule) |
-| `tools/` | The commands: render, frames, status, align (with its Python), site, icons, and the dev server's add-on |
+| `tools/` | The commands: render, frames, status, align (with its Python), site, icons, contrast, and the dev server's add-on |
 | `package.json`, `vite.config.js` | The libraries and commands, and the local server's settings |
 | `CLAUDE.md`, `STYLE.md`, `.claude/skills/` | The rules Claude follows, the brand and layout rules, and the [workflow skills](../guide/skills) |
 | `docs/`, `.github/workflows/` | This documentation site and the workflow that publishes it. Skipped in your copy; [safe to delete](https://github.com/hsma-tools/animation-template/blob/main/.github/workflows/README.md) |

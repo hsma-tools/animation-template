@@ -8,6 +8,7 @@ The workflow is built into Claude Code **skills** in [.claude/skills/](https://g
 | `/storyboard` | Notes what appears at each cue in `TRANSCRIPT.md`, picks each scene's background role, and makes placeholder scenes for a rough preview. Asks whether you need a vertical version | Yes |
 | `/build-scenes` | Builds the scenes from the storyboard, or changes them later, checking each one | Yes |
 | `/change-wording` | Changes the words while keeping as many recordings valid as possible, then lists the clips to re-record and the change in running time | No |
+| `/make-brand` | Makes a brand from your colours, fonts, logo and guidelines, in your [brand pack](./brands#the-brand-pack) or in the project. Checks the font licences and the contrast, and takes stills in every background mode | Yes |
 | `/check-scene` | Takes stills of a scene in every brand and background, looks at them, and checks the scene file against the rules | No |
 | `/ai-credit` | Writes the "AI use" line at the end of the video, from the project's history and your answers about how much a person did at each step (script, pictures, voice, artwork) | No, but it asks you the questions and lets you choose the wording |
 | `/add-format` | Gives an existing animation its [vertical version](./vertical), or a vertical one its 16:9 version, without changing the existing one | Yes, after the plan and after the build |

@@ -56,8 +56,8 @@ A brand is a folder with three files:
 
 Scenes only ever ask for things by name: "a card", "the accent colour". So a new brand restyles every scene without touching them.
 
-::: tip Ask Claude
-Give it your logo files, colours (with their names and where each is used), fonts and any brand guidelines, and ask it to make a brand. Ask to see stills in every background mode, and in the vertical version if you have one. The steps below are what it does, for doing it yourself or checking its work.
+::: tip Ask Claude · /make-brand
+Type `/make-brand` and give it your logo files, colours (with their names and where each is used), fonts and any brand guidelines. It asks whether the brand goes in your [brand pack](../guide/brands#the-brand-pack) or in this project, checks the font licences and the contrast, and shows you stills in every background mode, and in the vertical version if you have one. The steps below are what it does, for doing it yourself or checking its work.
 :::
 
 **By hand:**
@@ -72,7 +72,7 @@ Give it your logo files, colours (with their names and where each is used), font
    - Change `palette` and `tokens`: surfaces (`bg`, `bgSoft`, `bgDeep`), text (`ink`, `inkSoft`, `inkFaint`), `accent`, the four `series` colours, fonts, `radius`, heading case.
    - Change **`surfaces` and `backgrounds`** too, or they keep the demo's blue, plum and paper.
    - Keep every token name. The [brand API](../reference/brand-api#tokens) lists them.
-4. **Contrast.** Text in `ink` and `inkSoft` must reach 4.5:1 on every surface it's used on, and accents and chart colours 3:1. The rules are in [STYLE.md](https://github.com/hsma-tools/animation-template/blob/main/STYLE.md).
+4. **Contrast.** Text in `ink` and `inkSoft` must reach 4.5:1 on every surface it's used on, and accents and chart colours 3:1. The rules are in [STYLE.md](https://github.com/hsma-tools/animation-template/blob/main/STYLE.md). `npm run contrast -- --brand <name>` checks every surface the brand uses, and fails until they're met.
 5. **`devices.js`:**
    - Restyle cards, headings and the rest: corners, outlines, accent edges, glows, how people are drawn.
    - Optionally draw a `backdrop` behind every scene, a scene `transition`, and a `subtitle` style for captions in the picture.

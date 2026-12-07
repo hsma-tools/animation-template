@@ -182,9 +182,9 @@ The demo brand has a dashed box where a logo would go. To use your organisation'
   > Add the brand pack at `https://github.com/<organisation>/<pack>` and use the &lt;name&gt; brand.
 
   Its brands then appear in the preview's **Brand** menu (restart `npm run dev` if they don't). To do it yourself, see [Installing the brand pack](../guide/brands#installing-it).
-- **Otherwise,** give Claude your logo, colours and fonts, and ask it to make a brand. See [Make a brand](./design#make-a-brand) for what it needs, and check you may use the fonts this way.
+- **Otherwise,** type `/make-brand` and give Claude your logo, colours, fonts and any brand guidelines. See [Make a brand](./design#make-a-brand) for what it needs, and check you may use the fonts this way. To share the brand between projects, or keep it out of the project, [make a brand pack](../guide/brands#making-a-pack) first.
 == In a Codespace
-Give Claude your logo, colours and fonts, and ask it to make a brand. See [Make a brand](./design#make-a-brand) for what it needs, and check you may use the fonts this way.
+Type `/make-brand` and give Claude your logo, colours, fonts and any brand guidelines. See [Make a brand](./design#make-a-brand) for what it needs, and check you may use the fonts this way.
 
 A Codespace can't use your organisation's brand pack: it can only read its own repository, not the pack's. If you need the pack, move the project to your own computer: [save your work](#save-your-work) to GitHub, then follow step 1 with **On your own computer** chosen, cloning your project rather than the template.
 :::

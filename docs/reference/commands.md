@@ -18,6 +18,7 @@ Claude can run any of these: "render scene 3 in the paper brand", "how long is i
 | `npm run setup:align` | One-off: the Python environment for word timing, in `.venv/` |
 | `npm run icon -- add <name>` | Adds Material Symbols icons |
 | `npm run brands` | Looks for the brand pack in `brands/` again |
+| `npm run contrast` | Checks each brand's text and accent colours against the contrast rules, on every surface it uses |
 | `npm run docs`, `docs:build`, `docs:shots` | This documentation site. A project can [delete them](https://github.com/hsma-tools/animation-template/blob/main/.github/workflows/README.md) |
 
 ## render
@@ -99,6 +100,15 @@ See [Sharing the video](../guide/sharing#a-web-page-for-the-video).
 | `npm run align -- --force` | Redoes every clip. Rarely needed |
 
 While `npm run dev` is running, timing happens by itself after a take is saved or the script changes.
+
+## contrast
+
+| Command | What it does |
+|---|---|
+| `npm run contrast` | Every installed brand |
+| `npm run contrast -- --brand demo` | One brand, or several: `--brand demo,paper` |
+
+For the main surface and each surface the brand's background modes use, it checks `ink` and `inkSoft` on `bg` and `bgSoft` (4.5:1), `inkFaint` on `bg` (3:1), and `accent`, `alert`, `highlight` and each `series` colour on `bg` (3:1), as [STYLE.md](https://github.com/hsma-tools/animation-template/blob/main/STYLE.md) asks. A colour that isn't a plain `#hex` or `rgb()` value is listed as not checked. It exits with an error if any pair fails.
 
 ## icon
 

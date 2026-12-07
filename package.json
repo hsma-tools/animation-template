@@ -16,6 +16,7 @@
     "site:preview": "vite site --port 4174",
     "icon": "node tools/icons.mjs",
     "brands": "node tools/brand-pack.mjs",
+    "contrast": "node tools/contrast.mjs",
     "postinstall": "node tools/brand-pack.mjs",
     "docs": "npm --prefix docs install --no-audit --no-fund && npm --prefix docs run dev",
     "docs:build": "npm --prefix docs install --no-audit --no-fund && node tools/docs-check.mjs && npm --prefix docs run build",

@@ -61,6 +61,8 @@ export const surfaces = {
     inkFaint: '#6f7b88', // 3:1 or more: outlines and incidental labels
     accent: '#a15c07', // amber, darkened to read on paper
     accentSoft: '#d69e2e',
+    alert: '#c0392b', // coral, darkened to read on paper
+    highlight: '#0369a1', // sky, darkened to read on paper
     series: ['#1d4ed8', '#0f766e', '#9d174d', '#6d28d9'],
     note: palette.white,
   },
