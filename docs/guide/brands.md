@@ -25,31 +25,54 @@ To make your own, see [Make a brand](../start/design#make-a-brand). The full lis
 
 ## The brand pack
 
-An organisation's brand (its logos, brand fonts, toolkit images and the values from its guidelines) usually can't be published. So brands other than the two demos live in a separate, private repository, the **brand pack**, added to a project as a git submodule at `brands/`:
+An organisation's brand (its logos, brand fonts, toolkit images and the values from its guidelines) usually can't be published. So brands other than the two demos live in a separate, private repository, the **brand pack**, added to a project as a git submodule: a repository kept inside another, here in the project's `brands/` folder.
+
+### Installing it
+
+You need read access to the pack on GitHub, and its address, from whoever manages it. The easiest way is to ask Claude:
+
+> Add the brand pack from &lt;the pack's address&gt; to this project.
+
+To do it yourself, use **one** of these, depending on where you're starting from. Type it in a terminal in the project's folder, except the second, which makes the folder.
+
+**Your project doesn't have the pack yet.** Add it, once per project:
 
 ```sh
-git submodule add <brand-pack-url> brands      # add it to a project
-git clone --recurse-submodules <project-url>    # clone a project together with its pack
-git submodule update --init brands             # fetch the pack in a clone made without it
+git submodule add <brand-pack-url> brands
 ```
+
+Then commit the two changes it makes, `.gitmodules` and `brands`, so the project records the pack.
+
+**The project already uses the pack, and you're copying it to a new computer.** Clone the project and its pack together:
+
+```sh
+git clone --recurse-submodules <project-url>
+```
+
+**The project already uses the pack, but your copy's `brands/` folder is empty.** That happens in a copy made with a plain `git clone`, and in a Codespace. Fetch the pack:
+
+```sh
+git submodule update --init brands
+```
+
+Then stop `npm run dev` (**Ctrl+C**) and start it again. The pack's brands appear in the preview's **Brand** menu. To make one the project's default, set `brand` in [project.config.js](../reference/config), or ask Claude to use it.
+
+### How it works
 
 - **Finding it:** the template finds `brands/index.js` by itself and adds its brands to the two demos. `npm install`, `dev`, `status`, `render`, `frames` and `site` all check; `npm run brands` checks again by hand.
 - **Without access:** `brands/` stays empty and everything works in the demo brands.
 - **Versions:** each project records the exact pack version it uses, so an old project keeps rendering the same after the pack changes. See [Keeping the pack up to date](#keeping-the-pack-up-to-date).
-- **In a Codespace:** `git submodule update --init brands` adds it, if your GitHub account can read the pack.
 - **Its own rules:** the pack's README explains its brands, and its `STYLE.md` and `CLAUDE.md` add their rules.
 
 ### Keeping the pack up to date
 
 `brands/` is a git repository of its own, inside the project's. The project doesn't hold the pack's files: it records one commit of the pack, the version it uses. Git compares that record with the commit checked out in `brands/`. When they differ, `git status` shows `modified: brands (new commits)`, and VS Code's Source Control panel lists `brands` as a change, even though no file was edited.
 
-To see which it is:
+To see which it is, any of these:
 
-```sh
-git submodule status            # a + before the commit: brands/ is on a different commit than the project records
-git diff brands                 # the two commits: "-" is the recorded one, "+" the one checked out
-git -C brands status            # edits inside the pack itself, if any
-```
+- `git submodule status`: a `+` before the commit means `brands/` is on a different commit than the project records.
+- `git diff brands`: the two commits. `-` is the recorded one, `+` the one checked out.
+- `git -C brands status`: edits inside the pack itself, if any.
 
 **Taking up a newer pack.** The pack has moved on, and you want this project to use it:
 

@@ -174,7 +174,11 @@ Claude stops after each of steps 3, 4 and 5, and only goes on when you say so, o
 The demo brand has a dashed box where a logo would go. To use your organisation's look, either:
 
 - give Claude your logo, colours and fonts, and ask it to make a brand. See [Make a brand](./design#make-a-brand) for what it needs, and check you may use the fonts this way;
-- or, if your organisation has a brand pack for this template, ask whoever manages it for access. See [Brands and the brand pack](../guide/brands).
+- or, if your organisation has a brand pack for this template, ask whoever manages it for access and for the pack's address. Then ask Claude:
+
+  > Add the brand pack from &lt;the pack's address&gt; and use our brand.
+
+  Its brands then appear in the preview's **Brand** menu (restart `npm run dev` if they don't). To do it yourself, see [Installing the brand pack](../guide/brands#installing-it).
 
 ## 7. Record
 
