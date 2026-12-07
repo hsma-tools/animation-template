@@ -28,6 +28,7 @@ const { project } = await import(pathToFileURL(path.join(ROOT, 'project.config.j
 const { FORMATS, projectFormats } = await import(pathToFileURL(path.join(ROOT, 'src/formats.js')).href);
 const { brands, unknownBrand } = await import(pathToFileURL(path.join(ROOT, 'src/brands/index.js')).href);
 const { resolveMusicFile, trackSettings } = await import(pathToFileURL(path.join(ROOT, 'src/engine/music.js')).href);
+const { renderStem } = await import(pathToFileURL(path.join(ROOT, 'tools/out-name.mjs')).href);
 
 // Page wording comes from project.config.js (site.heading, site.description, site.footer).
 const PAGE = { title: project.title, heading: project.site.heading, description: project.site.description, footer: project.site.footer };
@@ -44,13 +45,13 @@ const brand = brands[brandName];
 if (!brand) throw unknownBrand(brandName);
 const { captionFont } = brand;
 const tokens = brand.tokens;
-// The render's file name, with the suffixes tools/render.mjs adds.
-const base = brandName === project.brand ? project.slug : `${project.slug}-${brandName}`;
+// The render's file name, from the same helper tools/render.mjs names the file with (tools/out-name.mjs).
 const formats = projectFormats(project);
 const format = formats.includes('landscape') ? 'landscape' : formats[0];
-const formatted = format === formats[0] ? base : `${base}-${format}`;
+const nameFor = (extra) => renderStem({ brand: brandName, format, musicFile: music?.file ?? null, ...extra });
+const formatted = nameFor({});
 const drawnIn = FORMATS[format].captions.on; // the default render already has the captions in the picture
-const stem = drawnIn ? `${formatted}-nocaptions` : formatted;
+const stem = drawnIn ? nameFor({ captionsOn: false }) : formatted;
 const slug = project.slug; // names inside site/
 
 // Burned-in caption style (ASS, in libass's default 384×288 script space, scaled to the video).

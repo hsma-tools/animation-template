@@ -11,7 +11,7 @@ Claude can run any of these: "render scene 3 in the paper brand", "how long is i
 | `npm run dev` | The preview at http://localhost:5173 and the record page at `/record.html`. Keeps running until **Ctrl+C**. Times new takes by itself |
 | `npm run status` | Each clip (recorded, stale or missing), words Whisper heard differently, the running time against the target, and the music credit. Fails on duplicate cues |
 | `npm run frames -- --scene N` | Stills of a scene after each cue, with a contact sheet, in every installed brand |
-| `npm run render` | The video, `out/<slug>.mp4`, and its subtitles, `out/<slug>.srt` |
+| `npm run render` | The video, `out/<slug>.mp4`, and its subtitles, `out/<slug>.srt`. The preview's **⏺ Render** button runs this for you |
 | `npm run site` | Packages the last full render as a web page in `site/` |
 | `npm run site:preview` | Serves `site/` at http://localhost:4174 |
 | `npm run align` | Times takes word by word, by hand |
@@ -40,15 +40,27 @@ npm run render -- --from 60 --to 90  # a range, in seconds
 | `--captions on\|off` | Captions drawn into the picture, or not (default: on in portrait, off in 16:9). The `.srt` is written either way | `-captions` / `-nocaptions` |
 | `--motion steady\|calm\|snappy\|playful` | Another [motion feel](./helpers#motion-feel) | `-motion-<name>` |
 | `--opener <style>` | Try another [opening](./helpers#openings) in place of the one each `opener()` call asks for | `-opener-<style>` |
-| `--music <file>\|none` | Another track from `assets/music/`, or none | |
-| `--duck-estimated` | Duck the music under unrecorded clips too | |
+| `--music <file>\|none` | Another track from `assets/music/`, or none | `-music-<name>` / `-nomusic` |
+| `--duck-estimated` | Duck the music under unrecorded clips too | `-duckest` |
 | `--audio-only` | The sound alone, as `.wav` (takes seconds) | `.wav` |
-| `--raw-voice` | The takes without [voice polish](../guide/voice) | |
-| `--fps <n>` | Frames per second (default 30) | |
-| `--out <path>` | Name the output file yourself | |
+| `--raw-voice` | The takes without [voice polish](../guide/voice) | `-rawvoice` |
+| `--fps <n>` | Frames per second (default 30) | `-<n>fps` |
+| `--out <path>` | Name the output file yourself | the name you gave |
 | `--browser <path>` | The Chrome or Edge to use (or set `ANIM_BROWSER`) | |
 
-A suffix is only added when the setting differs from the project's own, in `project.config.js`.
+A suffix is only added when the setting differs from the project's own, in `project.config.js` and `src/music.js`. So an ordinary render of the whole video stays `out/<slug>.mp4`, while any two renders made with different settings get different names and can't overwrite each other. Rendering twice with the *same* settings replaces that one file.
+
+### From the preview
+
+The preview's **⏺ Render** button (or **R**) runs this same command with whatever the toolbar is set to — brand, background mode, format, **Burn CC**, the music track, **Voice FX** and **Duck unrecorded** — so you never have to translate the settings into options by hand. The menu beside it chooses how much to render:
+
+| Choice | What it renders |
+|---|---|
+| Whole video | Everything. Thousands of frames, so it takes many minutes; the button asks first |
+| This scene | The scene in the scene menu. About a minute |
+| Audio only (whole) / (scene) | The sound as `.wav`, in seconds |
+
+While it runs, the line under the toolbar shows the percentage, the frame and how long is left, and the button becomes **■ Stop**. When it finishes, it links the file it wrote. The render happens in a separate browser, so you can keep playing the preview — but don't edit a scene file until it finishes, or the frames will change halfway through.
 
 ## frames
 

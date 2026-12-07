@@ -17,6 +17,6 @@ It's kept light on purpose. Stronger settings (bigger treble boosts and compress
 
 - **Settings:** in [src/voice.js](https://github.com/hsma-tools/animation-template/blob/main/src/voice.js). Save the file and the preview reloads with the new sound. `enabled: false` turns it all off.
 - **Compare:** the preview's **🎙 Voice FX** checkbox (or **V**) switches between the polished and raw takes. The record page always plays raw takes, so a new take sounds like its neighbours.
-- **Compare a whole section:** run `npm run render -- --scene 5 --audio-only`, then again with `--raw-voice --out out/s05-raw.wav`. Each prints its loudness.
+- **Compare a whole section:** run `npm run render -- --scene 5 --audio-only`, then again with `--raw-voice`. The second gets `-rawvoice` in its name, so both files are kept. Each prints its loudness.
 - **Where the copies go:** ffmpeg makes the processed copies in `.cache/voice/`, which isn't in git and can be deleted at any time. Nothing is ever written to `audio/`.
 - **Timing is unaffected:** every filter keeps the take exactly the same length, so word timings don't change. Don't add a filter that delays the sound (ffmpeg's `afftdn` denoiser adds 25 ms). Reverb is left out on purpose: added room sound usually makes an untreated room sound worse.

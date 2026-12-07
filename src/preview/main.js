@@ -357,6 +357,105 @@ if (!renderMode) {
   const setVoiceFx = (on) => player.setVoiceFx(on).then(() => player.layout && summarise(player.layout, player.warnings));
   $('voicefx').onchange = (e) => setVoiceFx(e.target.checked);
 
+  // ---------------- Render ----------------
+  // The button runs the same `npm run render` the terminal does: POST api/render hands the settings
+  // below to tools/render.mjs as a child process (tools/server-plugin.mjs), and the page polls
+  // api/render.json for its progress. The file it writes is named after these settings, so two
+  // renders made with different ones never overwrite each other (tools/out-name.mjs).
+  const renderBtn = $('render');
+  const scopeSel = $('render-scope');
+  const renderStatus = $('render-status');
+  let renderPoll = null;
+
+  /** Everything tools/render.mjs needs to make exactly what the preview is showing. */
+  function renderSettings() {
+    const scope = scopeSel.value;
+    return {
+      scope,
+      brand: player.brand,
+      bg: player.backgroundMode,
+      format: player.format,
+      layout: player.format === 'portrait' ? player.portraitLayout : null,
+      captions: player.captions ? 'on' : 'off',
+      motion: player.motion,
+      opener: player.opener || null,
+      // The ♪ Music checkbox silences the bed; the menu beside it chooses the track.
+      music: $('music').checked && player.musicTrack ? player.musicTrack.split('/').pop() : 'none',
+      rawVoice: player.hasVoiceFx && !$('voicefx').checked,
+      duckEstimated: $('duck-est').checked,
+      scene: scope.endsWith('scene') ? $('scene-select').value : null,
+      // Playback speed, the CC overlay, looping and the safe-area guides are preview-only.
+    };
+  }
+
+  const roughly = (s) => (s >= 90 ? `${Math.round(s / 60)} min` : `${Math.round(s)} s`);
+
+  function showRender(r) {
+    if (!r || (!r.running && !r.startedAt)) return void (renderStatus.hidden = true);
+    renderStatus.hidden = false;
+    const link = (p) => `<a href="${encodeURI(p)}" target="_blank" rel="noopener">${escapeHtml(p)}</a>`;
+    if (r.running) {
+      const parts = [`⏺ Rendering ${escapeHtml(r.label ?? '')}`];
+      if (r.pct != null) parts.push(`${r.pct}%`);
+      if (r.frame != null) parts.push(`frame ${r.frame}/${r.frames}`);
+      parts.push(r.etaSec != null ? `~${roughly(r.etaSec)} left` : 'starting a browser…');
+      parts.push('<span class="note">leave the scene files alone until it finishes</span>');
+      renderStatus.innerHTML = parts.join(' · ');
+    } else if (r.stopped) {
+      // Asked for: nothing went wrong, so don't shout, and don't dredge up the log.
+      renderStatus.innerHTML = '<span class="note">⏹ Render stopped. Nothing was saved.</span>';
+    } else if (r.error) {
+      const tail = (r.log || []).slice(-3).map(escapeHtml).join('<br>');
+      renderStatus.innerHTML = `<span class="warn">⚠ ${escapeHtml(r.error)}</span>${tail ? `<br><span class="note">${tail}</span>` : ''}`;
+    } else if (r.out) {
+      const took = r.finishedAt && r.startedAt ? ` in ${roughly((r.finishedAt - r.startedAt) / 1000)}` : '';
+      renderStatus.innerHTML =
+        `<span class="ok">✓ Rendered${took}:</span> ${link(r.out)}${r.srt ? ` + ${link(r.srt)}` : ''}` +
+        `${r.note ? ` · <span class="note">${escapeHtml(r.note)}</span>` : ''}`;
+    }
+    renderBtn.textContent = r.running ? '■ Stop' : '⏺ Render';
+    renderBtn.toggleAttribute('data-busy', !!r.running);
+    scopeSel.disabled = !!r.running;
+  }
+
+  async function pollRender() {
+    try {
+      const res = await fetch('api/render.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error(String(res.status));
+      const r = await res.json();
+      showRender(r);
+      if (r.running && !renderPoll) renderPoll = setInterval(pollRender, 1000);
+      if (!r.running && renderPoll) {
+        clearInterval(renderPoll);
+        renderPoll = null;
+      }
+    } catch {
+      // No dev server behind the page (a static build): there is nothing to render with.
+      renderBtn.disabled = true;
+      renderBtn.title = 'Rendering needs the dev server (npm run dev)';
+    }
+  }
+
+  renderBtn.onclick = async () => {
+    if (renderBtn.hasAttribute('data-busy')) {
+      await fetch('api/render/stop', { method: 'POST' });
+      return pollRender();
+    }
+    const settings = renderSettings();
+    // The whole video is thousands of frames and many minutes; one scene is about a minute.
+    if (settings.scope === 'whole' && !confirm('Render the whole video? That can take many minutes. One scene is much quicker.')) return;
+    renderStatus.hidden = false;
+    renderStatus.textContent = '⏺ Starting the render…';
+    const res = await fetch('api/render', { method: 'POST', body: JSON.stringify(settings) });
+    if (!res.ok) {
+      const { error } = await res.json().catch(() => ({ error: `The server said ${res.status}.` }));
+      renderStatus.innerHTML = `<span class="warn">⚠ ${escapeHtml(error)}</span>`;
+      return;
+    }
+    pollRender();
+  };
+  pollRender(); // a render may already be running: the page was reloaded, or opened in another tab
+
   window.addEventListener('keydown', (e) => {
     if (e.target.closest('select, input')) return;
     const k = e.key;
@@ -389,7 +488,8 @@ if (!renderMode) {
     } else if (k === 'v' || k === 'V') {
       $('voicefx').checked = !$('voicefx').checked;
       setVoiceFx($('voicefx').checked);
-    } else return;
+    } else if (k === 'r' || k === 'R') renderBtn.click();
+    else return;
     e.preventDefault();
   });
 

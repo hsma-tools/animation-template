@@ -28,6 +28,8 @@ Every audio file in `assets/music/` can be picked:
 - **In the preview:** the music menu next to **♪ Music** lists them, plus "No music". The choice goes into the address as `?music=<file name>` (or `?music=none`), so a reload keeps it. A file added to the folder appears after a reload.
 - **In the tools:** `npm run render -- --music <file name>`, or `--music none`. `npm run frames` takes `--music` too. Give `npm run site` the same `--music`, so the page shows the right credit.
 
+Anything but the default track puts `-music-<name>` (or `-nomusic`) in the render's file name, so you can try a few tracks under the same video and keep them all.
+
 ## Adding a track
 
 1. Put the file in `assets/music/` (mp3, wav, ogg…).

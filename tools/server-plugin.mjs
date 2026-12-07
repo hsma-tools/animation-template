@@ -6,6 +6,11 @@
 //   POST /api/align             { force? } (re)run alignment
 //   POST /api/clip-text/:clipId { text, base } fix a clip's wording in narration.js and TRANSCRIPT.md (tools/script-edit.mjs)
 //   POST /api/take-matches/:clipId { file } mark a take as already saying the clip's current wording
+//   POST /api/render            { scope, brand, bg, format, layout, captions, motion, opener, music, rawVoice,
+//                               duckEstimated, scene }
+//                               start `npm run render` with the preview's settings (one at a time)
+//   GET  /api/render.json       how that render is going: percentage, frame, ETA, the file it wrote
+//   POST /api/render/stop       stop the render that is running
 //   GET  /fx/:clipId/:file      the voice-polished copy of a take (tools/voice-fx.mjs, settings in src/voice.js)
 //
 // The browser is told to refresh (custom HMR event 'anim:state') whenever any of that changes.
@@ -15,6 +20,7 @@
 import './brand-pack.mjs'; // first: writes src/brands/pack.generated.js, which the brand registry imports
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { ROOT, loadScript, syncManifest, readManifest, writeManifest, readTiming, takeFile, takeUrl, wavDuration } from './manifest.mjs';
 import { runAlign, pythonPath } from './align.mjs';
@@ -86,9 +92,103 @@ function stamp() {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`;
 }
 
+// ---------------- Rendering (POST /api/render) ----------------
+//
+// The preview's Render button runs the very same `npm run render` the terminal does, as a child
+// process: tools/render.mjs starts its own Vite server and headless Chrome, so it cannot be imported
+// into this one. Its stdout is parsed for progress, which the page polls from /api/render.json.
+
+const RENDER_SCOPES = ['whole', 'scene', 'audio-whole', 'audio-scene'];
+const RENDER_SCRIPT = path.join('tools', 'render.mjs');
+/** The leftovers tools/render.mjs cleans up in a finally, which a killed render never reaches. */
+const RENDER_TEMPS = ['.video.mp4', '.music-bed.f32', '.music-gain.f32'];
+
+let choices = null;
+/** The values each setting may take, from the project's own registries. Loaded once, on first use. */
+function renderChoices() {
+  choices ||= (async () => {
+    const [bs, fs_, feel, openers] = await Promise.all([
+      import(pathToFileURL(path.join(ROOT, 'src/brands/index.js')).href),
+      import(pathToFileURL(path.join(ROOT, 'src/formats.js')).href),
+      import(pathToFileURL(path.join(ROOT, 'src/lib/feel.js')).href),
+      import(pathToFileURL(path.join(ROOT, 'src/lib/openers.js')).href),
+    ]);
+    return {
+      brands: Object.keys(bs.brands),
+      bgModes: bs.BG_MODES,
+      formats: Object.keys(fs_.FORMATS),
+      layouts: Object.keys(fs_.PORTRAIT_LAYOUTS),
+      motions: Object.keys(feel.MOTIONS),
+      openers: openers.OPENERS,
+    };
+  })();
+  return choices;
+}
+
+class BadSettings extends Error {
+  constructor(message) {
+    super(message);
+    this.status = 400;
+  }
+}
+
+/**
+ * The command-line options for a set of preview settings. Every value is checked against what the
+ * project actually offers before it becomes an argument, and anything unknown is refused: these
+ * arrive over HTTP. Nothing is run through a shell.
+ */
+async function renderArgv(body) {
+  const c = await renderChoices();
+  const scope = body.scope ?? 'whole';
+  if (!RENDER_SCOPES.includes(scope)) throw new BadSettings(`Unknown scope "${scope}". Scopes: ${RENDER_SCOPES.join(', ')}`);
+  const argv = [];
+  const pick = (value, name, allowed, flag) => {
+    if (value == null) return;
+    if (!allowed.includes(value)) throw new BadSettings(`Unknown ${name} "${value}". Try: ${allowed.join(', ')}`);
+    argv.push(flag, value);
+  };
+  pick(body.brand, 'brand', c.brands, '--brand');
+  pick(body.bg, 'background mode', c.bgModes, '--bg');
+  pick(body.format, 'format', c.formats, '--format');
+  pick(body.layout, 'portrait layout', c.layouts, '--layout');
+  if (body.captions != null) pick(body.captions, 'captions setting', ['on', 'off'], '--captions');
+  pick(body.motion, 'motion feel', c.motions, '--motion');
+  pick(body.opener, 'opener', c.openers, '--opener');
+  // Music: a file that is really in assets/music/, or none at all.
+  if (body.music === 'none') argv.push('--music', 'none');
+  else if (body.music != null) {
+    const names = listMusicFiles().map((f) => f.split('/').pop());
+    if (!names.includes(body.music)) throw new BadSettings(`No such track "${body.music}" in ${MUSIC_DIR}/.`);
+    argv.push('--music', body.music);
+  }
+  if (body.rawVoice) argv.push('--raw-voice');
+  if (body.duckEstimated) argv.push('--duck-estimated');
+  if (scope.endsWith('-scene') || scope === 'scene') {
+    const scene = body.scene;
+    if (typeof scene !== 'string' || !/^s\d{2}$/.test(scene)) throw new BadSettings(`"${scene}" is not a scene id (s01, s02, …).`);
+    argv.push('--scene', scene);
+  }
+  if (scope.startsWith('audio')) argv.push('--audio-only');
+  return { argv, scope };
+}
+
+/** A one-line description of what is being rendered, for the preview's status line. */
+function renderLabel(scope, scene) {
+  const what = scope.endsWith('scene') ? scene : 'the whole video';
+  return scope.startsWith('audio') ? `${what} (audio only)` : what;
+}
+
 export function animPlugin() {
   let server;
   const align = { available: false, running: false, current: null, error: null, log: [] };
+  // One render at a time: each one runs a headless browser and ffmpeg.
+  const render = {
+    running: false, scope: null, label: null, argv: null,
+    pct: null, frame: null, frames: null, etaSec: null,
+    target: null, out: null, srt: null, note: null,
+    error: null, stopped: false, startedAt: null, finishedAt: null, log: [],
+  };
+  let renderChild = null;
   let chain = Promise.resolve();
   let debounce = null;
 
@@ -119,6 +219,117 @@ export function animPlugin() {
     });
   }
 
+  // ---- Rendering ----
+
+  const renderLog = (line) => {
+    render.log.push(line);
+    if (render.log.length > 80) render.log.splice(0, render.log.length - 80);
+    server?.config.logger.info(`[anim] render: ${line}`);
+  };
+
+  /** Progress, from the line tools/render.mjs rewrites once per second of video. */
+  const PROGRESS = /(\d+)%\s+frame\s+(\d+)\/(\d+)\s+~(\d+)s/;
+
+  function takeProgress(line) {
+    const m = line.match(PROGRESS);
+    if (!m) return false;
+    render.pct = Number(m[1]);
+    render.frame = Number(m[2]);
+    render.frames = Number(m[3]);
+    render.etaSec = Number(m[4]);
+    return true;
+  }
+
+  /** Paths are printed relative to the project root, with the platform's own separator. */
+  const webPath = (p) => p.replace(/\\/g, '/');
+
+  function takeRenderLine(line) {
+    if (!line) return;
+    if (takeProgress(line)) return;
+    // "Rendering 0:00–0:14 (420 frames at 30 fps) -> out/x.mp4", or "Mixing audio … -> out/x.wav".
+    const starting = line.match(/^(?:Rendering|Mixing audio) .* -> (.+)$/);
+    if (starting) {
+      render.target = webPath(starting[1].trim());
+      const frames = line.match(/\((\d+) frames at/);
+      if (frames) render.frames = Number(frames[1]);
+    }
+    // "Done in 42s: out/x.mp4 + out/x.srt · -16.1 LUFS, true peak -1.2 dBTP"
+    const done = line.match(/^Done in \d+s: (.+)$/);
+    if (done) {
+      const [files, ...note] = done[1].split(' · ');
+      const [out, srt] = files.split(' + ');
+      render.out = webPath(out.trim());
+      render.srt = srt ? webPath(srt.trim()) : null;
+      render.note = note.join(' · ') || null;
+      render.pct = 100;
+    }
+    renderLog(line);
+  }
+
+  /** Remove what a killed or failed render left behind (tools/render.mjs cleans up only on success). */
+  function cleanRenderTemps() {
+    if (!render.target) return;
+    const base = path.resolve(ROOT, render.target).replace(/\.\w+$/, '');
+    for (const ext of RENDER_TEMPS) fs.rmSync(base + ext, { force: true });
+  }
+
+  function startRender({ argv, scope }, scene) {
+    Object.assign(render, {
+      running: true, scope, label: renderLabel(scope, scene), argv: argv.join(' '),
+      pct: null, frame: null, frames: null, etaSec: null,
+      target: null, out: null, srt: null, note: null,
+      error: null, stopped: false, startedAt: Date.now(), finishedAt: null, log: [],
+    });
+    renderLog(`npm run render -- ${argv.join(' ')}`);
+    const child = spawn(process.execPath, [RENDER_SCRIPT, ...argv], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+    renderChild = child;
+
+    // The progress line is rewritten with \r and carries no newline until it is finished, so split on
+    // both, and read the unfinished tail for progress without consuming it.
+    let buf = '';
+    const onData = (d) => {
+      buf += d.toString();
+      const parts = buf.split(/[\r\n]+/);
+      buf = parts.pop();
+      for (const line of parts) takeRenderLine(line.trim());
+      if (buf) takeProgress(buf);
+    };
+    child.stdout.on('data', onData);
+    child.stderr.on('data', onData);
+
+    const finish = (error) => {
+      if (buf.trim()) takeRenderLine(buf.trim());
+      buf = '';
+      renderChild = null;
+      render.running = false;
+      render.finishedAt = Date.now();
+      if (error) render.error = error;
+      if (error) cleanRenderTemps();
+      server?.config.logger.info(`[anim] render: ${error ?? `done -> ${render.out}`}`);
+    };
+    child.on('error', (e) => finish(`Could not start the render: ${e.message}`));
+    child.on('close', (code, signal) => {
+      if (!renderChild && !render.running) return; // already finished through 'error'
+      if (render.stopped) finish('Stopped.');
+      else if (code !== 0) finish(`The render failed (exit code ${code}${signal ? `, ${signal}` : ''}). See the log.`);
+      else if (!render.out) finish('The render finished without saying what it wrote. See the log.');
+      else finish(null);
+    });
+  }
+
+  /** Stop the running render, and the Vite server and headless browser it started. */
+  function stopRender() {
+    if (!renderChild) return false;
+    render.stopped = true;
+    if (process.platform === 'win32') {
+      // SIGTERM on Windows leaves the child's own Chrome behind; kill the whole tree.
+      spawn('taskkill', ['/PID', String(renderChild.pid), '/T', '/F'], { stdio: 'ignore' });
+    } else {
+      renderChild.kill('SIGTERM');
+    }
+    return true;
+  }
+
   return {
     name: 'anim',
 
@@ -127,6 +338,8 @@ export function animPlugin() {
       align.available = !!pythonPath();
       // Catch up on anything recorded or edited while the server was off.
       queueAlign(null);
+
+      s.httpServer?.once('close', () => stopRender());
 
       s.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url, 'http://x');
@@ -208,6 +421,25 @@ export function animPlugin() {
             return send(res, 200, { ok: true, ...r });
           }
 
+          // Rendering: start, follow, stop. The page polls render.json about once a second, which is
+          // why it is its own endpoint rather than part of the much heavier state.json.
+          if (req.method === 'GET' && url.pathname === '/api/render.json') {
+            return send(res, 200, render);
+          }
+
+          if (req.method === 'POST' && url.pathname === '/api/render') {
+            if (render.running) return send(res, 409, { error: 'A render is already running.' });
+            const body = JSON.parse((await readBody(req)).toString() || '{}');
+            const job = await renderArgv(body);
+            startRender(job, body.scene);
+            return send(res, 202, { ok: true });
+          }
+
+          if (req.method === 'POST' && url.pathname === '/api/render/stop') {
+            const stopped = stopRender();
+            return send(res, stopped ? 202 : 409, stopped ? { ok: true } : { error: 'No render is running.' });
+          }
+
           if (req.method === 'POST' && url.pathname === '/api/align') {
             const { force } = JSON.parse((await readBody(req)).toString() || '{}');
             if (force) {
@@ -218,7 +450,7 @@ export function animPlugin() {
 
           return send(res, 404, { error: 'Not found' });
         } catch (e) {
-          if (e instanceof EditError) return send(res, e.status, { error: e.message });
+          if (e instanceof EditError || e instanceof BadSettings) return send(res, e.status, { error: e.message });
           server.config.logger.error(e.stack || e.message);
           return send(res, 500, { error: e.message });
         }

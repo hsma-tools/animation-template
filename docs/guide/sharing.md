@@ -12,7 +12,9 @@
 
 Upload the MP4 wherever you usually would, and the `.srt` too where the site accepts subtitles (YouTube, LinkedIn, most video platforms).
 
+- **Without the terminal:** the preview's **⏺ Render** button does the same thing with whatever the toolbar is set to, shows how far along it is, and links the file when it's done. See [From the preview](../reference/commands#from-the-preview).
 - **Captions in the picture:** where subtitles can't be uploaded, render with them drawn into the picture: `npm run render -- --captions on`. The file gets `-captions` in its name.
+- **The file name:** every setting that differs from the project's own shows up in it, so renders of the same video in different brands, formats or tracks sit side by side in `out/` instead of overwriting each other. Rendering again with the same settings replaces that one file. [The full list](../reference/commands#render).
 - **Social media:** see the [vertical version](./vertical).
 - **Credits:** put the AI-use line, and the music credit if there is one, in the post or description too. See [Credits](#credits).
 

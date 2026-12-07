@@ -18,6 +18,7 @@ Keys are ignored while a dropdown or checkbox has focus: click the picture first
 | **S** | Show the safe area (vertical) |
 | **M** | Music on or off |
 | **V** | Voice polish on or off |
+| **R** | Render what the preview is showing, or stop the render that is running |
 
 Click or drag the bar to jump. Saving a scene or the script reloads the preview and keeps your place.
 

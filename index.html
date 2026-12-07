@@ -41,7 +41,17 @@
         <select id="music-track" title="Background track: the audio files in assets/music/. The default is set in src/music.js"></select>
         <label title="Duck the music under clips that aren't recorded yet, at their estimated timing (to preview the final mix). Off: it only ducks under recorded clips"><input type="checkbox" id="duck-est" /> Duck unrecorded</label>
         <label title="Voice polish: EQ, compression and level matching (V). Settings in src/voice.js"><input type="checkbox" id="voicefx" checked /> 🎙 Voice FX</label>
+        <span id="render-group">
+          <button id="render" title="Render with the settings above, in the background (R)">⏺ Render</button>
+          <select id="render-scope" title="How much to render. One scene takes about a minute; the whole video takes many">
+            <option value="whole">Whole video</option>
+            <option value="scene">This scene</option>
+            <option value="audio-whole">Audio only (whole)</option>
+            <option value="audio-scene">Audio only (scene)</option>
+          </select>
+        </span>
         <a id="record-link" href="./record.html" title="Open the recording page">● Record</a>
+        <div id="render-status" hidden></div>
       </div>
       <div id="summary"></div>
     </main>

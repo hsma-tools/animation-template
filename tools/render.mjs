@@ -9,14 +9,19 @@
 // npm run render -- --format portrait --layout centred   the vertical version in a layout other than the first in
 //                                   the project's portraitLayout (social or centred; adds -centred or -social). One
 //                                   layout per render: a project that ships both renders each in turn
-// npm run render -- --music nastelbom-upbeat-upbeat-music-606726.mp3   another track from assets/music/ (or --music none)
+// npm run render -- --music nastelbom-upbeat-upbeat-music-606726.mp3   another track from assets/music/ (or --music none;
+//                                   adds -music-<name> or -nomusic unless it is the default in src/music.js)
 // npm run render -- --scene 1 --motion calm   another motion feel: steady | calm | snappy | playful (adds -motion-calm
 //                                   unless it is the project's `motion`)
 // npm run render -- --scene 1 --opener split   try another opening in every opener() call (adds -opener-split)
 // npm run render -- --from 60 --to 90
 // npm run render -- --scene 7 --audio-only   sound only, in seconds -> out/<slug>-s07.wav
-// Options: --fps 30  --out path.mp4  --browser "C:\path\to\chrome.exe"
-//          --raw-voice   use the takes as recorded, without the voice polish in src/voice.js
+// Options: --fps 30 (adds -<n>fps unless 30)  --out path.mp4  --browser "C:\path\to\chrome.exe"
+//          --raw-voice   use the takes as recorded, without the voice polish in src/voice.js (adds -rawvoice)
+//          --duck-estimated   duck the music under clips that aren't recorded yet too (adds -duckest)
+//
+// The file name carries every setting that differs from the project's own, so two renders made with
+// different settings never overwrite each other (tools/out-name.mjs). --out overrides it.
 //
 // Frame-perfect: every frame is seek(t) + screenshot in headless Chrome/Edge, and the
 // audio is mixed by ffmpeg at the same layout times.
@@ -29,6 +34,7 @@ import { once } from 'node:events';
 import { pathToFileURL } from 'node:url';
 import ffmpegPath from 'ffmpeg-static';
 import { ROOT } from './manifest.mjs';
+import { renderStem } from './out-name.mjs';
 import { startRenderer, openRenderPage } from './browser.mjs';
 
 const { toSrt } = await import(pathToFileURL(path.join(ROOT, 'src/engine/captions.js')).href);
@@ -51,6 +57,7 @@ const fps = Number(opt('fps', 30));
 const music = trackSettings(resolveMusicFile(opt('music')));
 const audioOnly = args.includes('--audio-only');
 const rawVoice = args.includes('--raw-voice');
+const duckEstimated = args.includes('--duck-estimated');
 const dbToLin = (db) => Math.pow(10, db / 20);
 
 /**
@@ -139,27 +146,30 @@ try {
   // Range
   let from = 0;
   let to = info.total;
-  let suffix =
-    (brand === project.brand ? '' : `-${brand}`) +
-    (bg === projectBg ? '' : `-bg-${bg}`) +
-    (format === projectFormat ? '' : `-${format}`) +
-    (format !== 'portrait' || portraitLayout === projectLayout ? '' : `-${portraitLayout}`) +
-    (captionsOn === FORMATS[format].captions.on ? '' : captionsOn ? '-captions' : '-nocaptions') +
-    (motion === projectMotion ? '' : `-motion-${motion}`) +
-    (openerArg ? `-opener-${openerArg}` : '');
+  let scene = null;
   const sceneArg = opt('scene');
   if (sceneArg) {
     const id = /^\d+$/.test(sceneArg) ? `s${sceneArg.padStart(2, '0')}` : sceneArg;
     const sc = info.scenes.find((s) => s.id === id);
     if (!sc) throw new Error(`No scene ${sceneArg}. Scenes: ${info.scenes.map((s) => s.id).join(', ')}`);
     ({ start: from, end: to } = sc);
-    suffix += `-${id}`;
+    scene = id;
   }
   if (opt('from')) from = Number(opt('from'));
   if (opt('to')) to = Math.min(info.total, Number(opt('to')));
-  if (opt('from') || opt('to')) suffix += `-${from.toFixed(0)}-${to.toFixed(0)}s`;
+  const ranged = !!(opt('from') || opt('to'));
 
-  const outFile = path.resolve(ROOT, opt('out', `out/${project.slug}${suffix}${audioOnly ? '.wav' : '.mp4'}`));
+  // The name carries every setting that differs from the project's own (tools/out-name.mjs), so two
+  // renders made with different settings never overwrite each other.
+  const stem = renderStem({
+    brand, bg, format, portraitLayout, captionsOn, motion, opener: openerArg,
+    musicFile: music?.file ?? null,
+    scene,
+    from: ranged ? from : null,
+    to: ranged ? to : null,
+    rawVoice, duckEstimated, fps,
+  });
+  const outFile = path.resolve(ROOT, opt('out', `out/${stem}${audioOnly ? '.wav' : '.mp4'}`));
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   const videoTmp = outFile.replace(/\.\w+$/, '.video.mp4');
 
@@ -217,7 +227,7 @@ try {
       mixIn.push('[voice]');
     }
     if (useMusic) {
-      const env = musicEnvelope({ clips: info.clips, total: info.total }, { ...music, duckMissing: process.argv.includes('--duck-estimated') });
+      const env = musicEnvelope({ clips: info.clips, total: info.total }, { ...music, duckMissing: duckEstimated });
       const rateHz = 1000;
       const samples = Math.ceil((to - from) * rateHz) + 1;
       const gains = new Float32Array(samples);

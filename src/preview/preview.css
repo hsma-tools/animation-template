@@ -44,6 +44,17 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); 
 #controls a#record-link:hover { filter: brightness(1.1); }
 #controls a#record-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
+/* Render: a wide text button (the rule above makes buttons a 44px square), its scope menu, and the
+   status line, which wraps onto a row of its own below the rest of the controls. */
+#render-group { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+#controls button#render { width: auto; padding: 0 14px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+#controls button#render[data-busy] { background: var(--stale); border-color: var(--stale); color: #12161f; }
+#render-status { flex: 1 0 100%; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
+#render-status .warn { color: var(--accent); }
+#render-status .ok { color: var(--ok); }
+#render-status a { color: var(--ok); }
+#render-status .note { color: var(--missing); }
+
 #summary { padding: 4px 16px 8px; font-size: 13px; color: var(--soft); background: var(--panel); }
 #summary .ok { color: var(--ok); }
 #summary .stale { color: var(--stale); }
