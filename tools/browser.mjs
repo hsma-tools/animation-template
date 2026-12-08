@@ -65,13 +65,14 @@ export async function startRenderer({ browserPath } = {}) {
  * music: the --music choice (a file name in assets/music/, or 'none'), so scenes show the right credit; omit for the default.
  * format: a key of src/formats.js FORMATS (default landscape). captions: true or false to draw captions into the
  * picture, or null for the format's default. portraitLayout: a key of src/formats.js PORTRAIT_LAYOUTS, or null for
- * the project's portraitLayout.
+ * the project's portraitLayout. scale: device pixels per CSS pixel, for a render at another resolution (1 = the
+ * format's own size; the scenes are vector, so they stay sharp).
  */
-export async function openRenderPage(r, { brand, bg, music, format = 'landscape', captions = null, portraitLayout = null, motion = null, opener = null }) {
+export async function openRenderPage(r, { brand, bg, music, format = 'landscape', captions = null, portraitLayout = null, motion = null, opener = null, scale = 1 }) {
   const f = FORMATS[format];
   if (!f) throw new Error(`Unknown format "${format}". Formats: ${Object.keys(FORMATS).join(', ')}`);
   const page = await r.browser.newPage();
-  await page.setViewport({ width: f.w, height: f.h, deviceScaleFactor: 1 });
+  await page.setViewport({ width: f.w, height: f.h, deviceScaleFactor: scale });
   page.on('console', (m) => (m.type() === 'warn' || m.type() === 'error' ? console.log(`  [page] ${m.text()}`) : null));
   const query = [
     'render',

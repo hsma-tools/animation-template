@@ -29,7 +29,7 @@
       <div id="controls">
         <div class="controls-row">
           <button id="play" title="Play / pause (Space)">▶</button>
-          <span id="time"><span id="time-now">0:00.0 / 0:00.0</span><span id="runtime-kind"></span></span>
+          <span id="time"><span id="time-now">0:00.0 / 0:00.0</span><span id="runtime-kind"></span><span id="runtime-target"></span></span>
           <canvas id="scrubber" title="Click or drag to seek"></canvas>
           <select id="scene-select" title="Jump to scene ([ and ])"></select>
           <label title="Loop the current scene (L)"><input type="checkbox" id="loop" /> Loop scene</label>
@@ -84,6 +84,7 @@
               <label title="Burn CC: captions drawn into the picture itself, in the brand&#39;s style, exactly as they will appear in the rendered video. On by default in the vertical version. While it is on, CC overlay does nothing"><input type="checkbox" id="burn" /> Burn CC</label>
             </span>
             <label title="CC overlay (C): plain captions laid over the preview, to follow the words while you watch. Preview only: never in a render. Does nothing while Burn CC is on, which draws the real captions into the picture"><input type="checkbox" id="cc" /> CC overlay</label>
+            <label title="Safe area (S): outlines where pictures and text are safe from being cut off or covered, and in the vertical version shades what the apps lay over the picture. Preview only"><input type="checkbox" id="guides" /> Safe area</label>
           </fieldset>
           <fieldset class="group" title="See it on a phone screen: preview only"><legend>Phone preview</legend>
             <span id="phone-group">
@@ -101,6 +102,8 @@
             <select id="music-track" title="Background track: the audio files in assets/music/. The default is set in src/music.js"></select>
             <label title="Duck the music under clips that aren't recorded yet, at their estimated timing (to preview the final mix). Off: it only ducks under recorded clips"><input type="checkbox" id="duck-est" /> Duck unrecorded</label>
             <label title="Voice polish: EQ, compression and level matching (V). Settings in src/voice.js"><input type="checkbox" id="voicefx" checked /> 🎙 Voice FX</label>
+            <label class="level-label" title="Music level in the pauses, in dB"><span>Music level</span> <input type="range" id="music-level" min="-40" max="0" step="1" /> <output id="music-level-out"></output></label>
+            <label class="level-label" title="Music level under the voice, in dB"><span>Under voice</span> <input type="range" id="music-under" min="-40" max="0" step="1" /> <output id="music-under-out"></output></label>
           </fieldset>
           <span id="actions">
             <fieldset class="group" id="render-group" title="Make a video file from what the preview is showing"><legend>Output</legend>
@@ -110,6 +113,19 @@
                 <option value="scene">This scene</option>
                 <option value="audio-whole">Audio only (whole)</option>
                 <option value="audio-scene">Audio only (scene)</option>
+              </select>
+              <select id="render-fps" title="Frame rate. 30 fps suits most video; 25 fps is the UK broadcast standard; 60 fps gives very smooth motion, but takes twice as long to render">
+                <option value="24">24 fps</option>
+                <option value="25">25 fps</option>
+                <option value="30" selected>30 fps</option>
+                <option value="50">50 fps</option>
+                <option value="60">60 fps</option>
+              </select>
+              <select id="render-res" title="Resolution: the frame&#39;s shorter side, in pixels. 1080p (Full HD) suits most uses. 4K takes several times as long to render and makes a much bigger file. Text and shapes stay sharp at any size; photos and PNG logos are only as sharp as their own pixels">
+                <option value="720">720p</option>
+                <option value="1080" selected>1080p (Full HD)</option>
+                <option value="1440">1440p</option>
+                <option value="2160">4K (2160p)</option>
               </select>
             </fieldset>
             <span id="record-group">

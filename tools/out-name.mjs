@@ -13,8 +13,10 @@ import { ROOT } from './manifest.mjs';
 const { project } = await import(pathToFileURL(path.join(ROOT, 'project.config.js')).href);
 const { FORMATS, projectFormats, projectPortraitLayouts } = await import(pathToFileURL(path.join(ROOT, 'src/formats.js')).href);
 const { music: defaultMusic } = await import(pathToFileURL(path.join(ROOT, 'src/music.js')).href);
+const { trackSettings } = await import(pathToFileURL(path.join(ROOT, 'src/engine/music.js')).href);
 
 export const DEFAULT_FPS = 30;
+export const DEFAULT_RESOLUTION = 1080;
 
 /**
  * A short, file-name-safe stem for a music file: whole words from its name, at most 24 characters.
@@ -53,6 +55,9 @@ export function musicSlug(file) {
  * @param {boolean} [s.rawVoice]        the takes without the voice polish in src/voice.js
  * @param {boolean} [s.duckEstimated]   duck the music under unrecorded clips too
  * @param {number} [s.fps]              frames per second; default 30
+ * @param {number} [s.resolution]       the frame's shorter side in pixels; default 1080
+ * @param {?number} [s.musicLevel]      the music's level in pauses, in dB; default the track's own
+ * @param {?number} [s.musicUnder]      the music's level under the voice, in dB; default the track's own
  * @returns {string} e.g. 'my-video-paper-bg-mixed-s07-nomusic'
  */
 export function renderStem(s = {}) {
@@ -65,6 +70,7 @@ export function renderStem(s = {}) {
   const motion = s.motion ?? (project.motion ?? 'steady');
   const musicFile = s.musicFile === undefined ? (defaultMusic.file ?? null) : s.musicFile;
   const fps = s.fps ?? DEFAULT_FPS;
+  const resolution = s.resolution ?? DEFAULT_RESOLUTION;
 
   // Defaults to compare against.
   const projectFormat = projectFormats(project)[0];
@@ -86,8 +92,14 @@ export function renderStem(s = {}) {
   if (s.from != null || s.to != null) name += `-${Number(s.from ?? 0).toFixed(0)}-${Number(s.to ?? 0).toFixed(0)}s`;
   // 10-13: the sound and the frame rate.
   if (musicFile !== defaultMusicFile) name += musicFile ? `-music-${musicSlug(musicFile)}` : '-nomusic';
+  // The music's levels, when either differs from the track's own: -mix-12-22.
+  const track = musicFile ? trackSettings(musicFile) : null;
+  const level = s.musicLevel ?? track?.level;
+  const under = s.musicUnder ?? track?.underVoice;
+  if (track && (level !== track.level || under !== track.underVoice)) name += `-mix${level}${under}`;
   if (s.rawVoice) name += '-rawvoice';
   if (s.duckEstimated) name += '-duckest';
   if (fps !== DEFAULT_FPS) name += `-${fps}fps`;
+  if (resolution !== DEFAULT_RESOLUTION) name += `-${resolution}p`;
   return name;
 }

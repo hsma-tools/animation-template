@@ -47,6 +47,14 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); 
 #runtime-kind { font-size: 11px; white-space: nowrap; }
 #runtime-kind.est { color: var(--stale); }
 #runtime-kind.actual { color: var(--ok); }
+#runtime-target { font-size: 11px; white-space: nowrap; color: var(--soft); }
+#runtime-target.over { color: var(--stale); }
+#runtime-target.on { color: var(--ok); }
+/* Music level sliders (Sound), with their value in dB; amber when moved from the track's own. */
+.level-label { display: inline-flex; align-items: center; gap: 6px; }
+.level-label input { width: 80px; }
+.level-label output { min-width: 42px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--soft); }
+.level-label.changed output { color: var(--stale); }
 #scrubber { flex: 1; height: 56px; min-width: 200px; cursor: pointer; border-radius: 6px; }
 #controls select, #controls label { font-size: 14px; }
 #controls select { background: #1b273a; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 4px; max-width: 220px; }

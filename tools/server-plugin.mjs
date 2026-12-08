@@ -163,6 +163,22 @@ async function renderArgv(body) {
   }
   if (body.rawVoice) argv.push('--raw-voice');
   if (body.duckEstimated) argv.push('--duck-estimated');
+  // Numbers: checked against what tools/render.mjs accepts, then passed as text.
+  const num = (value, name, ok, flag) => {
+    if (value == null) return;
+    const n = Number(value);
+    if (!ok(n)) throw new BadSettings(`Unknown ${name} "${value}".`);
+    argv.push(flag, String(n));
+  };
+  if (!scope.startsWith('audio')) {
+    num(body.fps, 'frame rate', (n) => [24, 25, 30, 50, 60].includes(n), '--fps');
+    num(body.resolution, 'resolution', (n) => [720, 1080, 1440, 2160].includes(n), '--resolution');
+  }
+  if (body.music !== 'none') {
+    const db = (n) => Number.isInteger(n) && n >= -60 && n <= 0;
+    num(body.musicLevel, 'music level', db, '--music-level');
+    num(body.musicUnder, 'music level under the voice', db, '--music-under');
+  }
   if (scope.endsWith('-scene') || scope === 'scene') {
     const scene = body.scene;
     if (typeof scene !== 'string' || !/^s\d{2}$/.test(scene)) throw new BadSettings(`"${scene}" is not a scene id (s01, s02, …).`);

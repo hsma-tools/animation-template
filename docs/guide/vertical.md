@@ -23,7 +23,7 @@ formats: ['landscape', 'portrait'],
 Then:
 
 - `npm run status` lists the scenes with no portrait layout yet. In the vertical video those are **letterboxed**: their 16:9 picture, scaled down into the middle. That's fine as a stop-gap, but too small to read on a phone, so give each scene a portrait layout in turn.
-- The preview gets a **Format** dropdown (or **F**) and a **Burn CC** switch (captions drawn into the picture, as rendered). **F** swaps in place, keeping the playhead, brand and background. The dropdown also appears, without opting in, whenever a scene in the script has a portrait layout of its own (the demo scenes do). **S** shows the safe area (below).
+- The preview gets a **Format** dropdown (or **F**) and a **Burn CC** switch (captions drawn into the picture, as rendered). **F** swaps in place, keeping the playhead, brand and background. The dropdown also appears, without opting in, whenever a scene in the script has a portrait layout of its own (the demo scenes do). **S**, or the **Safe area** box, shows the safe area (below).
 - `npm run frames` takes stills in both formats. The portrait contact sheets are `out/frames/<scene>/<brand>-<bg>-portrait.png`, with the safe area drawn over each still (with two layouts listed, the second's end `-portrait-<layout>.png`).
 - `npm run render -- --format portrait` renders the vertical video, adding `-portrait` to the file name.
 

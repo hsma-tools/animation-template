@@ -26,7 +26,7 @@ Keys are ignored while a dropdown or checkbox has focus: click the picture first
 
 Click or drag the bar to jump. Saving a scene or the script reloads the preview and keeps your place.
 
-**In the address:** `?brand=paper`, `?bg=mixed`, `?format=portrait`, `?layout=centred`, `?captions=on`, `?phone=iphone` (the [phone view](../guide/vertical#see-it-on-a-phone): `small-android`, `iphone-se`, `iphone`, `iphone-max` or `pixel`), `?phonefit=fill`, `?sideways=1`, `?music=<file>` or `?music=none`, `?motion=calm` (the [motion feel](./helpers#motion-feel)), `?opener=split` (try another [opening](./helpers#openings)), and `?t=12` to start 12 seconds in.
+**In the address:** `?brand=paper`, `?bg=mixed`, `?format=portrait`, `?layout=centred`, `?captions=on`, `?phone=iphone` (the [phone view](../guide/vertical#see-it-on-a-phone): `small-android`, `iphone-se`, `iphone`, `iphone-max` or `pixel`), `?phonefit=fill`, `?sideways=1`, `?musiclevel=-12` and `?musicunder=-22` (music levels, in dB), `?fps=60`, `?res=2160` (render settings), `?music=<file>` or `?music=none`, `?motion=calm` (the [motion feel](./helpers#motion-feel)), `?opener=split` (try another [opening](./helpers#openings)), and `?t=12` to start 12 seconds in.
 
 ## Record page
 

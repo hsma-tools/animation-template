@@ -45,6 +45,7 @@ applyFormatCss(startFormat);
 // The safe-area guides (S): preview only, drawn over the stage after each rebuild. Never in render mode.
 let guidesOn = false;
 function drawGuides() {
+  $('guides').checked = guidesOn;
   $('phone-ui').classList.toggle('guides', guidesOn); // the Phone view shades what the phone itself covers
   svg.querySelector('.guides')?.remove();
   if (!guidesOn || renderMode) return;
@@ -169,6 +170,18 @@ function summarise(layout, warnings) {
   $('time').title = est
     ? `Playhead / runtime. The runtime is estimated: ${guessed} of ${n} clips aren't recorded yet, so their length is a guess from the speaking rate in project.config.js`
     : 'Playhead / runtime. The runtime is actual: every clip is recorded';
+  // Against targetRuntime in project.config.js.
+  const target = $('runtime-target');
+  const goal = project.targetRuntime;
+  target.hidden = !goal;
+  if (goal) {
+    const d = layout.total - goal;
+    const mmss = `${Math.floor(goal / 60)}:${String(Math.round(goal % 60)).padStart(2, '0')}`;
+    const by = Math.abs(d) >= 60 ? fmtTime(Math.abs(d)) : `${Math.abs(d).toFixed(1)} s`;
+    target.className = Math.abs(d) < 1 ? 'on' : d > 0 ? 'over' : '';
+    target.textContent = Math.abs(d) < 1 ? `on the ${mmss} target` : `${by} ${d > 0 ? 'over' : 'under'} the ${mmss} target`;
+    target.title = `targetRuntime in project.config.js: ${mmss}`;
+  }
   // Only what needs attention: alignment running or failing, and warnings. Empty, the line is hidden.
   const parts = [
     align?.running ? '⟳ aligning…' : '',
@@ -439,6 +452,10 @@ if (!renderMode) {
     updateCaption(player.time);
   };
   fmtSel.onchange = (e) => setFormatUi(e.target.value);
+  $('guides').onchange = (e) => {
+    guidesOn = e.target.checked;
+    drawGuides();
+  };
   $('burn').onchange = (e) => {
     player.setCaptions(e.target.checked);
     setUrlParam('captions', e.target.checked ? 'on' : 'off');
@@ -447,10 +464,51 @@ if (!renderMode) {
   $('music-track').onchange = async (e) => {
     const choice = e.target.value; // a file name, or 'none'
     await player.setMusicTrack(choice === 'none' ? null : `assets/music/${choice}`);
+    showMusicLevels();
     const u = new URL(location.href);
     u.searchParams.set('music', choice);
     history.replaceState(null, '', u);
   };
+  // Music levels: the track's own (src/music.js) until a slider moves. ?musiclevel= and ?musicunder= keep a change
+  // across reloads, and Render uses it (--music-level, --music-under). Double-click a slider for the track's own again.
+  const levelCtl = [
+    { input: $('music-level'), out: $('music-level-out'), key: 'level', param: 'musiclevel', what: 'Music level in the pauses' },
+    { input: $('music-under'), out: $('music-under-out'), key: 'underVoice', param: 'musicunder', what: 'Music level under the voice' },
+  ];
+  const musicLevels = {};
+  for (const c of levelCtl) if (params.get(c.param) != null && Number.isFinite(Number(params.get(c.param)))) musicLevels[c.key] = Number(params.get(c.param));
+  function showMusicLevels() {
+    const own = player.musicDefaults; // null with no music
+    for (const c of levelCtl) {
+      const v = musicLevels[c.key] ?? own?.[c.key] ?? 0;
+      const label = c.input.closest('label');
+      c.input.value = v;
+      c.input.disabled = !own;
+      c.out.textContent = own ? `${v} dB` : '–';
+      label.classList.toggle('changed', !!own && v !== own[c.key]);
+      label.title = own
+        ? `${c.what}, in dB. The track's own: ${own[c.key]} dB (src/music.js). The preview and Render use this one; to keep it, set it in src/music.js. Double-click to go back`
+        : `${c.what}: no music chosen`;
+    }
+  }
+  function applyMusicLevels() {
+    player.setMusicLevels(musicLevels);
+    for (const c of levelCtl) setUrlParam(c.param, musicLevels[c.key] ?? null);
+    showMusicLevels();
+  }
+  for (const c of levelCtl) {
+    c.input.oninput = () => {
+      musicLevels[c.key] = Number(c.input.value);
+      applyMusicLevels();
+    };
+    c.input.ondblclick = () => {
+      delete musicLevels[c.key];
+      applyMusicLevels();
+    };
+    c.input.onchange = () => c.input.blur(); // so the keyboard shortcuts work again
+  }
+  player.setMusicLevels(musicLevels);
+  showMusicLevels();
   $('loop').onchange = updateLoopRange;
   $('rate').onchange = (e) => player.setRate(Number(e.target.value));
   $('cc').onchange = () => updateCaption(player.time);
@@ -498,6 +556,13 @@ if (!renderMode) {
   const renderBtn = $('render');
   const scopeSel = $('render-scope');
   const renderStatus = $('render-status');
+  // Frame rate and resolution: ?fps= and ?res= keep a choice other than the default across reloads.
+  for (const [id, param] of [['render-fps', 'fps'], ['render-res', 'res']]) {
+    const sel = $(id);
+    const byDefault = sel.querySelector('option[selected]').value;
+    if ([...sel.options].some((o) => o.value === params.get(param))) sel.value = params.get(param);
+    sel.onchange = () => setUrlParam(param, sel.value === byDefault ? null : sel.value);
+  }
   let renderPoll = null;
 
   /** Everything tools/render.mjs needs to make exactly what the preview is showing. */
@@ -516,6 +581,10 @@ if (!renderMode) {
       music: $('music').checked && player.musicTrack ? player.musicTrack.split('/').pop() : 'none',
       rawVoice: player.hasVoiceFx && !$('voicefx').checked,
       duckEstimated: $('duck-est').checked,
+      fps: Number($('render-fps').value),
+      resolution: Number($('render-res').value),
+      musicLevel: musicLevels.level ?? null,
+      musicUnder: musicLevels.underVoice ?? null,
       scene: scope.endsWith('scene') ? $('scene-select').value : null,
       // Playback speed, the CC overlay, looping, the safe-area guides and the phone view are preview-only.
     };
@@ -525,26 +594,31 @@ if (!renderMode) {
 
   // How long a video render takes per frame on this computer, learnt from the last one that finished (start-up and
   // mixing included), for the estimate before rendering the whole video. Until there is one, a cautious guess.
+  // Kept as the time for a 1080p frame: seeking costs the same at any size, capturing and encoding grow with the pixels.
   const FIRST_GUESS_SEC_PER_FRAME = 0.15;
+  const pixelCost = (res) => 0.5 + 0.5 * (res / 1080) ** 2;
   function learnRenderSpeed(r) {
     if (!r.out || !r.frames || !r.startedAt || !r.finishedAt || /\.wav$/i.test(r.out)) return;
     if (localStorage.getItem('anim:render-learnt') === String(r.finishedAt)) return;
-    localStorage.setItem('anim:render-sec-per-frame', String((r.finishedAt - r.startedAt) / 1000 / r.frames));
+    const res = Number(r.argv?.match(/--resolution (\d+)/)?.[1] ?? 1080);
+    localStorage.setItem('anim:render-sec-per-frame', String((r.finishedAt - r.startedAt) / 1000 / r.frames / pixelCost(res)));
     localStorage.setItem('anim:render-learnt', String(r.finishedAt));
   }
 
   /** The question asked before rendering the whole video: how long it should take, and when it's worth doing. */
   function wholeRenderQuestion() {
     const L = player.layout;
-    const frames = Math.round((L?.total ?? 0) * 30);
+    const fps = Number($('render-fps').value);
+    const res = Number($('render-res').value);
+    const frames = Math.round((L?.total ?? 0) * fps);
     const learnt = Number(localStorage.getItem('anim:render-sec-per-frame'));
-    const minutes = Math.max(1, Math.round((frames * (learnt || FIRST_GUESS_SEC_PER_FRAME)) / 60));
+    const minutes = Math.max(1, Math.round((frames * (learnt || FIRST_GUESS_SEC_PER_FRAME) * pixelCost(res)) / 60));
     const missing = L ? L.clips.filter((c) => c.status === 'missing').length : 0;
     const stale = L ? L.clips.filter((c) => c.status === 'stale').length : 0;
     return [
       'Render the whole video?',
       '',
-      `That's ${frames.toLocaleString()} frames, so expect it to take about ${minutes} minute${minutes === 1 ? '' : 's'}` +
+      `That's ${frames.toLocaleString()} frames (${res === 2160 ? '4K' : `${res}p`}, ${fps} fps), so expect it to take about ${minutes} minute${minutes === 1 ? '' : 's'}` +
         (learnt ? ', going by the last render on this computer.' : ' (a rough guess until you have rendered once on this computer).'),
       '',
       "It's best done once you're happy with how the video looks and sounds in the preview: any later change means rendering it all again.",

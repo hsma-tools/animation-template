@@ -55,6 +55,7 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
   let musicBuffer = null;
   let musicEnv = [];
   let musicOn = true;
+  let musicLevels = {}; // { level, underVoice } in dB, tried in the preview in place of the track's own
   let duckMissing = false; // duck the music under unrecorded clips too (estimated timing)
   let musicWarning = null;
   let fxOn = voiceFx;
@@ -94,7 +95,7 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
   }
 
   function updateMusicEnv() {
-    musicEnv = musicTrack && layout ? musicEnvelope(layout, { ...musicTrack, duckMissing }) : [];
+    musicEnv = musicTrack && layout ? musicEnvelope(layout, { ...musicTrack, ...musicLevels, duckMissing }) : [];
   }
 
   async function loadClipBuffers() {
@@ -282,6 +283,16 @@ export function createPlayer({ svg, onFrame = () => {}, onLayout = () => {}, loa
     setMusic(on) {
       musicOn = on;
       if (playing) audio.start(t, scheduled(), rate, musicNow());
+    },
+    /** Try other music levels: { level, underVoice } in dB, each in place of the track's own (preview sliders). */
+    setMusicLevels(levels) {
+      musicLevels = { ...levels };
+      updateMusicEnv();
+      if (playing) audio.start(t, scheduled(), rate, musicNow());
+    },
+    /** The chosen track's own levels (src/music.js), or null with no music. */
+    get musicDefaults() {
+      return musicTrack ? { level: musicTrack.level, underVoice: musicTrack.underVoice } : null;
     },
     /** Duck the music under unrecorded clips as well (preview toggle). Default: only under recorded ones. */
     setDuckEstimated(on) {

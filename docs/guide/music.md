@@ -5,7 +5,7 @@ One music track can play under the whole animation.
 - **Ducking:** it drops while you speak and rises in the pauses and gaps between scenes. The dips are worked out from the clip times, so they follow re-recordings, and the preview and the render match.
 - **Unrecorded clips:** it only dips under clips that have a recording. To hear the final mix earlier, tick **Duck unrecorded** in the preview, or pass `--duck-estimated` to the render.
 
-In the preview, **♪ Music** (or **M**) mutes it. Music is never written to `audio/`.
+In the preview, **♪ Music** (or **M**) mutes it. The **Music level** and **Under voice** sliders beside it try other levels: the preview and **⏺ Render** use them, and double-clicking a slider goes back to the track's own. To keep new levels, set `level` and `underVoice` in `src/music.js`, or in the track's entry in `tracks`. Music is never written to `audio/`.
 
 ::: tip Ask Claude
 "Use the calm track instead", "turn the music down", "set loop points so it doesn't replay its ending", "record this track's licence". Claude edits `src/music.js` and the licence record. Two things are yours: download the track and accept its licence yourself, and listen to the result, because Claude can't hear it.

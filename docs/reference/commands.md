@@ -41,10 +41,12 @@ npm run render -- --from 60 --to 90  # a range, in seconds
 | `--motion steady\|calm\|snappy\|playful` | Another [motion feel](./helpers#motion-feel) | `-motion-<name>` |
 | `--opener <style>` | Try another [opening](./helpers#openings) in place of the one each `opener()` call asks for | `-opener-<style>` |
 | `--music <file>\|none` | Another track from `assets/music/`, or none | `-music-<name>` / `-nomusic` |
+| `--music-level <dB>`, `--music-under <dB>` | The music's level in pauses and under the voice, in place of the track's `level` and `underVoice` in `src/music.js` | `-mix<level><under>`, such as `-mix-12-22` |
 | `--duck-estimated` | Duck the music under unrecorded clips too | `-duckest` |
 | `--audio-only` | The sound alone, as `.wav` (takes seconds) | `.wav` |
 | `--raw-voice` | The takes without [voice polish](../guide/voice) | `-rawvoice` |
 | `--fps <n>` | Frames per second (default 30) | `-<n>fps` |
+| `--resolution 720\|1080\|1440\|2160` | The frame's shorter side, in pixels (default 1080: 1920×1080, or 1080×1920 vertical). Text and shapes stay sharp at any size; photos and PNG logos are only as sharp as their own pixels. 4K takes several times as long | `-<n>p` |
 | `--out <path>` | Name the output file yourself | the name you gave |
 | `--browser <path>` | The Chrome or Edge to use (or set `ANIM_BROWSER`) | |
 
@@ -52,7 +54,7 @@ A suffix is only added when the setting differs from the project's own, in `proj
 
 ### From the preview
 
-The preview's **⏺ Render** button (or **R**) runs this same command with whatever the toolbar is set to — brand, background mode, format, **Burn CC**, the music track, **Voice FX** and **Duck unrecorded** — so you never have to translate the settings into options by hand. The [phone view](../guide/vertical#see-it-on-a-phone), like the safe-area guides, is not part of a render. The menu beside it chooses how much to render:
+The preview's **⏺ Render** button (or **R**) runs this same command with whatever the toolbar is set to — brand, background mode, format, **Burn CC**, the music track and its levels, **Voice FX**, **Duck unrecorded**, and the frame rate and resolution in the **Output** box — so you never have to translate the settings into options by hand. The [phone view](../guide/vertical#see-it-on-a-phone), like the safe-area guides, is not part of a render. The menu beside it chooses how much to render:
 
 | Choice | What it renders |
 |---|---|

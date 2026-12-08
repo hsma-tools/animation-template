@@ -17,6 +17,9 @@
 // npm run render -- --from 60 --to 90
 // npm run render -- --scene 7 --audio-only   sound only, in seconds -> out/<slug>-s07.wav
 // Options: --fps 30 (adds -<n>fps unless 30)  --out path.mp4  --browser "C:\path\to\chrome.exe"
+//          --resolution 1080   the frame's shorter side: 720, 1080, 1440 or 2160 (adds -<n>p unless 1080)
+//          --music-level -10 --music-under -20   the music's level in pauses and under the voice, in dB, in place of
+//                         the track's own in src/music.js (adds -mix<level><under> when either differs)
 //          --raw-voice   use the takes as recorded, without the voice polish in src/voice.js (adds -rawvoice)
 //          --duck-estimated   duck the music under clips that aren't recorded yet too (adds -duckest)
 //
@@ -53,8 +56,24 @@ const opt = (name, def) => {
   return i >= 0 ? args[i + 1] : def;
 };
 const fps = Number(opt('fps', 30));
+// The frame's shorter side, in pixels. The scenes are drawn at 1080 and scaled by the browser, so text and shapes
+// stay sharp; a photo or PNG logo is only as sharp as its own pixels.
+const RESOLUTIONS = [720, 1080, 1440, 2160];
+const resolution = Number(opt('resolution', 1080));
+if (!RESOLUTIONS.includes(resolution)) throw new Error(`--resolution takes ${RESOLUTIONS.join(', ')}`);
+const scale = resolution / 1080;
 // The background track and its settings (src/music.js): --music <file name in assets/music/>, or --music none.
-const music = trackSettings(resolveMusicFile(opt('music')));
+// --music-level and --music-under: the bed's level in pauses and under the voice, in dB, in place of the track's own.
+const dbOpt = (name) => {
+  if (opt(name) == null) return null;
+  const n = Number(opt(name));
+  if (!Number.isFinite(n) || n > 0 || n < -60) throw new Error(`--${name} takes a level in dB, from -60 to 0`);
+  return n;
+};
+const musicLevel = dbOpt('music-level');
+const musicUnder = dbOpt('music-under');
+const trackMusic = trackSettings(resolveMusicFile(opt('music')));
+const music = trackMusic && { ...trackMusic, level: musicLevel ?? trackMusic.level, underVoice: musicUnder ?? trackMusic.underVoice };
 const audioOnly = args.includes('--audio-only');
 const rawVoice = args.includes('--raw-voice');
 const duckEstimated = args.includes('--duck-estimated');
@@ -140,7 +159,7 @@ try {
   if (openerArg && !OPENERS.includes(openerArg)) throw new Error(`Unknown opener "${openerArg}". Openers: ${OPENERS.join(', ')}`);
   if (motion !== projectMotion) console.log(`Motion: ${motion}`);
   if (openerArg) console.log(`Opening: ${openerArg} (in place of each opener() call's own)`);
-  const page = await openRenderPage(renderer, { brand, bg, music: opt('music'), format, captions: captionsArg ? captionsOn : null, portraitLayout, motion, opener: openerArg });
+  const page = await openRenderPage(renderer, { brand, bg, music: opt('music'), format, captions: captionsArg ? captionsOn : null, portraitLayout, motion, opener: openerArg, scale });
   const info = await page.evaluate(() => window.anim.info());
 
   // Range
@@ -167,7 +186,8 @@ try {
     scene,
     from: ranged ? from : null,
     to: ranged ? to : null,
-    rawVoice, duckEstimated, fps,
+    rawVoice, duckEstimated, fps, resolution,
+    musicLevel: music?.level, musicUnder: music?.underVoice,
   });
   const outFile = path.resolve(ROOT, opt('out', `out/${stem}${audioOnly ? '.wav' : '.mp4'}`));
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
@@ -184,6 +204,7 @@ try {
   if (musicFile && !useMusic) console.log(`Warning: music file not found: ${music.file} (rendering without music)`);
   if (project.aiCredit) console.log(`AI credit: ${project.aiCredit}`);
   if (useMusic) console.log(`Music: ${music.file}${music.credit ? ` (${music.credit})` : ''}`);
+  if (useMusic && (musicLevel != null || musicUnder != null)) console.log(`Music levels: ${music.level} dB in pauses, ${music.underVoice} dB under the voice`);
   else if (!music) console.log('Music: none');
 
   // Voice: the polished copies from .cache/voice/ (made now if needed), or the raw takes.
@@ -266,8 +287,13 @@ try {
   } else {
     // Video frames
     const frames = Math.max(1, Math.round((to - from) * fps));
+    // At another resolution, fix the exact size (even, for yuv420p) whatever the browser's rounding.
+    const outW = Math.round((FORMATS[format].w * scale) / 2) * 2;
+    const outH = Math.round((FORMATS[format].h * scale) / 2) * 2;
+    const size = scale === 1 ? [] : ['-vf', `scale=${outW}:${outH}:flags=lanczos`];
+    if (scale !== 1) console.log(`Resolution: ${outW}×${outH}`);
     console.log(`Rendering ${fmtTime(from)}–${fmtTime(to)} (${frames} frames at ${fps} fps) -> ${path.relative(ROOT, outFile)}`);
-    const vid = run(ffmpegPath, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(fps), videoTmp], { stdin: true });
+    const vid = run(ffmpegPath, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', ...size, '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(fps), videoTmp], { stdin: true });
     for (let i = 0; i < frames; i++) {
       await page.evaluate((t) => window.anim.seek(t), from + i / fps);
       const buf = await page.screenshot({ type: 'jpeg', quality: 95, optimizeForSpeed: true });
