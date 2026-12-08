@@ -10,6 +10,7 @@
 //                               duckEstimated, scene }
 //                               start `npm run render` with the preview's settings (one at a time)
 //   GET  /api/render.json       how that render is going: percentage, frame, ETA, the file it wrote
+//   POST /api/defaults          make the preview's theme, background or track the project's default
 //   POST /api/render/stop       stop the render that is running
 //   GET  /fx/:clipId/:file      the voice-polished copy of a take (tools/voice-fx.mjs, settings in src/voice.js)
 //
@@ -186,6 +187,42 @@ async function renderArgv(body) {
   }
   if (scope.startsWith('audio')) argv.push('--audio-only');
   return { argv, scope };
+}
+
+/**
+ * Save as default, from the preview: brand and background into project.config.js, the track into src/music.js.
+ * Every value is checked against what the project offers, and each line is only replaced where exactly one is
+ * found (`brand: '…'` and so on), so a file laid out by hand differently is refused rather than guessed at. All the
+ * changes are worked out before any file is written.
+ */
+async function saveDefaults(body) {
+  const c = await renderChoices();
+  const quote = (s) => `'${s.replace(/[\\']/g, (ch) => `\\${ch}`)}'`;
+  const plan = []; // [file, key, value as source]
+  if (body.brand != null) {
+    if (!c.brands.includes(body.brand)) throw new BadSettings(`Unknown brand "${body.brand}".`);
+    plan.push(['project.config.js', 'brand', quote(body.brand)]);
+  }
+  if (body.background != null) {
+    if (!c.bgModes.includes(body.background)) throw new BadSettings(`Unknown background mode "${body.background}".`);
+    plan.push(['project.config.js', 'background', quote(body.background)]);
+  }
+  if (body.music != null) {
+    const file = body.music === 'none' ? null : listMusicFiles().find((f) => f.split('/').pop() === body.music);
+    if (file === undefined) throw new BadSettings(`No such track "${body.music}" in ${MUSIC_DIR}/.`);
+    plan.push([path.join('src', 'music.js'), 'file', file ? quote(file) : 'null']);
+  }
+  if (!plan.length) throw new BadSettings('Nothing to save.');
+  const texts = {};
+  for (const [file, key, value] of plan) {
+    texts[file] ??= fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const re = new RegExp(`^(\\s*${key}:\\s*)(?:'[^'\\n]*'|null)`, 'gm');
+    const found = texts[file].match(re) || [];
+    if (found.length !== 1) throw new BadSettings(`Could not find a single "${key}:" line in ${file}, so nothing was saved. Set it there by hand.`);
+    texts[file] = texts[file].replace(re, (_, lead) => lead + value);
+  }
+  for (const [file, text] of Object.entries(texts)) fs.writeFileSync(path.join(ROOT, file), text);
+  return plan.map(([file, key, value]) => `${key} = ${value} (${file.split(path.sep).join('/')})`);
 }
 
 /** A one-line description of what is being rendered, for the preview's status line. */
@@ -435,6 +472,15 @@ export function animPlugin() {
               queueAlign([matches[1]]);
             }
             return send(res, 200, { ok: true, ...r });
+          }
+
+          // Save as default: the preview's theme, background or track become the project's own. Not while a render
+          // runs, as it reads these files.
+          if (req.method === 'POST' && url.pathname === '/api/defaults') {
+            if (render.running) return send(res, 409, { error: 'A render is running: save the default once it has finished.' });
+            const saved = await saveDefaults(JSON.parse((await readBody(req)).toString() || '{}'));
+            log(`Default saved from the preview: ${saved.join(', ')}`);
+            return send(res, 200, { ok: true, saved });
           }
 
           // Rendering: start, follow, stop. The page polls render.json about once a second, which is

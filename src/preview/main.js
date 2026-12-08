@@ -15,6 +15,7 @@ import { FORMATS, projectFormats, PORTRAIT_LAYOUTS, projectPortraitLayout } from
 import { scenes } from '../script/narration.js';
 import { sceneModules } from '../scenes/index.js';
 import { project } from '../../project.config.js';
+import { music as musicConfig } from '../music.js';
 
 const params = new URLSearchParams(location.search);
 const renderMode = params.has('render');
@@ -199,7 +200,9 @@ function fillMusicSelect() {
   const current = player.musicTrack;
   const name = (f) => f.split('/').pop();
   const option = (value, label) => Object.assign(document.createElement('option'), { value, textContent: label });
-  const opts = [option('none', 'No music'), ...files.map((f) => option(name(f), name(f).replace(/\.\w+$/, '')))];
+  const own = musicConfig.file ? name(musicConfig.file) : 'none'; // the project's default track
+  const mark = (n) => (n === own ? ' (default)' : '');
+  const opts = [option('none', `No music${mark('none')}`), ...files.map((f) => option(name(f), `${name(f).replace(/\.\w+$/, '')}${mark(name(f))}`))];
   // A chosen track that isn't on disk still shows, so it's clear why there is no music.
   if (current && !files.includes(current)) opts.push(option(name(current), `${name(current)} (missing)`));
   sel.replaceChildren(...opts);
@@ -277,21 +280,24 @@ if (!renderMode) {
   };
   const brandSel = $('brand');
   // 'Theme: Demo · Slate': the brand's own label, its colon swapped so it doesn't clash with the menu's.
-  brandSel.replaceChildren(...Object.values(brands).map((b) => Object.assign(document.createElement('option'), { value: b.name, textContent: `Theme: ${b.label.replace(/: /g, ' · ')}` })));
+  brandSel.replaceChildren(...Object.values(brands).map((b) => Object.assign(document.createElement('option'), { value: b.name, textContent: `Theme: ${b.label.replace(/: /g, ' · ')}${b.name === project.brand ? ' (default)' : ''}` })));
   brandSel.value = player.brand;
   const setBrandUi = (name) => {
     player.setBrand(name);
     brandSel.value = name;
+    updateSaveButtons();
     const u = new URL(location.href);
     u.searchParams.set('brand', name);
     history.replaceState(null, '', u);
   };
   brandSel.onchange = (e) => setBrandUi(e.target.value);
   const bgSel = $('bg-mode');
+  for (const o of bgSel.options) if (o.value === (project.background ?? 'single')) o.textContent += ' (default)';
   bgSel.value = player.backgroundMode;
   const setBgUi = (mode) => {
     player.setBackgroundMode(mode);
     bgSel.value = mode;
+    updateSaveButtons();
     const u = new URL(location.href);
     u.searchParams.set('bg', mode);
     history.replaceState(null, '', u);
@@ -465,6 +471,7 @@ if (!renderMode) {
     const choice = e.target.value; // a file name, or 'none'
     await player.setMusicTrack(choice === 'none' ? null : `assets/music/${choice}`);
     showMusicLevels();
+    updateSaveButtons();
     const u = new URL(location.href);
     u.searchParams.set('music', choice);
     history.replaceState(null, '', u);
@@ -509,6 +516,41 @@ if (!renderMode) {
   }
   player.setMusicLevels(musicLevels);
   showMusicLevels();
+
+  // Save as default (Look, Sound): shown while the theme, background or track differs from the project's own. The
+  // dev server writes it into project.config.js or src/music.js, and the page reloads with it as the default.
+  const projectBg = project.background ?? 'single';
+  const ownTrack = () => (musicConfig.file ? musicConfig.file.split('/').pop() : 'none');
+  const shownTrack = () => (player.musicTrack ? player.musicTrack.split('/').pop() : 'none');
+  // A project brand that isn't installed here (the brand pack is missing) is never overwritten from this page.
+  const lookChoice = () => ({ ...(brands[project.brand] && player.brand !== project.brand ? { brand: player.brand } : {}), ...(player.backgroundMode !== projectBg ? { background: player.backgroundMode } : {}) });
+  function updateSaveButtons() {
+    const look = lookChoice();
+    const lookBtn = $('look-save');
+    lookBtn.hidden = !Object.keys(look).length;
+    lookBtn.title = `Make ${[look.brand && `the ${brands[look.brand].label} theme`, look.background && `the "${look.background}" background`].filter(Boolean).join(' and ')} the project's default (writes project.config.js). Everyone opening the preview, and every render, then gets it`;
+    const musicBtn = $('music-save');
+    musicBtn.hidden = shownTrack() === ownTrack();
+    musicBtn.title = `Make ${shownTrack() === 'none' ? 'no music' : shownTrack()} the project's default track (writes src/music.js). Everyone opening the preview, and every render, then gets it`;
+  }
+  async function saveDefaults(btn, body) {
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    const res = await fetch('api/defaults', { method: 'POST', body: JSON.stringify(body) }).catch(() => null);
+    if (!res?.ok) {
+      const { error } = res ? await res.json().catch(() => ({})) : {};
+      alert(error || 'Saving a default needs the dev server (npm run dev).');
+      btn.disabled = false;
+      btn.textContent = '★ Save as default';
+      return;
+    }
+    // They are the defaults now: out of the address, so the reload that the file change brings opens plainly.
+    for (const k of Object.keys(body)) setUrlParam({ brand: 'brand', background: 'bg', music: 'music' }[k], null);
+    btn.textContent = '✓ Saved';
+  }
+  $('look-save').onclick = () => saveDefaults($('look-save'), lookChoice());
+  $('music-save').onclick = () => saveDefaults($('music-save'), { music: shownTrack() });
+  updateSaveButtons();
   $('loop').onchange = updateLoopRange;
   $('rate').onchange = (e) => player.setRate(Number(e.target.value));
   $('cc').onchange = () => updateCaption(player.time);

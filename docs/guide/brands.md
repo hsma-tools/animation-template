@@ -8,7 +8,7 @@ A **brand** is a set of colours, fonts, a logo, and a way of drawing cards, head
 
 ## Choosing one
 
-Set `brand` in [project.config.js](../reference/config). In the preview, the **Brand** dropdown (or **B**) switches live, and `?brand=<name>` in the address picks one on load. `npm run render -- --brand <name>` renders another, adding `-<name>` to the file name.
+Set `brand` in [project.config.js](../reference/config). In the preview, the **Theme** dropdown (or **B**) switches live, and `?brand=<name>` in the address picks one on load. **★ Save as default** beside it writes the one showing into `project.config.js`, so every fresh preview and every render uses it. `npm run render -- --brand <name>` renders another, adding `-<name>` to the file name.
 
 Two brands are built in. They belong to no organisation, so the template runs as it is:
 

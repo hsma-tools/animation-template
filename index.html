@@ -75,6 +75,7 @@
               <option value="dark">Background: varies, dark</option>
               <option value="mixed">Background: varies, dark + light</option>
             </select>
+            <button class="save-default" id="look-save" hidden>★ Save as default</button>
             <select id="motion" title="Motion feel: how entrances move (speed, easing, overshoot). The default is `motion` in project.config.js"></select>
             <select id="opener" title="Try another opening style in place of the one the opening scene asks for (src/lib/openers.js). Only for comparing: the scene keeps its own"></select>
           </fieldset>
@@ -100,6 +101,7 @@
           <fieldset class="group" title="Music and voice"><legend>Sound</legend>
             <label title="Background music on or off (M)"><input type="checkbox" id="music" checked /> ♪ Music</label>
             <select id="music-track" title="Background track: the audio files in assets/music/. The default is set in src/music.js"></select>
+            <button class="save-default" id="music-save" hidden>★ Save as default</button>
             <label title="Duck the music under clips that aren't recorded yet, at their estimated timing (to preview the final mix). Off: it only ducks under recorded clips"><input type="checkbox" id="duck-est" /> Duck unrecorded</label>
             <label title="Voice polish: EQ, compression and level matching (V). Settings in src/voice.js"><input type="checkbox" id="voicefx" checked /> 🎙 Voice FX</label>
             <label class="level-label" title="Music level in the pauses, in dB"><span>Music level</span> <input type="range" id="music-level" min="-40" max="0" step="1" /> <output id="music-level-out"></output></label>

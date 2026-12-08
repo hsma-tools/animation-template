@@ -28,3 +28,6 @@ src/brands/pack.generated.js
 docs/node_modules/
 docs/.vitepress/dist/
 docs/.vitepress/cache/
+
+# Working notes, kept local.
+/PLAN.md
