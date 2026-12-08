@@ -58,6 +58,28 @@ To compare them, the **Format** dropdown (and **F**) offers 9:16 in both layouts
 - the **blue** box, where a scene's pictures and text go (above the captions);
 - in the social layout, shading over what the app covers.
 
+## See it on a phone
+
+The **Phone preview** menu (or **P**) shows the picture on a phone's screen, with its status bar, camera cut-out and home bar over it. It changes only the preview: renders are the same.
+
+| Phone | Screen (points) | What it shows |
+|---|---|---|
+| Small Android | 360 × 800 | A tall, narrow screen: the most cropped from the sides |
+| iPhone SE | 375 × 667 | A small screen of almost exactly 9:16: the whole picture, at its smallest |
+| iPhone 15/16 | 393 × 852 | The usual iPhone |
+| iPhone Pro Max | 430 × 932 | A large iPhone |
+| Pixel 8 | 412 × 915 | A usual Android |
+
+Most phones are taller than 9:16, so the menu beside it chooses what an app does about that:
+- **Fit (bars)**, the default, shows the whole picture, with bars above and below.
+- **Fill screen (crop edges)** covers the screen, and loses the sides: about 9% from each on an iPhone 15. Most short-video apps do this.
+
+The phone is drawn at about its real size, so you can judge whether text is readable. Browsers don't know how big your monitor is, so check it once: choose your own phone (or the nearest), hold it up to the screen and drag **Match size** until the two match. The line under the phone says whether you have done this for the screen you're on. The setting is remembered for each screen, and double-clicking the slider resets it. If the phone is too big for the window, it is shown smaller and the line under it says so; **Match size** then has no visible effect until you make the window taller, or go full screen with F11.
+
+**S** also works here: the shading of what the app covers is cropped along with the picture, and the strips the phone itself covers are marked.
+
+A 16:9 video can be checked too. It is shown on an upright phone as it would be in a feed, at the full width; tick **Sideways** for full-screen playback.
+
 ## Captions
 
 Vertical video is mostly watched with the sound off, so in portrait the captions are drawn into the picture, in short chunks, in a band above the apps' buttons. `--captions off` turns that off, and `--captions on` draws them into a 16:9 render too. The file name says so (`-nocaptions`, `-captions`). A brand can restyle them (its `subtitle` device).

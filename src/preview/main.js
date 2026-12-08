@@ -6,6 +6,7 @@ import { fmtTime } from '../engine/layout.js';
 import { buildCaptions } from '../engine/captions.js';
 import { el, group } from '../engine/svg.js';
 import { createScrubber } from './scrubber.js';
+import { phones } from './phones.js';
 import { brands, allFontsToLoad, BG_MODES } from '../brands/index.js';
 import { theme } from '../theme.js';
 import { MOTIONS } from '../lib/feel.js';
@@ -22,6 +23,7 @@ const svg = $('stage');
 
 let captions = [];
 let lastStripKey = '';
+let runtimeEstimated = false; // some clips aren't recorded: the total shows as ~1:21.5
 
 // Format: ?format= (any format, for a quick look), else the project's first. ?captions=on|off overrides the format's
 // default for captions drawn into the picture.
@@ -43,6 +45,7 @@ applyFormatCss(startFormat);
 // The safe-area guides (S): preview only, drawn over the stage after each rebuild. Never in render mode.
 let guidesOn = false;
 function drawGuides() {
+  $('phone-ui').classList.toggle('guides', guidesOn); // the Phone view shades what the phone itself covers
   svg.querySelector('.guides')?.remove();
   if (!guidesOn || renderMode) return;
   const f = FORMATS[player.format];
@@ -85,7 +88,7 @@ const player = createPlayer({
   },
   onFrame(t) {
     if (renderMode) return;
-    $('time').textContent = `${fmtTime(t)} / ${fmtTime(player.layout?.total ?? 0)}`;
+    $('time-now').textContent = `${fmtTime(t)} / ${runtimeEstimated ? '~' : ''}${fmtTime(player.layout?.total ?? 0)}`;
     $('play').textContent = player.playing ? '❚❚' : '▶';
     scrubber.setTime(t);
     updateStrip(t);
@@ -151,13 +154,23 @@ function summarise(layout, warnings) {
   const aligned = layout.clips.filter((c) => c.aligned).length;
   const est = layout.clips.some((c) => c.estimated);
   const align = player.state.align;
+  // How much is recorded sits beside the Record button; music and voice polish show in the Sound group.
+  $('rec-status').innerHTML = [
+    `<span><span${ok === n ? ' class="ok"' : ''}>● ${ok}/${n} recorded</span>${stale ? ` · <span class="stale">⚠ ${stale} stale</span>` : ''}</span>`,
+    `<span>${aligned}/${n} word-aligned</span>`,
+  ].join('');
+  $('rec-status').title = `Clips recorded, and clips whose words have been matched to the recording (alignment).${stale ? ` ${stale} stale: the wording changed after the take, so re-record ${stale === 1 ? 'it' : 'them'}.` : ''}`;
+  // The runtime is the total in the time display, labelled estimated (~) or actual underneath.
+  runtimeEstimated = est;
+  const guessed = layout.clips.filter((c) => c.estimated).length;
+  const kind = $('runtime-kind');
+  kind.className = est ? 'est' : 'actual';
+  kind.textContent = est ? `estimated · ${guessed} clip${guessed === 1 ? '' : 's'} not recorded` : 'actual · all recorded';
+  $('time').title = est
+    ? `Playhead / runtime. The runtime is estimated: ${guessed} of ${n} clips aren't recorded yet, so their length is a guess from the speaking rate in project.config.js`
+    : 'Playhead / runtime. The runtime is actual: every clip is recorded';
+  // Only what needs attention: alignment running or failing, and warnings. Empty, the line is hidden.
   const parts = [
-    `<span class="ok">● ${ok}/${n} recorded</span>`,
-    stale ? `<span class="stale">⚠ ${stale} stale (wording changed)</span>` : '',
-    `${aligned}/${n} word-aligned`,
-    `runtime ${fmtTime(layout.total)}${est ? ' (partly estimated)' : ''}`,
-    player.hasMusic ? `♪ ${player.musicTrack.split('/').pop()}` : '',
-    player.hasVoiceFx ? ($('voicefx').checked ? '🎙 voice polish' : '🎙 raw voice') : '',
     align?.running ? '⟳ aligning…' : '',
     align && !align.available ? '<span class="warn">alignment not set up (npm run setup:align)</span>' : '',
     align?.error ? `<span class="warn">alignment: ${align.error}</span>` : '',
@@ -250,7 +263,8 @@ if (!renderMode) {
     updateLoopRange();
   };
   const brandSel = $('brand');
-  brandSel.replaceChildren(...Object.values(brands).map((b) => Object.assign(document.createElement('option'), { value: b.name, textContent: b.label })));
+  // 'Theme: Demo · Slate': the brand's own label, its colon swapped so it doesn't clash with the menu's.
+  brandSel.replaceChildren(...Object.values(brands).map((b) => Object.assign(document.createElement('option'), { value: b.name, textContent: `Theme: ${b.label.replace(/: /g, ' · ')}` })));
   brandSel.value = player.brand;
   const setBrandUi = (name) => {
     player.setBrand(name);
@@ -321,6 +335,93 @@ if (!renderMode) {
     else u.searchParams.set(k, v);
     history.replaceState(null, '', u);
   };
+
+  // Phone view (P): the picture on a phone's screen, at about the size it would be in the hand. The phones are in
+  // phones.js. ?phone=, ?phonefit= and ?sideways=1 keep the choice across reloads.
+  const phoneSel = $('phone-select');
+  const phoneFit = $('phone-fit');
+  const phoneRotate = $('phone-rotate');
+  const phoneChoices = ['', ...Object.keys(phones)];
+  phoneSel.replaceChildren(
+    ...phoneChoices.map((k) => Object.assign(document.createElement('option'), { value: k, textContent: k ? phones[k].label : 'Phone preview: off' })),
+  );
+  phoneSel.value = phones[params.get('phone')] ? params.get('phone') : '';
+  phoneFit.value = params.get('phonefit') === 'fill' ? 'fill' : 'fit';
+  phoneRotate.checked = params.get('sideways') === '1';
+  // A browser can't tell how big the monitor is, so "real size" starts from the nominal 96 CSS px to the inch and the
+  // Size slider corrects it. The setting is kept per screen, as monitors differ.
+  const phoneSize = $('phone-size');
+  const sizeKey = () => `anim:ppi:${screen.width}x${screen.height}@${devicePixelRatio}`;
+
+  function layoutPhone() {
+    const p = phones[phoneSel.value];
+    const f = FORMATS[player.format];
+    const aspect = f.w / f.h;
+    const sideways = !!p && aspect > 1 && phoneRotate.checked;
+    // A 16:9 video on an upright phone sits in a feed at the full width: there is nothing to fill or fit.
+    const feed = !!p && aspect > 1 && !sideways;
+    document.body.classList.toggle('phone', !!p);
+    phoneFit.hidden = !p || feed;
+    $('phone-rotate-label').hidden = !p || aspect <= 1;
+    $('phone-note').hidden = !p;
+    $('phone-size-label').hidden = !p;
+    if (!p) return;
+
+    const [w, h] = sideways ? [p.h, p.w] : [p.w, p.h];
+    const [bezelX, bezelY] = sideways ? [p.bezel[1], p.bezel[0]] : p.bezel;
+    // Real size: the monitor's CSS px to the inch over the phone's points to the inch.
+    const set = Number(localStorage.getItem(sizeKey()));
+    phoneSize.value = set || 96;
+    const real = (set || 96) / (Math.hypot(p.w, p.h) / p.inches);
+    const wrap = $('stage-wrap');
+    const roomW = wrap.clientWidth - 26; // the wrap's padding, and the body's border
+    const roomH = wrap.clientHeight - 66; // and the note under the phone (up to two lines)
+    const pt = Math.max(0.1, Math.min(real, roomW / (w + 2 * bezelX), roomH / (h + 2 * bezelY)));
+    const screenW = w * pt;
+    const screenH = h * pt;
+    const fill = !feed && phoneFit.value === 'fill';
+    const byWidth = feed || (fill ? aspect <= screenW / screenH : aspect > screenW / screenH);
+    const stageW = byWidth ? screenW : screenH * aspect;
+    const stageH = byWidth ? screenW / aspect : screenH;
+
+    const style = $('phone').style;
+    const px = { 'screen-w': screenW, 'screen-h': screenH, 'stage-w': stageW, 'stage-h': stageH, 'stage-x': (screenW - stageW) / 2, 'stage-y': (screenH - stageH) / 2, 'bezel-x': bezelX * pt, 'bezel-y': bezelY * pt, 'screen-radius': p.radius * pt, 'body-radius': (p.radius ? p.radius + p.bezel[0] : 55) * pt, pt };
+    for (const [k, v] of Object.entries(px)) style.setProperty(`--${k}`, `${v}px`);
+    style.setProperty('--start', p.top);
+    style.setProperty('--end', p.bottom);
+
+    $('screen').classList.toggle('feed', feed);
+    const ui = $('phone-ui').classList;
+    ui.toggle('sideways', sideways);
+    ui.toggle('island', p.cutout === 'island');
+    ui.toggle('punch', p.cutout === 'punch');
+    ui.toggle('has-home', p.bottom > 0);
+    $('phone-note').textContent =
+      // Past what fits, Match size has no visible effect: say why, rather than give a shrinking percentage.
+      pt < real ? 'Too big for this window, so shown smaller. Match size has no effect until the window is taller (or press F11).'
+      : set ? `Matched to a real phone on this screen (you set Match size to ${set}). Drag to change; double-click to reset.`
+      : "Not matched to this screen yet: hold your phone up to it and drag Match size until they're the same.";
+  }
+  function phoneChanged() {
+    setUrlParam('phone', phoneSel.value || null);
+    setUrlParam('phonefit', phoneFit.value === 'fill' ? 'fill' : null);
+    setUrlParam('sideways', phoneRotate.checked ? '1' : null);
+    layoutPhone();
+  }
+  phoneSel.onchange = phoneFit.onchange = phoneRotate.onchange = phoneChanged;
+  phoneSize.oninput = () => {
+    localStorage.setItem(sizeKey(), phoneSize.value);
+    layoutPhone();
+  };
+  phoneSize.ondblclick = () => {
+    localStorage.removeItem(sizeKey());
+    layoutPhone();
+  };
+  phoneSize.onchange = () => phoneSize.blur(); // so the keyboard shortcuts work again
+  window.addEventListener('resize', () => requestAnimationFrame(layoutPhone)); // e.g. maximised on another screen
+  // A frame later: showing the phone's menus can re-wrap the toolbar, which resizes the box being observed.
+  new ResizeObserver(() => requestAnimationFrame(layoutPhone)).observe($('stage-wrap'));
+
   const setFormatUi = (choice) => {
     const [name, layoutName] = choice.split('/');
     applyFormatCss(name);
@@ -334,6 +435,7 @@ if (!renderMode) {
     $('burn').checked = player.captions;
     setUrlParam('format', name);
     setUrlParam('layout', layoutName && layoutName !== projectLayout ? layoutName : null);
+    layoutPhone(); // the picture's shape may have changed
     updateCaption(player.time);
   };
   fmtSel.onchange = (e) => setFormatUi(e.target.value);
@@ -354,6 +456,37 @@ if (!renderMode) {
   $('cc').onchange = () => updateCaption(player.time);
   $('music').onchange = (e) => player.setMusic(e.target.checked);
   $('duck-est').onchange = (e) => player.setDuckEstimated(e.target.checked);
+  // Hide transcript (T): the script strip above the controls. Remembered across reloads.
+  const stripBtn = $('strip-toggle');
+  const setStripHidden = (on) => {
+    document.body.classList.toggle('no-strip', on);
+    stripBtn.textContent = on ? '▴ Transcript' : '▾ Hide transcript';
+    stripBtn.title = on ? 'Show the transcript again (T)' : 'Hide the transcript above the controls (T)';
+    stripBtn.setAttribute('aria-expanded', String(!on));
+    localStorage.setItem('anim:no-strip', on ? '1' : '');
+  };
+  setStripHidden(localStorage.getItem('anim:no-strip') === '1');
+  stripBtn.onclick = () => setStripHidden(!document.body.classList.contains('no-strip'));
+
+  // Hide settings (H): leaves the script strip and the playing controls. Remembered across reloads.
+  const settingsBtn = $('settings-toggle');
+  const setCompact = (on) => {
+    document.body.classList.toggle('compact', on);
+    settingsBtn.textContent = on ? '▴ Settings' : '▾ Hide settings';
+    settingsBtn.title = on ? 'Show the settings again (H)' : 'Hide the settings, leaving the script and the playing controls (H)';
+    settingsBtn.setAttribute('aria-expanded', String(!on));
+    localStorage.setItem('anim:compact', on ? '1' : '');
+  };
+  setCompact(localStorage.getItem('anim:compact') === '1');
+  settingsBtn.onclick = () => setCompact(!document.body.classList.contains('compact'));
+  // Keyboard shortcuts (?): the list shows on hover; clicking the button or pressing ? pins it open, Esc closes it.
+  const keysHelp = $('keys-help');
+  const setKeysOpen = (on) => {
+    keysHelp.classList.toggle('open', on);
+    $('keys-btn').setAttribute('aria-expanded', String(on));
+  };
+  $('keys-btn').onclick = () => setKeysOpen(!keysHelp.classList.contains('open'));
+  document.addEventListener('pointerdown', (e) => !keysHelp.contains(e.target) && setKeysOpen(false));
   const setVoiceFx = (on) => player.setVoiceFx(on).then(() => player.layout && summarise(player.layout, player.warnings));
   $('voicefx').onchange = (e) => setVoiceFx(e.target.checked);
 
@@ -384,11 +517,41 @@ if (!renderMode) {
       rawVoice: player.hasVoiceFx && !$('voicefx').checked,
       duckEstimated: $('duck-est').checked,
       scene: scope.endsWith('scene') ? $('scene-select').value : null,
-      // Playback speed, the CC overlay, looping and the safe-area guides are preview-only.
+      // Playback speed, the CC overlay, looping, the safe-area guides and the phone view are preview-only.
     };
   }
 
   const roughly = (s) => (s >= 90 ? `${Math.round(s / 60)} min` : `${Math.round(s)} s`);
+
+  // How long a video render takes per frame on this computer, learnt from the last one that finished (start-up and
+  // mixing included), for the estimate before rendering the whole video. Until there is one, a cautious guess.
+  const FIRST_GUESS_SEC_PER_FRAME = 0.15;
+  function learnRenderSpeed(r) {
+    if (!r.out || !r.frames || !r.startedAt || !r.finishedAt || /\.wav$/i.test(r.out)) return;
+    if (localStorage.getItem('anim:render-learnt') === String(r.finishedAt)) return;
+    localStorage.setItem('anim:render-sec-per-frame', String((r.finishedAt - r.startedAt) / 1000 / r.frames));
+    localStorage.setItem('anim:render-learnt', String(r.finishedAt));
+  }
+
+  /** The question asked before rendering the whole video: how long it should take, and when it's worth doing. */
+  function wholeRenderQuestion() {
+    const L = player.layout;
+    const frames = Math.round((L?.total ?? 0) * 30);
+    const learnt = Number(localStorage.getItem('anim:render-sec-per-frame'));
+    const minutes = Math.max(1, Math.round((frames * (learnt || FIRST_GUESS_SEC_PER_FRAME)) / 60));
+    const missing = L ? L.clips.filter((c) => c.status === 'missing').length : 0;
+    const stale = L ? L.clips.filter((c) => c.status === 'stale').length : 0;
+    return [
+      'Render the whole video?',
+      '',
+      `That's ${frames.toLocaleString()} frames, so expect it to take about ${minutes} minute${minutes === 1 ? '' : 's'}` +
+        (learnt ? ', going by the last render on this computer.' : ' (a rough guess until you have rendered once on this computer).'),
+      '',
+      "It's best done once you're happy with how the video looks and sounds in the preview: any later change means rendering it all again.",
+      ...(missing ? ['', `${missing} clip${missing === 1 ? " isn't" : "s aren't"} recorded yet, so the video will be silent where ${missing === 1 ? 'it goes' : 'they go'}.`] : []),
+      ...(stale ? ['', `${stale} clip${stale === 1 ? ' is' : 's are'} stale: the take no longer matches the script's wording.`] : []),
+    ].join('\n');
+  }
 
   function showRender(r) {
     if (!r || (!r.running && !r.startedAt)) return void (renderStatus.hidden = true);
@@ -408,6 +571,7 @@ if (!renderMode) {
       const tail = (r.log || []).slice(-3).map(escapeHtml).join('<br>');
       renderStatus.innerHTML = `<span class="warn">⚠ ${escapeHtml(r.error)}</span>${tail ? `<br><span class="note">${tail}</span>` : ''}`;
     } else if (r.out) {
+      learnRenderSpeed(r);
       const took = r.finishedAt && r.startedAt ? ` in ${roughly((r.finishedAt - r.startedAt) / 1000)}` : '';
       renderStatus.innerHTML =
         `<span class="ok">✓ Rendered${took}:</span> ${link(r.out)}${r.srt ? ` + ${link(r.srt)}` : ''}` +
@@ -443,7 +607,7 @@ if (!renderMode) {
     }
     const settings = renderSettings();
     // The whole video is thousands of frames and many minutes; one scene is about a minute.
-    if (settings.scope === 'whole' && !confirm('Render the whole video? That can take many minutes. One scene is much quicker.')) return;
+    if (settings.scope === 'whole' && !confirm(wholeRenderQuestion())) return;
     renderStatus.hidden = false;
     renderStatus.textContent = '⏺ Starting the render…';
     const res = await fetch('api/render', { method: 'POST', body: JSON.stringify(settings) });
@@ -485,6 +649,17 @@ if (!renderMode) {
     } else if (k === 's' || k === 'S') {
       guidesOn = !guidesOn;
       drawGuides();
+    } else if (k === '?') {
+      setKeysOpen(!keysHelp.classList.contains('open'));
+    } else if (k === 'Escape' && keysHelp.classList.contains('open')) {
+      setKeysOpen(false);
+    } else if (k === 't' || k === 'T') {
+      stripBtn.click();
+    } else if (k === 'h' || k === 'H') {
+      settingsBtn.click();
+    } else if (k === 'p' || k === 'P') {
+      phoneSel.value = phoneChoices[(phoneChoices.indexOf(phoneSel.value) + 1) % phoneChoices.length];
+      phoneChanged();
     } else if (k === 'v' || k === 'V') {
       $('voicefx').checked = !$('voicefx').checked;
       setVoiceFx($('voicefx').checked);

@@ -9,48 +9,115 @@
   <body>
     <main id="app">
       <div id="stage-wrap">
-        <svg id="stage" role="img" aria-label="Animation"></svg>
-        <div id="caption" hidden></div>
+        <!-- #phone and #screen only take up room in the Phone view (P); otherwise they are display: contents. -->
+        <div id="phone">
+          <div id="screen">
+            <svg id="stage" role="img" aria-label="Animation"></svg>
+            <div id="caption" hidden></div>
+            <div id="phone-ui" aria-hidden="true">
+              <div class="inset start"><span>Covered by the phone</span></div>
+              <div class="inset end"><span>Covered by the phone</span></div>
+              <div class="status"><span>9:41</span><span class="status-icons"><i class="signal"></i><i class="battery"></i></span></div>
+              <div class="cutout"></div>
+              <div class="home"></div>
+            </div>
+          </div>
+        </div>
+        <div id="phone-note" hidden></div>
       </div>
       <div id="script-strip" aria-live="off"></div>
       <div id="controls">
-        <button id="play" title="Play / pause (Space)">▶</button>
-        <span id="time">0:00.0 / 0:00.0</span>
-        <canvas id="scrubber" title="Click or drag to seek"></canvas>
-        <select id="scene-select" title="Jump to scene ([ and ])"></select>
-        <label title="Loop the current scene (L)"><input type="checkbox" id="loop" /> Loop scene</label>
-        <select id="brand" title="Brand style (B). The default is set in project.config.js"></select>
-        <select id="bg-mode" title="Background colour (G): one colour, or scenes vary by their background role. The default is set in project.config.js">
-          <option value="single">Single colour</option>
-          <option value="dark">Vary: dark</option>
-          <option value="mixed">Vary: dark + light</option>
-        </select>
-        <select id="motion" title="Motion feel: how entrances move (speed, easing, overshoot). The default is `motion` in project.config.js"></select>
-        <select id="opener" title="Try another opening style in place of the one the opening scene asks for (src/lib/openers.js). Only for comparing: the scene keeps its own"></select>
-        <span id="format-group" hidden>
-          <select id="format" title="Format (F): 16:9 or 9:16 vertical. The formats are set in project.config.js. S shows the safe area"></select>
-          <label title="Captions drawn into the picture, as rendered (on by default in the vertical version)"><input type="checkbox" id="burn" /> Burn CC</label>
-        </span>
-        <select id="rate" title="Playback speed (audio mutes when not 1×)">
-          <option value="0.5">0.5×</option>
-          <option value="1" selected>1×</option>
-          <option value="2">2×</option>
-        </select>
-        <label title="Captions (C)"><input type="checkbox" id="cc" /> CC</label>
-        <label title="Background music on or off (M)"><input type="checkbox" id="music" checked /> ♪ Music</label>
-        <select id="music-track" title="Background track: the audio files in assets/music/. The default is set in src/music.js"></select>
-        <label title="Duck the music under clips that aren't recorded yet, at their estimated timing (to preview the final mix). Off: it only ducks under recorded clips"><input type="checkbox" id="duck-est" /> Duck unrecorded</label>
-        <label title="Voice polish: EQ, compression and level matching (V). Settings in src/voice.js"><input type="checkbox" id="voicefx" checked /> 🎙 Voice FX</label>
-        <span id="render-group">
-          <button id="render" title="Render with the settings above, in the background (R)">⏺ Render</button>
-          <select id="render-scope" title="How much to render. One scene takes about a minute; the whole video takes many">
-            <option value="whole">Whole video</option>
-            <option value="scene">This scene</option>
-            <option value="audio-whole">Audio only (whole)</option>
-            <option value="audio-scene">Audio only (scene)</option>
+        <div class="controls-row">
+          <button id="play" title="Play / pause (Space)">▶</button>
+          <span id="time"><span id="time-now">0:00.0 / 0:00.0</span><span id="runtime-kind"></span></span>
+          <canvas id="scrubber" title="Click or drag to seek"></canvas>
+          <select id="scene-select" title="Jump to scene ([ and ])"></select>
+          <label title="Loop the current scene (L)"><input type="checkbox" id="loop" /> Loop scene</label>
+          <select id="rate" title="Playback speed (audio mutes when not 1×)">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
           </select>
-        </span>
-        <a id="record-link" href="./record.html" title="Open the recording page">● Record</a>
+          <button id="strip-toggle" title="Hide the transcript above the controls (T)" aria-controls="script-strip" aria-expanded="true">▾ Hide transcript</button>
+          <button id="settings-toggle" title="Hide the settings, leaving the script and the playing controls (H)" aria-controls="settings-row" aria-expanded="true">▾ Hide settings</button>
+          <span id="keys-help">
+            <button id="keys-btn" aria-label="Keyboard shortcuts" aria-controls="keys-panel" aria-expanded="false">⌨</button>
+            <div id="keys-panel" role="dialog" aria-label="Keyboard shortcuts">
+              <div class="keys-title">Keyboard shortcuts</div>
+              <table>
+                <tr><th>Space</th><td>Play or pause</td></tr>
+                <tr><th>← →</th><td>Back or forward 2 s (Shift: 10 s)</td></tr>
+                <tr><th>[ ]</th><td>Previous or next scene</td></tr>
+                <tr><th>Home</th><td>Back to the start</td></tr>
+                <tr><th>L</th><td>Loop the current scene</td></tr>
+                <tr><th>C</th><td>CC overlay on or off</td></tr>
+                <tr><th>B</th><td>Next brand</td></tr>
+                <tr><th>G</th><td>Next background mode</td></tr>
+                <tr><th>F</th><td>Next format</td></tr>
+                <tr><th>S</th><td>Safe area, and what a phone covers</td></tr>
+                <tr><th>P</th><td>Next phone, then off</td></tr>
+                <tr><th>T</th><td>Hide or show the transcript</td></tr>
+                <tr><th>H</th><td>Hide or show the settings</td></tr>
+                <tr><th>M</th><td>Music on or off</td></tr>
+                <tr><th>V</th><td>Voice polish on or off</td></tr>
+                <tr><th>R</th><td>Render, or stop a render</td></tr>
+                <tr><th>?</th><td>This list</td></tr>
+              </table>
+              <div class="keys-note">Keys do nothing while a menu or checkbox has focus: click the picture first.</div>
+            </div>
+          </span>
+        </div>
+        <div class="controls-row" id="settings-row">
+          <fieldset class="group" title="How the scenes are drawn"><legend>Look</legend>
+            <select id="brand" title="Theme (B): the brand whose colours, fonts, logo and devices the scenes are drawn in. The default is set in project.config.js"></select>
+            <select id="bg-mode" title="Background colour (G): one colour, or scenes vary by their background role. The default is set in project.config.js">
+              <option value="single">Background: single colour</option>
+              <option value="dark">Background: varies, dark</option>
+              <option value="mixed">Background: varies, dark + light</option>
+            </select>
+            <select id="motion" title="Motion feel: how entrances move (speed, easing, overshoot). The default is `motion` in project.config.js"></select>
+            <select id="opener" title="Try another opening style in place of the one the opening scene asks for (src/lib/openers.js). Only for comparing: the scene keeps its own"></select>
+          </fieldset>
+          <fieldset class="group" title="The frame and its captions"><legend>Picture</legend>
+            <span id="format-group" hidden>
+              <select id="format" title="Format (F): 16:9 or 9:16 vertical. The formats are set in project.config.js. S shows the safe area"></select>
+              <label title="Burn CC: captions drawn into the picture itself, in the brand&#39;s style, exactly as they will appear in the rendered video. On by default in the vertical version. While it is on, CC overlay does nothing"><input type="checkbox" id="burn" /> Burn CC</label>
+            </span>
+            <label title="CC overlay (C): plain captions laid over the preview, to follow the words while you watch. Preview only: never in a render. Does nothing while Burn CC is on, which draws the real captions into the picture"><input type="checkbox" id="cc" /> CC overlay</label>
+          </fieldset>
+          <fieldset class="group" title="See it on a phone screen: preview only"><legend>Phone preview</legend>
+            <span id="phone-group">
+              <select id="phone-select" title="See the picture on a phone screen (P). Preview only"></select>
+              <select id="phone-fit" title="How an app shows a picture whose shape differs from the screen's" hidden>
+                <option value="fit">Fit (bars)</option>
+                <option value="fill">Fill screen (crop edges)</option>
+              </select>
+              <label id="phone-rotate-label" title="Turn the phone on its side, as for full-screen playback" hidden><input type="checkbox" id="phone-rotate" /> Sideways</label>
+              <label id="phone-size-label" title="Match size: hold your phone up to the screen and drag until the phone drawn here is the same size. Browsers can't tell how big a monitor is, so you set this once for each screen, and it's remembered. Double-click to reset" hidden>Match size <input type="range" id="phone-size" min="70" max="220" step="1" /></label>
+            </span>
+          </fieldset>
+          <fieldset class="group" title="Music and voice"><legend>Sound</legend>
+            <label title="Background music on or off (M)"><input type="checkbox" id="music" checked /> ♪ Music</label>
+            <select id="music-track" title="Background track: the audio files in assets/music/. The default is set in src/music.js"></select>
+            <label title="Duck the music under clips that aren't recorded yet, at their estimated timing (to preview the final mix). Off: it only ducks under recorded clips"><input type="checkbox" id="duck-est" /> Duck unrecorded</label>
+            <label title="Voice polish: EQ, compression and level matching (V). Settings in src/voice.js"><input type="checkbox" id="voicefx" checked /> 🎙 Voice FX</label>
+          </fieldset>
+          <span id="actions">
+            <fieldset class="group" id="render-group" title="Make a video file from what the preview is showing"><legend>Output</legend>
+              <button id="render" title="Render with the settings above, in the background (R)">⏺ Render</button>
+              <select id="render-scope" title="How much to render. One scene takes about a minute; the whole video takes many">
+                <option value="whole">Whole video</option>
+                <option value="scene">This scene</option>
+                <option value="audio-whole">Audio only (whole)</option>
+                <option value="audio-scene">Audio only (scene)</option>
+              </select>
+            </fieldset>
+            <span id="record-group">
+              <span id="rec-status" title="Clips recorded, and clips whose words have been matched to the recording (alignment)"></span>
+              <a id="record-link" href="./record.html" title="Open the recording page">● Record</a>
+            </span>
+          </span>
+        </div>
         <div id="render-status" hidden></div>
       </div>
       <div id="summary"></div>

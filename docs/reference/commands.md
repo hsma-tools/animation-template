@@ -52,11 +52,11 @@ A suffix is only added when the setting differs from the project's own, in `proj
 
 ### From the preview
 
-The preview's **⏺ Render** button (or **R**) runs this same command with whatever the toolbar is set to — brand, background mode, format, **Burn CC**, the music track, **Voice FX** and **Duck unrecorded** — so you never have to translate the settings into options by hand. The menu beside it chooses how much to render:
+The preview's **⏺ Render** button (or **R**) runs this same command with whatever the toolbar is set to — brand, background mode, format, **Burn CC**, the music track, **Voice FX** and **Duck unrecorded** — so you never have to translate the settings into options by hand. The [phone view](../guide/vertical#see-it-on-a-phone), like the safe-area guides, is not part of a render. The menu beside it chooses how much to render:
 
 | Choice | What it renders |
 |---|---|
-| Whole video | Everything. Thousands of frames, so it takes many minutes; the button asks first |
+| Whole video | Everything. Thousands of frames, so it takes many minutes. The button asks first, with an estimate of how long (from the last render on this computer), and suggests waiting until you're happy with the preview |
 | This scene | The scene in the scene menu. About a minute |
 | Audio only (whole) / (scene) | The sound as `.wav`, in seconds |
 

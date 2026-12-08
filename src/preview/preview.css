@@ -16,9 +16,10 @@
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
 
 #app { display: grid; grid-template-rows: 1fr auto auto auto; grid-template-columns: minmax(0, 1fr); height: 100vh; }
-#stage-wrap { position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 12px; }
-/* --aspect (width / height), --w and --h are set from the format (src/preview/main.js). */
-#stage { width: min(100%, calc((100vh - 200px) * var(--aspect, 1.7778))); aspect-ratio: var(--aspect, 1.7778); display: block; box-shadow: 0 4px 30px #0008; }
+#stage-wrap { position: relative; container-type: size; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 12px; }
+/* --aspect (width / height), --w and --h are set from the format (src/preview/main.js). The stage fills the room
+   #stage-wrap has (cqw, cqh), however tall the toolbar below has wrapped. */
+#stage { width: min(100cqw, 100cqh * var(--aspect, 1.7778)); aspect-ratio: var(--aspect, 1.7778); display: block; box-shadow: 0 4px 30px #0008; }
 #format-group { display: inline-flex; align-items: center; gap: 12px; }
 #caption {
   position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%);
@@ -33,35 +34,116 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); 
 #script-strip .cue { font: 11px Consolas, monospace; color: #fff; background: #e0459b; border-radius: 3px; padding: 0 4px; margin: 0 3px; vertical-align: 2px; opacity: 0.55; }
 #script-strip .cue.fired { opacity: 1; }
 
-#controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 16px; background: var(--panel); border-top: 1px solid var(--line); }
+/* Two rows: playing (play, time, scrubber, scene, loop, speed), then the settings in labelled groups, with Render and
+   Record at the right. */
+#controls { display: flex; flex-direction: column; gap: 8px; padding: 8px 16px; background: var(--panel); border-top: 1px solid var(--line); }
+.controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+#controls .group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; margin: 0; padding: 2px 10px 6px; border: 1px solid var(--line); border-radius: 8px; }
+#controls .group legend { padding: 0 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); }
 #controls button { width: 44px; height: 36px; font-size: 18px; border-radius: 8px; border: 1px solid var(--line); background: #1b273a; color: var(--ink); cursor: pointer; }
-#time { font: 14px Consolas, monospace; min-width: 150px; }
+#time { display: inline-flex; flex-direction: column; gap: 2px; min-width: 150px; }
+#time-now { font: 14px Consolas, monospace; }
+/* Under the time: whether the runtime is estimated (clips not recorded) or actual. */
+#runtime-kind { font-size: 11px; white-space: nowrap; }
+#runtime-kind.est { color: var(--stale); }
+#runtime-kind.actual { color: var(--ok); }
 #scrubber { flex: 1; height: 56px; min-width: 200px; cursor: pointer; border-radius: 6px; }
 #controls select, #controls label { font-size: 14px; }
 #controls select { background: #1b273a; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 4px; max-width: 220px; }
 #controls a { color: var(--soft); font-size: 14px; }
-#controls a#record-link { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; margin-left: 4px; border-radius: 8px; background: var(--accent); border: 1px solid var(--accent); color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
+/* Record, with how much is recorded beside it, stands apart past a divider. */
+#record-group { position: relative; display: inline-flex; align-items: center; gap: 10px; }
+#record-group::before { content: ""; position: absolute; left: -13px; top: -6px; bottom: -6px; border-left: 1px solid var(--line); }
+#rec-status { display: inline-flex; flex-direction: column; font-size: 12px; line-height: 16px; text-align: right; color: var(--soft); white-space: nowrap; }
+#rec-status .ok { color: var(--ok); }
+#rec-status .stale { color: var(--stale); }
+#controls a#record-link { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 8px; background: var(--accent); border: 1px solid var(--accent); color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
 #controls a#record-link:hover { filter: brightness(1.1); }
 #controls a#record-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* Render: a wide text button (the rule above makes buttons a 44px square), its scope menu, and the
-   status line, which wraps onto a row of its own below the rest of the controls. */
-#render-group { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+   status line, on a row of its own below the rest of the controls. */
+/* Output (Render) is a settings group like the others; Record opens another page, so it stands apart past a divider. */
+#actions { display: inline-flex; align-items: center; gap: 24px; margin-left: auto; }
+#controls .group#render-group { gap: 6px; }
+#controls button#strip-toggle { margin-left: auto; }
+#controls button#strip-toggle, #controls button#settings-toggle { width: auto; padding: 0 12px; font-size: 13px; color: var(--soft); white-space: nowrap; }
+/* Transcript hidden (T). */
+body.no-strip #script-strip { display: none; }
+/* Settings hidden (H): only the script strip and the playing controls stay; a running render still shows its progress. */
+body.compact #settings-row, body.compact #summary { display: none; }
+/* Keyboard shortcuts: shown while the pointer is over the ⌨ button, or pinned open by clicking it or pressing ?. */
+#keys-help { position: relative; display: inline-flex; }
+#controls button#keys-btn { width: 36px; font-size: 18px; color: var(--soft); }
+#keys-panel { display: none; position: absolute; right: 0; bottom: 100%; z-index: 10; padding: 10px 14px 12px; margin-bottom: 0; width: max-content; max-width: 360px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 30px #000a; font-size: 13px; }
+#keys-help:hover #keys-panel, #keys-help.open #keys-panel { display: block; }
+#keys-panel .keys-title { font-weight: 700; margin-bottom: 6px; }
+#keys-panel table { border-collapse: collapse; }
+#keys-panel th { padding: 2px 12px 2px 0; text-align: left; white-space: nowrap; font: 600 12px Consolas, monospace; color: var(--ink); }
+#keys-panel td { padding: 2px 0; color: var(--soft); }
+#keys-panel .keys-note { margin-top: 8px; font-size: 12px; color: var(--missing); }
 #controls button#render { width: auto; padding: 0 14px; font-size: 14px; font-weight: 700; white-space: nowrap; }
 #controls button#render[data-busy] { background: var(--stale); border-color: var(--stale); color: #12161f; }
-#render-status { flex: 1 0 100%; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
+#render-status { font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
 #render-status .warn { color: var(--accent); }
 #render-status .ok { color: var(--ok); }
 #render-status a { color: var(--ok); }
 #render-status .note { color: var(--missing); }
 
 #summary { padding: 4px 16px 8px; font-size: 13px; color: var(--soft); background: var(--panel); }
+#summary:empty { display: none; }
 #summary .ok { color: var(--ok); }
 #summary .stale { color: var(--stale); }
 #summary .warn { color: var(--accent); }
 
+/* Phone view (P). Off: the wrappers vanish, so the stage and captions sit in #stage-wrap as usual.
+   On: layoutPhone() (src/preview/main.js) sets --pt (CSS px per phone point), the screen and stage boxes, the bezel
+   and the insets (--start and --end: top and bottom, or left and right when sideways) on #phone. */
+#phone-group { display: inline-flex; align-items: center; gap: 12px; }
+#phone, #screen { display: contents; }
+#phone-size-label { display: inline-flex; align-items: center; gap: 6px; }
+#phone-size { width: 110px; }
+#phone-ui { display: none; }
+
+body.phone #stage-wrap { flex-direction: column; gap: 8px; overflow: hidden; }
+body.phone #phone { display: block; flex: none; background: #1d1f24; border: 1px solid #3a3e47; padding: var(--bezel-y) var(--bezel-x); border-radius: var(--body-radius); box-shadow: 0 8px 40px #000a; }
+body.phone #screen { display: block; position: relative; overflow: hidden; width: var(--screen-w); height: var(--screen-h); border-radius: var(--screen-radius); background: #000; }
+body.phone #screen.feed { background: #17191f; }
+body.phone #stage { position: absolute; left: var(--stage-x); top: var(--stage-y); width: var(--stage-w); height: var(--stage-h); aspect-ratio: auto; box-shadow: none; }
+body.phone #caption { width: max-content; max-width: 90%; padding: 3px 7px; font-size: max(9px, calc(min(var(--screen-w), var(--screen-h)) * 0.048)); }
+#phone-note { max-width: 90%; font-size: 12px; line-height: 16px; text-align: center; color: var(--soft); }
+
+body.phone #phone-ui { display: block; position: absolute; inset: 0; pointer-events: none; color: #fff; }
+#phone-ui > * { position: absolute; }
+#phone-ui .status { top: 0; left: 0; right: 0; height: calc(var(--pt) * var(--start)); display: flex; align-items: center; justify-content: space-between; padding: 0 calc(var(--pt) * 22); font-weight: 600; font-size: calc(var(--pt) * 15); text-shadow: 0 0 3px #000a; }
+#phone-ui .status-icons { display: inline-flex; align-items: center; gap: calc(var(--pt) * 6); }
+#phone-ui .signal { width: calc(var(--pt) * 16); height: calc(var(--pt) * 11); background: #fff; clip-path: polygon(0 100%, 100% 0, 100% 100%); }
+#phone-ui .battery { width: calc(var(--pt) * 24); height: calc(var(--pt) * 12); border-radius: calc(var(--pt) * 3); background: #fff; }
+#phone-ui .cutout { display: none; background: #000; left: 50%; transform: translateX(-50%); border-radius: 999px; }
+#phone-ui.island .cutout { display: block; top: calc(var(--pt) * 11); width: calc(var(--pt) * 125); height: calc(var(--pt) * 37); }
+#phone-ui.punch .cutout { display: block; top: calc(var(--pt) * 6); width: calc(var(--pt) * 13); height: calc(var(--pt) * 13); box-shadow: 0 0 0 1px #333; }
+#phone-ui .home { display: none; bottom: calc(var(--pt) * 7); left: 50%; transform: translateX(-50%); width: calc(var(--pt) * 134); height: calc(var(--pt) * 5); border-radius: 999px; background: #fffc; box-shadow: 0 0 3px #000a; }
+#phone-ui.has-home .home { display: block; }
+/* The insets are shaded only with the safe-area guides (S) on. */
+#phone-ui .inset { display: none; align-items: center; justify-content: center; overflow: hidden; background: #ffb34766; font-size: calc(var(--pt) * 13); white-space: nowrap; text-shadow: 0 0 3px #000; }
+#phone-ui.guides .inset { display: flex; }
+#phone-ui .inset.start { top: 0; left: 0; right: 0; height: calc(var(--pt) * var(--start)); }
+#phone-ui .inset.end { bottom: 0; left: 0; right: 0; height: calc(var(--pt) * var(--end)); }
+/* Keep the labels readable: the status bar and home bar give way to them, and a strip with a cut-out in it has none. */
+#phone-ui.guides:not(.sideways) .status, #phone-ui.guides:not(.sideways) .home { display: none; }
+#phone-ui.island .inset.start span, #phone-ui.punch .inset.start span { display: none; }
+
+/* Sideways: the top of the phone is now its left, and full-screen video hides the status bar. */
+#phone-ui.sideways .status { display: none; }
+#phone-ui.sideways .cutout { top: 50%; left: calc(var(--pt) * 11); transform: translateY(-50%); }
+#phone-ui.sideways.island .cutout { width: calc(var(--pt) * 37); height: calc(var(--pt) * 125); }
+#phone-ui.sideways.punch .cutout { left: calc(var(--pt) * 6); }
+#phone-ui.sideways .inset.start { top: 0; bottom: 0; right: auto; height: auto; width: calc(var(--pt) * var(--start)); }
+#phone-ui.sideways .inset.end { top: 0; bottom: 0; left: auto; height: auto; width: calc(var(--pt) * var(--end)); }
+#phone-ui.sideways .inset span { writing-mode: vertical-rl; }
+
 /* Render mode: exactly the format's frame size (1920×1080 or 1080×1920), nothing else on the page. */
 body.render #app { display: block; }
-body.render #stage-wrap { padding: 0; }
+body.render #stage-wrap { padding: 0; container-type: normal; }
 body.render #stage { position: fixed; inset: 0; width: var(--w, 1920px); height: var(--h, 1080px); box-shadow: none; }
-body.render #script-strip, body.render #controls, body.render #summary, body.render #caption { display: none; }
+body.render #script-strip, body.render #controls, body.render #summary, body.render #caption, body.render #phone-ui, body.render #phone-note { display: none; }
